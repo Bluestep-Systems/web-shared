@@ -1,6 +1,17 @@
 package dev.bluestep.global.dto.consoleglobaluser;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import org.jspecify.annotations.Nullable;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import dev.bluestep.global.dto.globaluserrecord.LinkedAccount;
 
@@ -14,15 +25,28 @@ import dev.bluestep.global.dto.globaluserrecord.LinkedAccount;
  * @param subjectHint the subject's last {@value #HINT_LENGTH} characters, or empty for a subject shorter than
  *                    {@value #SHORTEST_HINTED} characters (where four would be most of it); at most
  *                    {@value #HINT_LENGTH} characters whatever the sender
+ * @param id          (6.22.0, CU-1k5g91bqj9m) an opaque, stable name for this link ({@link #idOf}): what the Console
+ *                    passes to unlink it. Derived from the issuer and the subject, revealing neither. Null from a
+ *                    web-global before 6.22.0, which serves no unlink ({@link #optId()}), and then left off the wire
  */
-public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider, String subjectHint) {
+public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider, String subjectHint,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String id) {
 
 	/** How many of the subject's trailing characters (code points) the hint carries. */
 	public static final int HINT_LENGTH = 4;
 	/** The shortest subject (in code points) a hint is given for: four of it must be at most half. */
 	public static final int SHORTEST_HINTED = 2 * HINT_LENGTH;
 
-	/** Requires every member, and refuses a hint longer than {@value #HINT_LENGTH} characters. */
+	/** How many bytes of the SHA-256 the id keeps (128 bits). */
+	public static final int ID_BYTES = 16;
+
+	/** What an {@link #id} looks like: {@value #ID_BYTES} bytes, base64url without padding (22 characters). */
+	public static final Pattern ID_PATTERN = Pattern.compile("[A-Za-z0-9_-]{22}");
+
+	/**
+	 * Requires every member but the id, refuses a hint longer than {@value #HINT_LENGTH} characters and an id that is
+	 * not {@link #ID_PATTERN}.
+	 */
 	public ConsoleLinkedAccount {
 		Objects.requireNonNull(issuer, "issuer");
 		Objects.requireNonNull(provider, "provider");
@@ -30,12 +54,46 @@ public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider
 		if (subjectHint.codePointCount(0, subjectHint.length()) > HINT_LENGTH) {
 			throw new IllegalArgumentException("A subject hint is at most " + HINT_LENGTH + " characters");
 		}
+		if (id != null && !ID_PATTERN.matcher(id).matches()) {
+			throw new IllegalArgumentException("A linked account's id is " + ID_BYTES + " bytes, base64url");
+		}
 	}
 
-	/** {@code account} as the Console may see it: the subject reduced to its hint. */
+	/** A link as a web-global before 6.22.0 shows it: no id. */
+	public ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider, String subjectHint) {
+		this(issuer, provider, subjectHint, null);
+	}
+
+	/** {@code account} as the Console may see it: the subject reduced to its hint, and its opaque id. */
 	public static ConsoleLinkedAccount of(LinkedAccount account) {
 		return new ConsoleLinkedAccount(account.issuer(), LinkedAccountProvider.of(account.issuer()),
-				hint(account.sub()));
+				hint(account.sub()), idOf(account));
+	}
+
+	/** {@link #id}, as an {@code Optional}: empty from a web-global before 6.22.0. */
+	public Optional<String> optId() {
+		return Optional.ofNullable(id);
+	}
+
+	/**
+	 * The opaque id of a link (6.22.0): base64url, unpadded, of the first {@value #ID_BYTES} bytes of SHA-256 over the
+	 * issuer's UTF-8, one NUL byte, then the subject's UTF-8. Stable (a pure function of the pair), distinct across
+	 * issuers for one subject (the issuer is hashed in, and the NUL keeps {@code ("a", "bc")} apart from
+	 * {@code ("ab", "c")}: neither half of a stored pair is blank, and an issuer holding a NUL is not a URL), and never
+	 * reversible to the subject.
+	 */
+	public static String idOf(LinkedAccount account) {
+		MessageDigest sha256;
+		try {
+			sha256 = MessageDigest.getInstance("SHA-256");
+		}
+		catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException("Every Java runtime has SHA-256", e);
+		}
+		sha256.update(account.issuer().getBytes(StandardCharsets.UTF_8));
+		sha256.update((byte) 0);
+		sha256.update(account.sub().getBytes(StandardCharsets.UTF_8));
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(sha256.digest(), ID_BYTES));
 	}
 
 	/** The last {@value #HINT_LENGTH} code points of {@code sub}, or empty when it is too short to hint at. */
