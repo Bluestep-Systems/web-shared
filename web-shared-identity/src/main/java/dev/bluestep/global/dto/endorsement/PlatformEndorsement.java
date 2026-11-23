@@ -1,15 +1,21 @@
 package dev.bluestep.global.dto.endorsement;
 
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * The platform endorsements web's code knows (from 6.16.0): one constant per constant of the monolith's
- * {@code myassn.security.Endorsement} (web {@code fcc0ad68f3}, 23 ids), which a web test pins to this list.
+ * {@code myassn.security.Endorsement} (web {@code fcc0ad68f3}, 23 ids), which a web test pins to this list; and from
+ * 6.22.0 the ids web-shared adds that the monolith does not know ({@link #WEB_SHARED_ONLY}: {@link #CONSOLE_ACCESS}).
+ * The monolith stores and signs in with any token as free text ({@code User.delimitedStringToSet}, no enum parse), so
+ * an id of web-shared's own survives its edit form and sign-in unchanged and opens no gate there.
  *
  * <p><b>The constant name is the stored id</b> ({@link #id()}), matched exactly and case-sensitively, as the monolith
  * matches it: {@code engineer} is not {@link #ENGINEER}.</p>
@@ -41,6 +47,13 @@ public enum PlatformEndorsement {
 			"Super > Global Users.", "ENGINEER", "UBERTECH", "TECH", "ENDORSE"),
 	CLIENT_ENDORSE("Grant tenant users' endorsements", EndorsementGroup.ADMINISTRATION,
 			"Setting a tenant user's platform endorsements field."),
+	/**
+	 * The temporary Console gate (6.22.0, CU-1k5g91br5v7): while the gateway's {@code gateway.console.require-endorsement}
+	 * is on, a fleet super reaches the Console only holding this. <b>web-shared's own id, not the monolith's</b>: web's
+	 * {@code myassn.security.Endorsement} has no such constant, and keeps it as free text (it matches no gate there).
+	 */
+	CONSOLE_ACCESS("Console access", EndorsementGroup.ADMINISTRATION,
+			"Temporary gate on the Console: a fleet super reaches it only holding this, while the gateway requires it."),
 
 	AITOOLS("AI tools", EndorsementGroup.CAPABILITIES,
 			"The MCP transport, AI chat and the surfaces that advertise them. Honoured on global identities only."),
@@ -74,6 +87,12 @@ public enum PlatformEndorsement {
 	BLUESTEP_CORP("BLUESTEP_CORP", EndorsementGroup.MARKERS, "Marker, no gate."),
 	AL_TECH("AL_TECH", EndorsementGroup.MARKERS, "Marker, no gate."),
 	COMMUNITYCC("COMMUNITYCC", EndorsementGroup.MARKERS, "Marker, no gate.");
+
+	/**
+	 * The ids web-shared catalogs that the monolith's {@code myassn.security.Endorsement} has no constant for (6.22.0):
+	 * gates the gateway or web-global decide, never web. A pin of the catalog against web's enum leaves these out.
+	 */
+	public static final Set<PlatformEndorsement> WEB_SHARED_ONLY = Collections.unmodifiableSet(EnumSet.of(CONSOLE_ACCESS));
 
 	private static final Map<String, PlatformEndorsement> BY_ID = Stream.of(values())
 			.collect(Collectors.toUnmodifiableMap(PlatformEndorsement::id, Function.identity()));

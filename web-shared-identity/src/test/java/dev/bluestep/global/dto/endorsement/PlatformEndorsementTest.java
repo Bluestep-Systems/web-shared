@@ -27,9 +27,11 @@ class PlatformEndorsementTest {
 	@Test
 	@DisplayName("one constant per monolith constant, in a stable catalog order grouped as the groups are ordered")
 	void catalog() {
-		assertEquals(WEB_ENUM.stream().sorted().toList(),
-				PlatformEndorsement.catalog().stream().map(PlatformEndorsement::id).sorted().toList());
-		assertEquals(List.of("ENGINEER", "UBERTECH", "TECH", "ENDORSE", "GLOBALUSERS", "CLIENT_ENDORSE", "AITOOLS",
+		assertEquals(WEB_ENUM.stream().sorted().toList(), PlatformEndorsement.catalog().stream()
+				.filter(endorsement -> !PlatformEndorsement.WEB_SHARED_ONLY.contains(endorsement))
+				.map(PlatformEndorsement::id).sorted().toList());
+		assertEquals(List.of("ENGINEER", "UBERTECH", "TECH", "ENDORSE", "GLOBALUSERS", "CLIENT_ENDORSE",
+				"CONSOLE_ACCESS", "AITOOLS",
 				"AI_PRICING", "ORG_LOGS", "LOG_VIEWER", "FEEDBACK_TRIAGE", "KNOWLEDGE_BASE", "GIT_GENERAL", "GIT_FULL",
 				"ENDPOINT", "TABLE_PARTITIONING", "FORMHISTORY", "ONE_SITE_ENGINEER", "ALLOW_SCRIPT_INJECTION",
 				"NOTBLUESTEPEMPLOYEE", "BLUESTEP_CORP", "AL_TECH", "COMMUNITYCC"),
@@ -39,6 +41,26 @@ class PlatformEndorsementTest {
 			assertTrue(groups.get(i - 1).compareTo(groups.get(i)) <= 0, "grouped at " + i);
 		}
 		assertEquals(Arrays.asList(EndorsementGroup.values()), groups.stream().distinct().toList());
+	}
+
+	/**
+	 * 6.22.0: CONSOLE_ACCESS is web-shared's own, the temporary Console gate. The monolith has no constant for it, so a
+	 * pin against its enum must leave it out, and it is listed nowhere in {@link #WEB_ENUM}: web keeps it as free text
+	 * ({@code User.delimitedStringToSet} splits {@code attribs} with no enum parse; its edit form round-trips the
+	 * textarea; sign-in captures the raw token set), and it opens no monolith gate.
+	 */
+	@Test
+	@DisplayName("CONSOLE_ACCESS is an administration id of web-shared's own, unknown to the monolith's enum")
+	void consoleAccess() {
+		assertEquals(java.util.Set.of(PlatformEndorsement.CONSOLE_ACCESS), PlatformEndorsement.WEB_SHARED_ONLY);
+		assertEquals(EndorsementGroup.ADMINISTRATION, PlatformEndorsement.CONSOLE_ACCESS.group());
+		assertEquals("Console access", PlatformEndorsement.CONSOLE_ACCESS.label());
+		assertEquals(List.of(), PlatformEndorsement.CONSOLE_ACCESS.impliedBy(), "nothing else opens it");
+		assertFalse(WEB_ENUM.contains(PlatformEndorsement.CONSOLE_ACCESS.id()));
+		for (PlatformEndorsement endorsement : PlatformEndorsement.values()) {
+			assertFalse(endorsement.impliedBy().contains(PlatformEndorsement.CONSOLE_ACCESS));
+		}
+		assertTrue(PlatformEndorsement.fromId("console_access").isEmpty());
 	}
 
 	@Test

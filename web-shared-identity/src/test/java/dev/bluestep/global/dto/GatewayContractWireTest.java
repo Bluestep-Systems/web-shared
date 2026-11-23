@@ -287,14 +287,29 @@ class GatewayContractWireTest {
 	}
 
 	@Test
-	void theAccessFactsRoundTripWithTheirSixKeys() {
+	void theAccessFactsRoundTripWithTheirSevenKeys() {
 		GlobalUserAccessResponse facts = new GlobalUserAccessResponse(new GlobalUserKey(222_222L, -7L), false, true,
-				true, List.of("U12", "U40"), true);
+				true, List.of("U12", "U40"), true, true);
 		JsonNode tree = JACKSON3.valueToTree(facts);
 		assertEquals(Set.of("user", "disabled", "superUser", "knowledgeBaseManager", "vouchedTenantIds",
-				"historyManager"), Set.copyOf(tree.propertyNames()));
+				"historyManager", "consoleAccess"), Set.copyOf(tree.propertyNames()));
 		assertTrue(tree.get("historyManager").asBoolean());
+		assertTrue(tree.get("consoleAccess").asBoolean());
 		assertEquals(facts, JACKSON3.readValue(JACKSON3.writeValueAsString(facts), GlobalUserAccessResponse.class));
+	}
+
+	/**
+	 * 6.22.0: an answer with no consoleAccess (a web-global before it) does not bind to this record, under Jackson 3's
+	 * refusal of an absent primitive. Its one reader, the gateway, reads the answer as a JSON tree and takes an absent
+	 * consoleAccess as false (RegistryGitAccessFactsTest); this pins that a binding reader would fail, never default.
+	 */
+	@Test
+	void anAnswerWithoutConsoleAccessDoesNotBindSilently() {
+		assertThrows(RuntimeException.class, () -> JACKSON3.readValue("{\"user\":{\"classid\":222222,\"seqnum\":-7},"
+				+ "\"disabled\":false,\"superUser\":true,\"knowledgeBaseManager\":true,\"vouchedTenantIds\":[],"
+				+ "\"historyManager\":false}", GlobalUserAccessResponse.class));
+		assertFalse(new GlobalUserAccessResponse(new GlobalUserKey(222_222L, -7L), false, true, true, List.of(), false)
+				.consoleAccess(), "the six-fact constructor holds no CONSOLE_ACCESS");
 	}
 
 	// ---------------------------------------------------------------- history-manager grants

@@ -22,11 +22,23 @@ import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
  *                             super turns it false without touching the grant. The gateway also requires the
  *                             token's {@code kb:rewrite} scope ({@code TokenScope.KB_REWRITE}); like every fact
  *                             here it is reported as it stands, so {@code disabled} still comes first
+ * @param consoleAccess        (6.22.0, CU-1k5g91br5v7) the account's stored endorsements, decoded by web-global, hold
+ *                             {@code CONSOLE_ACCESS}: the endorsement half of the gateway's temporary Console gate
+ *                             (a fleet super AND this, while {@code gateway.console.require-endorsement} is on). A
+ *                             fact, not a verdict: reported for any account, super or not. False when web-global holds
+ *                             no key or the value does not decode (fail closed); absent from the wire of a web-global
+ *                             before 6.22.0, which a reader takes as false. Never the endorsements themselves
  */
 public record GlobalUserAccessResponse(GlobalUserKey user, boolean disabled, boolean superUser,
-		boolean knowledgeBaseManager, List<String> vouchedTenantIds, boolean historyManager) {
+		boolean knowledgeBaseManager, List<String> vouchedTenantIds, boolean historyManager, boolean consoleAccess) {
 
 	public GlobalUserAccessResponse {
 		vouchedTenantIds = List.copyOf(vouchedTenantIds);
+	}
+
+	/** The facts without {@code CONSOLE_ACCESS}, as a web-global before 6.22.0 answers them. */
+	public GlobalUserAccessResponse(GlobalUserKey user, boolean disabled, boolean superUser,
+			boolean knowledgeBaseManager, List<String> vouchedTenantIds, boolean historyManager) {
+		this(user, disabled, superUser, knowledgeBaseManager, vouchedTenantIds, historyManager, false);
 	}
 }

@@ -842,7 +842,20 @@ bluestepLibrary {
 //     config/class-set/new-in-6.6.0.txt. No existing wire body changes.
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_21_0), deployed, then the gateway asking 6.21.0
 // (which negotiates: a gateway ahead of web-global answers Query.fleet null meanwhile).
-version = '6.21.0'
+// 6.22.0 gates the Console on a temporary endorsement (CU-1k5g91br5v7). ADDITIVE, source-compatible (each reshaped record keeps its old
+// constructor):
+//   * PlatformEndorsement gains CONSOLE_ACCESS (ADMINISTRATION, after CLIENT_ENDORSE): web-shared's own id, which the
+//     monolith's enum does not carry and keeps as free text (WEB_SHARED_ONLY). A pin of the catalog against web's enum
+//     leaves WEB_SHARED_ONLY out.
+//   * GlobalUserAccessResponse gains consoleAccess (the stored endorsements hold CONSOLE_ACCESS; false when they cannot
+//     be read). Additive on the response of every tag. Jackson 3 refuses an absent primitive, so a reader binding the
+//     record needs it present; the gateway reads the answer as a tree and takes it absent as false (fails closed).
+//   * ConsoleGlobalUserWriteRefusal.Reason gains CONSOLE_ACCESS_REQUIRED (403, any Console write); an older reader binds
+//     it UNKNOWN.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_22_0), deployed, then the gateway asking 6.22.0
+// (a gateway ahead of web-global, with the Console gate on, reads an access answer without consoleAccess as not holding
+// it: nobody passes the gate until web-global is on 6.22.0).
+version = '6.22.0'
 
 repositories {
     mavenLocal()

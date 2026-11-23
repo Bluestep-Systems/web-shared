@@ -6,8 +6,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
  * Why web-global refused one of the Console's global-user writes (from 6.18.0): the body of the 403, 409 or 412 that
  * {@code PUT /console-global-users/{classid}/{seqnum}/disabled} and
  * {@code DELETE /console-global-users/{classid}/{seqnum}/access-tokens/{id}} answer, and from 6.20.0 also the 403,
- * 409, 412, 422 or 503 of {@code PUT /console-global-users/{classid}/{seqnum}/endorsements}. Nothing was written. A
- * plain 404 (no body) is an account no global user carries.
+ * 409, 412, 422 or 503 of {@code PUT /console-global-users/{classid}/{seqnum}/endorsements}, and from 6.22.0
+ * {@link Reason#CONSOLE_ACCESS_REQUIRED} on every Console write. Nothing was written. A plain 404 (no body) is an
+ * account no global user carries.
  *
  * <p>Forward binding, as {@code MyAccountRefusal}'s: a reason a newer app adds binds as {@link Reason#UNKNOWN}, which
  * the gateway answers as web-global being unavailable, never as a refusal it understood.</p>
@@ -71,6 +72,12 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * the last holder, whatever its own value reads as. Nothing was written.
 		 */
 		ENDORSEMENTS_UNAVAILABLE,
+		/**
+		 * 403 (6.22.0, CU-1k5g91br5v7): the acting fleet super's own endorsements, read fresh, do not hold
+		 * {@code CONSOLE_ACCESS}, the temporary Console gate, while web-global requires it
+		 * ({@code global.console-access.required}). Any Console write.
+		 */
+		CONSOLE_ACCESS_REQUIRED,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 
