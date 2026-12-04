@@ -117,6 +117,10 @@ class GlobalUserInviteWireTest {
 		assertEquals(503, GlobalUserInviteRefusal.Reason.TENANT_UNAVAILABLE.status());
 		assertEquals(422, GlobalUserInviteRefusal.Reason.INVALID_REQUEST.status());
 		assertEquals(403, GlobalUserInviteRefusal.Reason.STEP_UP_REQUIRED.status());
+		assertEquals(409, GlobalUserInviteRefusal.Reason.EMAIL_UNVERIFIED.status());
+		assertEquals(GlobalUserInviteRefusal.Reason.EMAIL_UNVERIFIED,
+				GlobalUserInviteRefusal.Reason.fromWire("EMAIL_UNVERIFIED"));
+		assertEquals(25, GlobalUserInviteCreateRequest.MAX_ADMINISTRATOR_ORGANIZATIONS);
 	}
 
 	@Test

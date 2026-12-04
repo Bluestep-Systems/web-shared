@@ -8,8 +8,10 @@ import org.jspecify.annotations.Nullable;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 /**
- * Why web-global refused an invitation route (6.23.0), with nothing written (a single sign-on ticket presented is
- * spent whatever comes of it). The status is the reason's: 403 for who is asking, 422 for what was asked, 409 for where
+ * Why web-global refused an invitation route (6.23.0), with nothing written but this: a single sign-on ticket presented
+ * to {@code sso-acceptances} is spent on every refusal a retry could not change ({@code EMAIL_UNVERIFIED},
+ * {@code EMAIL_TAKEN}, {@code IDENTITY_LINKED}, {@code USERNAME_TAKEN}, every {@code INVITE_*}) and kept on
+ * {@code TENANT_UNAVAILABLE} and {@code ENDORSEMENTS_UNAVAILABLE} (see {@link GlobalUserInvitationSsoAcceptRequest}). The status is the reason's: 403 for who is asking, 422 for what was asked, 409 for where
  * the invitation or the names stand, 503 when something web-global needs cannot answer. A plain 404 (no body) is an
  * invitation id the Console named that no invitation carries; a 404 with a body is the contract's not-served.
  *
@@ -87,7 +89,10 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		INVITE_INVALID(409),
 		/** 409: the invitation's link already made its account. */
 		INVITE_USED(409),
-		/** 409: the invitation was withdrawn. */
+		/**
+		 * 409: the invitation was withdrawn, or its inviter no longer stands behind it (no longer an enabled fleet super,
+		 * without CONSOLE_ACCESS while web-global requires it, or gone), or web-global's Console writes are off.
+		 */
 		INVITE_REVOKED(409),
 		/** 409: the invitation's link has expired. */
 		INVITE_EXPIRED(409),
@@ -99,6 +104,8 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		EMAIL_TAKEN(409),
 		/** 409: the provider identity is already linked to an account. */
 		IDENTITY_LINKED(409),
+		/** 409: the provider verified no address for the identity (an empty {@code email}); the ticket is spent. */
+		EMAIL_UNVERIFIED(409),
 		/** 409: no live ticket: none, spent, lapsed, or for another provider. */
 		TICKET_EXPIRED(409),
 		/** 503: a tenant the account is to administer could not take the grant; nothing was made, the link still works. */

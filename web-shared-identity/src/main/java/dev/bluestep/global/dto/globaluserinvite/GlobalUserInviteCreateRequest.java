@@ -26,7 +26,8 @@ import jakarta.validation.constraints.Size;
  * @param organizationIds           USER only: the vouching organizations by tenant id, at most
  *                                  {@value #MAX_ORGANIZATIONS} distinct, repeats tolerated
  * @param administratorOrganizationIds USER only: those of {@link #organizationIds} the account is also made an
- *                                  administrator in; a subset of them, repeats tolerated
+ *                                  administrator in; a subset of them, at most
+ *                                  {@value #MAX_ADMINISTRATOR_ORGANIZATIONS} distinct, repeats tolerated
  * @param endorsements              catalog endorsement ids the account holds from the start; repeats tolerated
  * @param expiresInSeconds          how long the link lives, {@value #MIN_EXPIRY_SECONDS} seconds to
  *                                  {@value #MAX_EXPIRY_SECONDS}; absent: never (USER only); a super's at most
@@ -53,6 +54,12 @@ public record GlobalUserInviteCreateRequest(
 
 	/** The most distinct vouching organizations one invitation names. */
 	public static final int MAX_ORGANIZATIONS = 100;
+
+	/**
+	 * The most distinct organizations one invitation makes the account an administrator in: each is a grant in that
+	 * tenant's web, and all of them must finish within the acceptance's budget.
+	 */
+	public static final int MAX_ADMINISTRATOR_ORGANIZATIONS = 25;
 
 	/** The longest label, in characters. */
 	public static final int MAX_LABEL = 100;
