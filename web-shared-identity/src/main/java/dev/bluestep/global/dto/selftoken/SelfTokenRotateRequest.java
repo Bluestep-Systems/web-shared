@@ -20,6 +20,14 @@ import org.jspecify.annotations.Nullable;
  */
 public record SelfTokenRotateRequest(@Nullable Instant expiresAt) {
 
+	/**
+	 * Gateway to web-global only (6.24.0): {@code true} asks for an {@code Idempotency-Key} replay and nothing else. A
+	 * rotation this key already made for this token is answered again; anything else is refused
+	 * {@code INVALID_REQUEST} and nothing rotates. The gateway sends it, bodiless, when a keyed retry's body does not
+	 * parse, so the retry still recovers its secret.
+	 */
+	public static final String REPLAY_ONLY_HEADER = "B6P-Replay-Only";
+
 	/** No new lifetime: the replacement keeps the old token's expiry. */
 	public static final SelfTokenRotateRequest KEEP_EXPIRY = new SelfTokenRotateRequest(null);
 

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import dev.bluestep.global.dto.consoleglobaluser.ConsoleAccessToken;
 import dev.bluestep.global.dto.consoleglobaluser.ConsoleGlobalUserWriteRefusal;
+import dev.bluestep.global.dto.myaccount.MyAccountHeaders;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -121,5 +122,17 @@ class RefreshableTokenWireTest {
 		}
 		assertEquals(ConsoleGlobalUserWriteRefusal.Reason.TOKEN_NOT_FOUND,
 				ConsoleGlobalUserWriteRefusal.Reason.fromWire("TOKEN_NOT_FOUND"));
+	}
+
+	@Test
+	@DisplayName("a session binding is 64 lowercase hex digits, nothing else")
+	void sessionBinding() {
+		assertEquals("B6P-Session-Binding", MyAccountHeaders.SESSION_BINDING_HEADER);
+		assertEquals("B6P-Replay-Only", SelfTokenRotateRequest.REPLAY_ONLY_HEADER);
+		assertTrue(MyAccountHeaders.wellFormedBinding("0123456789abcdef".repeat(4)));
+		assertFalse(MyAccountHeaders.wellFormedBinding("0123456789ABCDEF".repeat(4)));
+		assertFalse(MyAccountHeaders.wellFormedBinding("0123456789abcdef".repeat(4) + "0"));
+		assertFalse(MyAccountHeaders.wellFormedBinding("g".repeat(64)));
+		assertFalse(MyAccountHeaders.wellFormedBinding(""));
 	}
 }
