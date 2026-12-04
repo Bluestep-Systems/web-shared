@@ -74,3 +74,6 @@ dev/bluestep/global/dto/consolefleet/ConsoleFleetResponse.class
 dev/bluestep/global/dto/consolefleet/FleetCheck.class
 dev/bluestep/global/dto/consolefleet/FleetReadiness.class
 dev/bluestep/global/dto/consolefleet/package-info.class
+# 6.26.0 (CU-1k5g91btrqk): internal knowledge-base access kinds
+dev/bluestep/global/dto/knowledgebase/Access$FleetSupers.class
+dev/bluestep/global/dto/knowledgebase/Access$Supers.class

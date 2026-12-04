@@ -842,7 +842,27 @@ bluestepLibrary {
 //     config/class-set/new-in-6.6.0.txt. No existing wire body changes.
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_21_0), deployed, then the gateway asking 6.21.0
 // (which negotiates: a gateway ahead of web-global answers Query.fleet null meanwhile).
-version = '6.21.0'
+// 6.22.0 TO 6.25.0 are held by unmerged branches (Console access, global-user invitations, refreshable tokens, tenant-user
+// tokens: PR 54) at the time of writing; this one takes 6.26.0 so none collides. Whichever lands later renumbers if the
+// order differs (this comment, `version` below, Access.java's "6.26.0" mentions, the class-set list's header and the
+// access wire test's comments).
+// 6.26.0 gives a global knowledge base two internal access kinds (CU-1k5g91btrqk, for the fleet and resellers knowledge
+// bases):
+//   * dto.knowledgebase.Access gains Access.FleetSupers ({"kind":"fleet-supers"}: only fleet supers may read) and
+//     Access.Supers ({"kind":"supers"}: fleet supers and reseller supers may read), with constants FLEET_SUPERS and
+//     SUPERS. Same strict binding as public and private: only the exact string with no other member; any near miss
+//     stays Unknown. Who counts as a fleet or reseller super is web-global's rule; the type only names the kind.
+//     Access$FleetSupers and Access$Supers are declared in config/class-set/new-in-6.6.0.txt. Create and patch
+//     requests accept both (they refuse only Unknown).
+//   * SOURCE-INCOMPATIBLE for an exhaustive switch over Access (the gateway's KnowledgeBaseAccessNode has one): it must
+//     name the two new kinds to compile on 6.26.0. Binary: such a switch compiled against an earlier release and run on
+//     6.26.0 without recompiling throws MatchException on either new kind, so bump and recompile together.
+//   * ROLLOUT SAFETY: a reader before 6.26.0 binds either kind as Unknown, never public, but a reader that treats every
+//     non-public global knowledge base alike (the gateway's read rule when this was written) serves it to every
+//     signed-in global user, customers included. A writer may set these kinds ONLY ONCE EVERY READER ENFORCES THEM.
+// A MINOR. RELEASE ORDER: this artifact; web-global's app on it (V6_26_0) and the gateway enforcing both kinds, both
+// deployed; only then may anyone set fleet-supers or supers on a knowledge base.
+version = '6.26.0'
 
 repositories {
     mavenLocal()

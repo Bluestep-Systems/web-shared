@@ -17,11 +17,25 @@ import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Who may read a global knowledge base (from 6.11.0): {@link Public}, anyone, signed out included, may read its live
- * branch; {@link Private}, only the signed-in readers its access rules admit, as before 6.11.0; {@link Unknown}, a kind
- * this release does not know (a newer peer's), held as it was read.
+ * branch; {@link Private}, only the signed-in readers its access rules admit, as before 6.11.0 (any enabled global
+ * user); {@link FleetSupers} (from 6.26.0), only fleet supers; {@link Supers} (from 6.26.0), fleet supers and reseller
+ * supers; {@link Unknown}, a kind this release does not know (a newer peer's), held as it was read.
  *
- * <p>On the wire the kind is the {@code "kind"} member: {@code {"kind":"public"}} or {@code {"kind":"private"}}. A
- * member carrying permissions will be added later, as another kind with members of its own.</p>
+ * <p>On the wire the kind is the {@code "kind"} member: {@code {"kind":"public"}}, {@code {"kind":"private"}},
+ * {@code {"kind":"fleet-supers"}} or {@code {"kind":"supers"}}. A member carrying permissions will be added later, as
+ * another kind with members of its own.</p>
+ *
+ * <p>Who counts as which super is web-global's rule, not this type's: a fleet super is a global user who is a super,
+ * enabled and not restricted to a reseller; a reseller super is a super, enabled and restricted to one. This type only
+ * names the kind; each reader enforces it.</p>
+ *
+ * <h2>Setting {@code fleet-supers} or {@code supers}: only once every reader enforces it</h2>
+ *
+ * <p>A reader on a release before 6.26.0 binds either kind as {@link Unknown}. That is never public, so no signed-out
+ * reader is admitted, but a reader that treats every non-public global knowledge base alike (as the gateway's read rule
+ * did when 6.26.0 was written) would serve such a knowledge base to every signed-in global user, customers included. A
+ * writer may therefore set these kinds only once every reader of global knowledge bases (web-global and every gateway
+ * serving them) is on 6.26.0 or later and enforces them. Binding them in a request is not that proof.</p>
  *
  * <h2>Read by hand, never by the mapper's settings</h2>
  *
@@ -30,8 +44,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * {@code FAIL_ON_UNKNOWN_PROPERTIES}. It uses only web-shared's one published Jackson artifact, the annotations: the
  * reading is this file's code over the members as the parser met them.</p>
  * <ul>
- *   <li>{@link Public} only for exactly {@code {"kind":"public"}}, and {@link Private} only for exactly
- *       {@code {"kind":"private"}}: the string compared as it is, case and spaces included, and no other member.</li>
+ *   <li>Each known kind only for exactly its object: {@link Public} for {@code {"kind":"public"}}, {@link Private} for
+ *       {@code {"kind":"private"}}, {@link FleetSupers} for {@code {"kind":"fleet-supers"}} and {@link Supers} for
+ *       {@code {"kind":"supers"}}: the string compared as it is, case and spaces included, and no other member.</li>
  *   <li>Any other object with one string {@code kind} is {@link Unknown}: never public, and written back as it was
  *       read, so a reader on this release that writes a record back cannot rewrite a newer peer's access.</li>
  *   <li>A second {@code kind} member, a {@code kind} that is not a string, an object with no {@code kind}, and anything
@@ -42,8 +57,12 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * {@link GlobalKnowledgeBasePatchRequest} refuse an {@link Unknown} in their constructors, so a binding of one fails
  * and no caller can build one: a writer sets only a kind it knows. A record holding an absent {@code access} (an older
  * peer's, which never sends it) reads it as {@link Private}.</p>
+ *
+ * <p><b>New kinds and switches.</b> 6.26.0 added {@link FleetSupers} and {@link Supers} to the permitted kinds, so an
+ * exhaustive {@code switch} over an {@code Access} must name them (or match them by a default) to compile.</p>
  */
-public sealed interface Access permits Access.Public, Access.Private, Access.Unknown {
+public sealed interface Access permits Access.Public, Access.Private, Access.FleetSupers, Access.Supers,
+		Access.Unknown {
 
 	/** The discriminating member's name. */
 	String KIND = "kind";
@@ -53,6 +72,12 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Unk
 
 	/** {@link Private}'s one value: the default. */
 	Access PRIVATE = new Private();
+
+	/** {@link FleetSupers}'s one value (from 6.26.0). */
+	Access FLEET_SUPERS = new FleetSupers();
+
+	/** {@link Supers}'s one value (from 6.26.0). */
+	Access SUPERS = new Supers();
 
 	/** Whether anyone may read the live branch without signing in: only {@link Public}, never {@link Unknown}. */
 	@JsonIgnore
@@ -66,6 +91,8 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Unk
 		return switch (this) {
 			case Public p -> Map.of(KIND, "public");
 			case Private p -> Map.of(KIND, "private");
+			case FleetSupers f -> Map.of(KIND, "fleet-supers");
+			case Supers s -> Map.of(KIND, "supers");
 			case Unknown u -> u.raw();
 		};
 	}
@@ -102,6 +129,12 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Unk
 		if (raw.size() == 1 && named.equals("private")) {
 			return PRIVATE;
 		}
+		if (raw.size() == 1 && named.equals("fleet-supers")) {
+			return FLEET_SUPERS;
+		}
+		if (raw.size() == 1 && named.equals("supers")) {
+			return SUPERS;
+		}
 		return new Unknown(named, raw);
 	}
 
@@ -110,6 +143,18 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Unk
 
 	/** Only the signed-in readers the knowledge base's access rules admit. */
 	record Private() implements Access {}
+
+	/**
+	 * Only fleet supers (from 6.26.0): signed-in global users who are supers, enabled and not restricted to a reseller.
+	 * Set it only once every reader enforces it (see the class comment).
+	 */
+	record FleetSupers() implements Access {}
+
+	/**
+	 * Fleet supers and reseller supers (from 6.26.0): signed-in global users who are supers and enabled, restricted to
+	 * a reseller or not. Set it only once every reader enforces it (see the class comment).
+	 */
+	record Supers() implements Access {}
 
 	/**
 	 * A kind this release does not know, or a known kind with members this release does not know: never public, and

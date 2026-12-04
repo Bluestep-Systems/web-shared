@@ -21,9 +21,10 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Pins {@link Access}'s wire (6.11.0): read by hand, so no mapper setting changes it; only exactly
- * {@code {"kind":"public"}} reads as public; a kind this release does not know is {@link Access.Unknown}, written back
- * as read and refused by every request; a payload that could mean two things fails to bind.
+ * Pins {@link Access}'s wire (6.11.0, with fleet-supers and supers from 6.26.0): read by hand, so no mapper setting
+ * changes it; only exactly {@code {"kind":"public"}} reads as public, and each other known kind only as its exact tag;
+ * a kind this release does not know is {@link Access.Unknown}, written back as read and refused by every request; a
+ * payload that could mean two things fails to bind.
  */
 class KnowledgeBaseAccessWireTest {
 
@@ -43,6 +44,9 @@ class KnowledgeBaseAccessWireTest {
 			.enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
 			.build();
 	private static final List<ObjectMapper> MAPPERS = List.of(JSON, LOOSE, STRICT);
+	/** Every kind this release knows. */
+	private static final List<Access> KNOWN =
+			List.of(Access.PUBLIC, Access.PRIVATE, Access.FLEET_SUPERS, Access.SUPERS);
 
 	private static final GlobalKnowledgeBaseId ID =
 			new GlobalKnowledgeBaseId(UUID.fromString("0f8fad5b-d9cb-469f-a165-70867728950e"));
@@ -65,8 +69,12 @@ class KnowledgeBaseAccessWireTest {
 		for (ObjectMapper mapper : MAPPERS) {
 			assertEquals("{\"kind\":\"public\"}", mapper.writeValueAsString(Access.PUBLIC));
 			assertEquals("{\"kind\":\"private\"}", mapper.writeValueAsString(Access.PRIVATE));
+			assertEquals("{\"kind\":\"fleet-supers\"}", mapper.writeValueAsString(Access.FLEET_SUPERS));
+			assertEquals("{\"kind\":\"supers\"}", mapper.writeValueAsString(Access.SUPERS));
 			assertTrue(mapper.writeValueAsString(kb(Access.PUBLIC)).endsWith(",\"access\":{\"kind\":\"public\"}}"));
-			for (Access access : List.of(Access.PUBLIC, Access.PRIVATE)) {
+			assertTrue(mapper.writeValueAsString(kb(Access.FLEET_SUPERS))
+					.endsWith(",\"access\":{\"kind\":\"fleet-supers\"}}"));
+			for (Access access : KNOWN) {
 				assertEquals(access, mapper.readValue(mapper.writeValueAsString(access), Access.class));
 				assertEquals(kb(access), mapper.readValue(mapper.writeValueAsString(kb(access)),
 						GlobalKnowledgeBase.class));
@@ -74,6 +82,10 @@ class KnowledgeBaseAccessWireTest {
 		}
 		assertTrue(Access.PUBLIC.isPublic());
 		assertFalse(Access.PRIVATE.isPublic());
+		assertFalse(Access.FLEET_SUPERS.isPublic());
+		assertFalse(Access.SUPERS.isPublic());
+		assertInstanceOf(Access.FleetSupers.class, Access.FLEET_SUPERS);
+		assertInstanceOf(Access.Supers.class, Access.SUPERS);
 	}
 
 	@Test
@@ -95,8 +107,14 @@ class KnowledgeBaseAccessWireTest {
 		for (ObjectMapper mapper : MAPPERS) {
 			assertEquals(Access.PUBLIC, read(mapper, "{\"kind\":\"public\"}"));
 			assertEquals(Access.PRIVATE, read(mapper, "{\"kind\":\"private\"}"));
+			assertEquals(Access.FLEET_SUPERS, read(mapper, "{\"kind\":\"fleet-supers\"}"));
+			assertEquals(Access.SUPERS, read(mapper, "{\"kind\":\"supers\"}"));
 			for (String near : List.of("{\"kind\":\"PUBLIC\"}", "{\"kind\":\"Public\"}", "{\"kind\":\"public \"}",
-					"{\"kind\":\"\"}", "{\"kind\":\"public\",\"extra\":1}", "{\"kind\":\"private\",\"permissions\":[]}")) {
+					"{\"kind\":\"\"}", "{\"kind\":\"public\",\"extra\":1}", "{\"kind\":\"private\",\"permissions\":[]}",
+					"{\"kind\":\"FLEET-SUPERS\"}", "{\"kind\":\"fleet_supers\"}", "{\"kind\":\"fleetSupers\"}",
+					"{\"kind\":\"fleet-super\"}", "{\"kind\":\" supers\"}", "{\"kind\":\"Supers\"}",
+					"{\"kind\":\"super\"}", "{\"kind\":\"fleet-supers\",\"reseller\":null}",
+					"{\"kind\":\"supers\",\"resellers\":[]}")) {
 				Access access = read(mapper, near);
 				assertInstanceOf(Access.Unknown.class, access, near);
 				assertFalse(access.isPublic(), near);
@@ -129,7 +147,8 @@ class KnowledgeBaseAccessWireTest {
 		for (ObjectMapper mapper : MAPPERS) {
 			for (String twice : List.of("{\"kind\":\"public\",\"kind\":\"members\"}",
 					"{\"kind\":\"members\",\"kind\":\"public\"}", "{\"kind\":\"public\",\"kind\":\"public\"}",
-					"{\"kind\":\"private\",\"x\":1,\"kind\":\"public\"}")) {
+					"{\"kind\":\"private\",\"x\":1,\"kind\":\"public\"}",
+					"{\"kind\":\"supers\",\"kind\":\"fleet-supers\"}", "{\"kind\":\"fleet-supers\",\"kind\":\"public\"}")) {
 				assertThrows(JacksonException.class, () -> read(mapper, twice), twice);
 			}
 		}
@@ -162,6 +181,29 @@ class KnowledgeBaseAccessWireTest {
 		GlobalKnowledgeBaseListEntry newer = JSON.readValue(members, GlobalKnowledgeBaseListEntry.class);
 		assertInstanceOf(Access.Unknown.class, newer.access());
 		assertEquals(members, JSON.writeValueAsString(newer));
+		for (Access access : List.of(Access.FLEET_SUPERS, Access.SUPERS)) {
+			GlobalKnowledgeBaseListEntry internal = GlobalKnowledgeBaseListEntry.of(kb(access), 3, List.of());
+			String written = JSON.writeValueAsString(internal);
+			assertEquals(internal, JSON.readValue(written, GlobalKnowledgeBaseListEntry.class));
+		}
+	}
+
+	/**
+	 * A 6.25.0 reader's view of the 6.26.0 kinds: with fleet-supers and supers taken away, each is an unknown kind,
+	 * never public, and written back as read. That is what the class comment's rollout rule guards against: such a
+	 * reader admits no one signed out, but cannot tell these from private.
+	 */
+	@Test
+	void anOlderReaderHoldsTheNewKindsAsUnknown() throws Exception {
+		for (String kind : List.of("fleet-supers", "supers")) {
+			Map<String, Object> raw = new LinkedHashMap<>();
+			raw.put("kind", kind);
+			Access older = new Access.Unknown(kind, raw);
+			assertFalse(older.isPublic());
+			assertEquals("{\"kind\":\"" + kind + "\"}", JSON.writeValueAsString(older));
+			Access current = read(JSON, "{\"kind\":\"" + kind + "\"}");
+			assertEquals(JSON.writeValueAsString(older), JSON.writeValueAsString(current));
+		}
 	}
 
 	@Test
@@ -171,6 +213,10 @@ class KnowledgeBaseAccessWireTest {
 				GlobalKnowledgeBaseCreateRequest.class).access());
 		assertTrue(JSON.readValue("{\"title\":\"Docs\"}", GlobalKnowledgeBasePatchRequest.class).optAccess().isEmpty());
 		assertEquals(Access.PRIVATE, JSON.readValue("{\"access\":{\"kind\":\"private\"}}",
+				GlobalKnowledgeBasePatchRequest.class).access());
+		assertEquals(Access.FLEET_SUPERS, JSON.readValue("{\"name\":\"fleet\",\"access\":{\"kind\":\"fleet-supers\"}}",
+				GlobalKnowledgeBaseCreateRequest.class).access());
+		assertEquals(Access.SUPERS, JSON.readValue("{\"access\":{\"kind\":\"supers\"}}",
 				GlobalKnowledgeBasePatchRequest.class).access());
 		assertTrue(new GlobalKnowledgeBasePatchRequest(null, "Docs", null, null).optAccess().isEmpty());
 		assertTrue(new GlobalKnowledgeBaseCreateRequest(new KnowledgeBaseName("docs"), null, null, null).optAccess()
@@ -185,6 +231,11 @@ class KnowledgeBaseAccessWireTest {
 					"{\"name\":\"docs\",\"access\":{\"kind\":\"members\"}}", GlobalKnowledgeBaseCreateRequest.class));
 			assertThrows(JacksonException.class, () -> mapper.readValue("{\"access\":{\"kind\":\"PUBLIC\"}}",
 					GlobalKnowledgeBasePatchRequest.class));
+			assertThrows(JacksonException.class, () -> mapper.readValue("{\"access\":{\"kind\":\"Fleet-Supers\"}}",
+					GlobalKnowledgeBasePatchRequest.class));
+			assertThrows(JacksonException.class, () -> mapper.readValue(
+					"{\"name\":\"fleet\",\"access\":{\"kind\":\"supers\",\"x\":1}}",
+					GlobalKnowledgeBaseCreateRequest.class));
 		}
 		Map<String, Object> raw = new LinkedHashMap<>();
 		raw.put("kind", "members");
