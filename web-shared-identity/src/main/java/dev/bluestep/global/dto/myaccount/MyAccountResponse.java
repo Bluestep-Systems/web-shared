@@ -28,7 +28,9 @@ import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
  * @param emailValidated        whether that address has been confirmed
  * @param passwordExpireStart   when the password-expiry clock started (wall clock of the stamp zone, America/Phoenix);
  *                              absent when none runs. Honoured by the monolith's sign-in only.
- * @param linkedAccounts        the linked identities, each reduced to its issuer, provider and subject hint; absent
+ * @param linkedAccounts        the linked identities, each reduced to its issuer, provider and subject hint, and from
+ *                              6.22.0 its opaque id ({@link ConsoleLinkedAccount#idOf}: hides the subject, but
+ *                              confirms a link to anyone already holding a candidate pair); never the subject; absent
  *                              when the stored list cannot be read whole
  * @param accessTokens          its unexpired tokens and its most recently expired ones, newest first; metadata only
  * @param accessTokensTruncated whether older expired tokens were left out

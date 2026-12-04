@@ -90,15 +90,24 @@ class ConsoleLinkedAccountUnlinkWireTest {
 	}
 
 	@Test
-	@DisplayName("a link from an older web-global binds with no id; a malformed id is refused")
+	@DisplayName("a link from an older web-global binds with no id; a malformed id binds as none, never thrown on")
 	void olderPeerAndMalformedId() {
 		ConsoleLinkedAccount old = JSON.readValue(
 				"{\"issuer\":\"https://x.example\",\"provider\":\"OTHER\",\"subjectHint\":\"wxyz\"}",
 				ConsoleLinkedAccount.class);
 		assertEquals(Optional.empty(), old.optId());
 		assertEquals(new ConsoleLinkedAccount("https://x.example", LinkedAccountProvider.OTHER, "wxyz"), old);
-		assertThrows(IllegalArgumentException.class,
-				() -> new ConsoleLinkedAccount("https://x.example", LinkedAccountProvider.OTHER, "wxyz", "the-subject"));
+		assertEquals(Optional.empty(),
+				new ConsoleLinkedAccount("https://x.example", LinkedAccountProvider.OTHER, "wxyz", "the-subject").optId());
+		for (String malformed : new String[] {"the-subject", "", "A".repeat(21), "A".repeat(23), "AAAAAAAAAAAAAAAAAAAAA+",
+				"AAAAAAAAAAAAAAAAAAAAA="}) {
+			assertFalse(ConsoleLinkedAccount.isWellFormedId(malformed), malformed);
+			ConsoleLinkedAccount bound = JSON.readValue("{\"issuer\":\"https://x.example\",\"provider\":\"OTHER\","
+					+ "\"subjectHint\":\"wxyz\",\"id\":\"" + malformed + "\"}", ConsoleLinkedAccount.class);
+			assertEquals(Optional.empty(), bound.optId(), malformed);
+			assertEquals(old, bound);
+		}
+		assertTrue(ConsoleLinkedAccount.isWellFormedId(ConsoleLinkedAccount.idOf(MICROSOFT)));
 		ConsoleLinkedAccount current = ConsoleLinkedAccount.of(MICROSOFT);
 		assertEquals(current, JSON.readValue(JSON.writeValueAsString(current), ConsoleLinkedAccount.class));
 		assertEquals(Set.of("issuer", "provider", "subjectHint", "id"),
@@ -121,6 +130,23 @@ class ConsoleLinkedAccountUnlinkWireTest {
 			assertEquals(1, validator.validate(new ConsoleLinkedAccountUnlinkRequest(
 					"1".repeat(ConsoleGlobalUserDisabledRequest.MAX_VERSION + 1))).size());
 		}
+	}
+
+	@Test
+	@DisplayName("the answer binds an empty or all-unknown remaining without refusing it (a reader takes it as unknown)")
+	void unlinkedAnswerToleratesAnUnknownRemaining() {
+		ConsoleGlobalUserDetail detail = new ConsoleGlobalUserDetail(new ConsoleGlobalUser(
+				new dev.bluestep.global.dto.tenantaccess.GlobalUserKey(222_222L, 9_001L), null, null, null, null, false,
+				false, null, false, null, null, null, null, null, "0", List.of()), List.of(), false, List.of(), false,
+				null, null);
+		ConsoleLinkedAccountUnlinked answer = new ConsoleLinkedAccountUnlinked(detail,
+				List.of(SignInMethod.LINKED, SignInMethod.PASSWORD));
+		assertEquals(answer, JSON.readValue(JSON.writeValueAsString(answer), ConsoleLinkedAccountUnlinked.class));
+		String detailJson = JSON.writeValueAsString(detail);
+		assertEquals(List.of(), JSON.readValue("{\"detail\":" + detailJson + ",\"remaining\":[]}",
+				ConsoleLinkedAccountUnlinked.class).remaining());
+		assertEquals(List.of(SignInMethod.UNKNOWN), JSON.readValue("{\"detail\":" + detailJson
+				+ ",\"remaining\":[\"PASSKEY\"]}", ConsoleLinkedAccountUnlinked.class).remaining());
 	}
 
 	@Test
