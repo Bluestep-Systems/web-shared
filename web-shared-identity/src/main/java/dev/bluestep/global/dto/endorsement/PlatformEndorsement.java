@@ -139,8 +139,22 @@ public enum PlatformEndorsement {
 		return Optional.ofNullable(BY_ID.get(id));
 	}
 
-	/** Every endorsement, in catalog order. */
+	/**
+	 * Every endorsement, in catalog order, {@link #WEB_SHARED_ONLY} ones included. For the Console's side: web-global's
+	 * codec and endorsement write (which keep and grant CONSOLE_ACCESS), and the gateway's {@code endorsementCatalog},
+	 * where a fleet super grants it.
+	 */
 	public static List<PlatformEndorsement> catalog() {
 		return List.of(values());
+	}
+
+	/**
+	 * The endorsements the monolith's {@code myassn.security.Endorsement} knows, in catalog order: {@link #catalog()}
+	 * less {@link #WEB_SHARED_ONLY}. For web's side: web's test that pins its enum to this catalog must move to this
+	 * list when web takes 6.22.0 (against {@link #catalog()} it would now fail on CONSOLE_ACCESS), and any monolith or
+	 * tenant-user form that offers endorsements must offer only these. CONSOLE_ACCESS is granted from the Console alone.
+	 */
+	public static List<PlatformEndorsement> monolithCatalog() {
+		return Stream.of(values()).filter(endorsement -> !WEB_SHARED_ONLY.contains(endorsement)).toList();
 	}
 }

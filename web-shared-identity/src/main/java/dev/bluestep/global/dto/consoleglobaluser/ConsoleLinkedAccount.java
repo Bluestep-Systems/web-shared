@@ -26,8 +26,13 @@ import dev.bluestep.global.dto.globaluserrecord.LinkedAccount;
  *                    {@value #SHORTEST_HINTED} characters (where four would be most of it); at most
  *                    {@value #HINT_LENGTH} characters whatever the sender
  * @param id          (6.22.0, CU-1k5g91bqj9m) an opaque, stable name for this link ({@link #idOf}): what the Console
- *                    passes to unlink it. Derived from the issuer and the subject, revealing neither. Null from a
- *                    web-global before 6.22.0, which serves no unlink ({@link #optId()}), and then left off the wire
+ *                    passes to unlink it. Derived from the issuer and the subject, revealing neither directly
+ *                    (see {@link #idOf} for what it does not hide). Null from a web-global before 6.22.0, which
+ *                    serves no unlink ({@link #optId()}), and then left off the wire. A value that is not
+ *                    {@link #ID_PATTERN} binds as null too, as an unknown {@link SignInMethod} binds as UNKNOWN: a
+ *                    reader never fails a whole detail over one link's id. The shape is enforced where an id is
+ *                    made ({@link #idOf}) and where one is sent back: web-global's unlink route and the gateway's
+ *                    {@code unlinkGlobalUserAccount} both refuse an id that is not {@link #ID_PATTERN}
  */
 public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider, String subjectHint,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String id) {
@@ -44,8 +49,8 @@ public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider
 	public static final Pattern ID_PATTERN = Pattern.compile("[A-Za-z0-9_-]{22}");
 
 	/**
-	 * Requires every member but the id, refuses a hint longer than {@value #HINT_LENGTH} characters and an id that is
-	 * not {@link #ID_PATTERN}.
+	 * Requires every member but the id and refuses a hint longer than {@value #HINT_LENGTH} characters. An id that is
+	 * not {@link #ID_PATTERN} is dropped (null), never thrown on.
 	 */
 	public ConsoleLinkedAccount {
 		Objects.requireNonNull(issuer, "issuer");
@@ -54,8 +59,8 @@ public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider
 		if (subjectHint.codePointCount(0, subjectHint.length()) > HINT_LENGTH) {
 			throw new IllegalArgumentException("A subject hint is at most " + HINT_LENGTH + " characters");
 		}
-		if (id != null && !ID_PATTERN.matcher(id).matches()) {
-			throw new IllegalArgumentException("A linked account's id is " + ID_BYTES + " bytes, base64url");
+		if (id != null && !isWellFormedId(id)) {
+			id = null;
 		}
 	}
 
@@ -70,7 +75,12 @@ public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider
 				hint(account.sub()), idOf(account));
 	}
 
-	/** {@link #id}, as an {@code Optional}: empty from a web-global before 6.22.0. */
+	/** Whether {@code id} has the shape of an {@link #id} ({@link #ID_PATTERN}), for a side an id is sent back to. */
+	public static boolean isWellFormedId(String id) {
+		return ID_PATTERN.matcher(id).matches();
+	}
+
+	/** {@link #id}, as an {@code Optional}: empty from a web-global before 6.22.0, or for one not of its shape. */
 	public Optional<String> optId() {
 		return Optional.ofNullable(id);
 	}
@@ -79,8 +89,11 @@ public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider
 	 * The opaque id of a link (6.22.0): base64url, unpadded, of the first {@value #ID_BYTES} bytes of SHA-256 over the
 	 * issuer's UTF-8, one NUL byte, then the subject's UTF-8. Stable (a pure function of the pair), distinct across
 	 * issuers for one subject (the issuer is hashed in, and the NUL keeps {@code ("a", "bc")} apart from
-	 * {@code ("ab", "c")}: neither half of a stored pair is blank, and an issuer holding a NUL is not a URL), and never
-	 * reversible to the subject.
+	 * {@code ("ab", "c")}: neither half of a stored pair is blank, and an issuer holding a NUL is not a URL).
+	 *
+	 * <p>It hides the subject from a reader who does not already know it, and that is all: the hash is unkeyed, so
+	 * anyone holding a candidate {@code (issuer, subject)} pair (a known e-mail address at Google, say) can compute
+	 * the id and confirm that the account carries that link. Ruling "keep SHA-256, soften the docs".</p>
 	 */
 	public static String idOf(LinkedAccount account) {
 		MessageDigest sha256;

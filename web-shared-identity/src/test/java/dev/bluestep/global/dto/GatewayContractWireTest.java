@@ -299,15 +299,25 @@ class GatewayContractWireTest {
 	}
 
 	/**
-	 * 6.22.0: an answer with no consoleAccess (a web-global before it) does not bind to this record, under Jackson 3's
-	 * refusal of an absent primitive. Its one reader, the gateway, reads the answer as a JSON tree and takes an absent
-	 * consoleAccess as false (RegistryGitAccessFactsTest); this pins that a binding reader would fail, never default.
+	 * 6.22.0 (ruling "bind absent as false"): an answer with no consoleAccess (a web-global before it), or a JSON null,
+	 * binds with consoleAccess false, as the gateway's tree read takes it (RegistryGitAccessFactsTest): the gate's
+	 * closed side. Present, it binds as sent.
 	 */
 	@Test
-	void anAnswerWithoutConsoleAccessDoesNotBindSilently() {
-		assertThrows(RuntimeException.class, () -> JACKSON3.readValue("{\"user\":{\"classid\":222222,\"seqnum\":-7},"
+	void anAnswerWithoutConsoleAccessBindsAsFalse() {
+		String older = "{\"user\":{\"classid\":222222,\"seqnum\":-7},"
 				+ "\"disabled\":false,\"superUser\":true,\"knowledgeBaseManager\":true,\"vouchedTenantIds\":[],"
-				+ "\"historyManager\":false}", GlobalUserAccessResponse.class));
+				+ "\"historyManager\":false";
+		GlobalUserAccessResponse absent = JACKSON3.readValue(older + "}", GlobalUserAccessResponse.class);
+		assertFalse(absent.consoleAccess());
+		assertTrue(absent.superUser());
+		assertFalse(JACKSON3.readValue(older + ",\"consoleAccess\":null}", GlobalUserAccessResponse.class)
+				.consoleAccess());
+		assertTrue(JACKSON3.readValue(older + ",\"consoleAccess\":true}", GlobalUserAccessResponse.class)
+				.consoleAccess());
+		GlobalUserAccessResponse sent = new GlobalUserAccessResponse(new GlobalUserKey(222_222L, -7L), false, true, true,
+				List.of("U1"), true, true);
+		assertEquals(sent, JACKSON3.readValue(JACKSON3.writeValueAsString(sent), GlobalUserAccessResponse.class));
 		assertFalse(new GlobalUserAccessResponse(new GlobalUserKey(222_222L, -7L), false, true, true, List.of(), false)
 				.consoleAccess(), "the six-fact constructor holds no CONSOLE_ACCESS");
 	}

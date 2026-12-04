@@ -27,9 +27,13 @@ class PlatformEndorsementTest {
 	@Test
 	@DisplayName("one constant per monolith constant, in a stable catalog order grouped as the groups are ordered")
 	void catalog() {
-		assertEquals(WEB_ENUM.stream().sorted().toList(), PlatformEndorsement.catalog().stream()
-				.filter(endorsement -> !PlatformEndorsement.WEB_SHARED_ONLY.contains(endorsement))
+		assertEquals(WEB_ENUM.stream().sorted().toList(), PlatformEndorsement.monolithCatalog().stream()
 				.map(PlatformEndorsement::id).sorted().toList());
+		assertEquals(PlatformEndorsement.catalog().stream()
+				.filter(endorsement -> !PlatformEndorsement.WEB_SHARED_ONLY.contains(endorsement)).toList(),
+				PlatformEndorsement.monolithCatalog(), "the catalog less web-shared's own, in catalog order");
+		assertFalse(PlatformEndorsement.monolithCatalog().contains(PlatformEndorsement.CONSOLE_ACCESS));
+		assertTrue(PlatformEndorsement.catalog().contains(PlatformEndorsement.CONSOLE_ACCESS));
 		assertEquals(List.of("ENGINEER", "UBERTECH", "TECH", "ENDORSE", "GLOBALUSERS", "CLIENT_ENDORSE",
 				"CONSOLE_ACCESS", "AITOOLS",
 				"AI_PRICING", "ORG_LOGS", "LOG_VIEWER", "FEEDBACK_TRIAGE", "KNOWLEDGE_BASE", "GIT_GENERAL", "GIT_FULL",
