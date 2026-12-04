@@ -94,6 +94,10 @@ dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteRefusal.class
 dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteRefusal$Reason.class
 dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteStatus.class
 dev/bluestep/global/dto/globaluserinvite/package-info.class
+# 6.24.0 (CU-1k5g91btqvr): refreshable access tokens and the session rotate
+dev/bluestep/global/dto/selftoken/SelfTokenRefreshable.class
+dev/bluestep/global/dto/selftoken/SelfTokenRefreshableRequest.class
+dev/bluestep/global/dto/selftoken/SelfTokenRotateRequest.class
 # 6.26.0 (CU-1k5g91btrqk): internal knowledge-base access kinds
 dev/bluestep/global/dto/knowledgebase/Access$FleetSupers.class
 dev/bluestep/global/dto/knowledgebase/Access$Supers.class

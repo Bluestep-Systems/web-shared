@@ -880,6 +880,19 @@ bluestepLibrary {
 // A MINOR. RELEASE ORDER: this artifact (with harness-contract 1.1.0 for web's grant), then web-global's app on it
 // (V6_23_0), deployed, then the gateway asking 6.23.0 (a gateway ahead of web-global answers every invitation root
 // UNAVAILABLE write-unsupported, and every organization's administratorGrantAvailable false).
+// 6.24.0 (6.23.0 is the invitations release, CU-1k5g91btqy3) adds refreshable access tokens and the session rotate
+// (CU-1k5g91btqvr). ADDITIVE, source-compatible (each reshaped record keeps its old constructor):
+//   * SelfTokenMintRequest, SelfTokenView, SelfTokenMinted and ConsoleAccessToken gain refreshable (a nullable Boolean,
+//     omitted when absent: an older web-global sends none, and a reader must not take that as false).
+//   * dto.selftoken, new: SelfTokenRotateRequest ({expiresAt?}, the optional body of POST /self-tokens/{id}/rotations
+//     and POST /my-account/access-tokens/{id}/rotations), SelfTokenRefreshableRequest ({refreshable}, PATCH
+//     /self-tokens/{id}, /my-account/access-tokens/{id} and /console-global-users/{classid}/{seqnum}/access-tokens/{id})
+//     and SelfTokenRefreshable ({id, refreshable}, their 200). SelfTokenRefusal.Reason gains NOT_REFRESHABLE (403),
+//     TOKEN_EXPIRED (400, sent only under 6.24.0 and later) and TOKEN_NOT_FOUND (409, My Account's token routes);
+//     ConsoleGlobalUserWriteRefusal.Reason gains TOKEN_NOT_FOUND (409). An older reader binds them UNKNOWN. Declared in
+//     config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_24_0), deployed, then the gateway asking 6.24.0
+// (a gateway ahead of web-global answers the new routes 503 and the flag on reads as an error, never a silent false).
 // 6.22.0 TO 6.25.0 are held by unmerged branches (Console access, global-user invitations, refreshable tokens, tenant-user
 // tokens: PR 54) at the time of writing; this one takes 6.26.0 so none collides. Whichever lands later renumbers if the
 // order differs (this comment, `version` below, Access.java's "6.26.0" mentions, the class-set list's header and the
@@ -900,7 +913,14 @@ bluestepLibrary {
 //     signed-in global user, customers included. A writer may set these kinds ONLY ONCE EVERY READER ENFORCES THEM.
 // A MINOR. RELEASE ORDER: this artifact; web-global's app on it (V6_26_0) and the gateway enforcing both kinds, both
 // deployed; only then may anyone set fleet-supers or supers on a knowledge base.
-version = '6.26.0'
+// 6.27.0 publishes 6.22.0, 6.23.0 and 6.24.0 above as one artifact (CU-1k5g91btu4c; Brendan's ruling of 2026-12-04):
+// those three were never published on their own, and were written before 6.26.0 landed. No class of its own: the union
+// of 6.22.0 (Console access and unlink), 6.23.0 (global-user invitations, with harness-contract 1.1.0) and 6.24.0
+// (refreshable tokens, the session rotate) on top of 6.26.0. 6.25.0 (PR 54, tenant-user tokens) is not in it.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_27_0, which serves every surface, and still
+// serves 6.22.0, 6.23.0, 6.24.0 and 6.26.0), deployed, then the gateway asking 6.27.0. A published jar's version is the
+// path it asks for, so web-global must serve /api/v6.27.0/ before any gateway built on this artifact is deployed.
+version = '6.27.0'
 
 repositories {
     mavenLocal()

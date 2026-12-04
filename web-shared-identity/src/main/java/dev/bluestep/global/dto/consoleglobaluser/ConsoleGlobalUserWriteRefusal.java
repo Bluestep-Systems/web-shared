@@ -98,6 +98,11 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * was shown. Nothing was written.
 		 */
 		LINKED_ACCOUNTS_UNREADABLE,
+		/**
+		 * 409 (6.24.0, CU-1k5g91btqvr): the account holds no access token with that id, on the token's
+		 * {@code refreshable} write. Not a 404, for {@link #LINKED_ACCOUNT_NOT_FOUND}'s reason.
+		 */
+		TOKEN_NOT_FOUND,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 

@@ -81,6 +81,22 @@ public record SelfTokenRefusal(Reason reason, @Nullable String scope, @Nullable 
 		 */
 		EXPIRY_TOO_FAR,
 		/**
+		 * 403, from 6.24.0 (CU-1k5g91btqvr): a rotation asked for a new {@code expiresAt} for a token that is not
+		 * refreshable. Its rotations keep its expiry. An older reader binds it as {@link #UNKNOWN}.
+		 */
+		NOT_REFRESHABLE,
+		/**
+		 * 400, from 6.24.0: the token being rotated has expired; it can never be rotated back to life, refreshable or
+		 * not. Sent only under a tag from 6.24.0; an older tag gets {@link #INVALID_REQUEST}, as before.
+		 */
+		TOKEN_EXPIRED,
+		/**
+		 * 409, from 6.24.0, on My Account's token routes only ({@code /my-account/access-tokens/{id}/rotations} and
+		 * {@code PATCH /my-account/access-tokens/{id}}): the account holds no token under that id. Not a 404: a 404
+		 * there reads to the gateway as a route web-global does not serve.
+		 */
+		TOKEN_NOT_FOUND,
+		/**
 		 * A reason this consumer's contract does not know: what a reason added after 6.5.0 binds as. Never sent by
 		 * the app.
 		 */

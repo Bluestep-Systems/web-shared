@@ -18,10 +18,23 @@ public final class MyAccountHeaders {
 	/** {@code classid:seqnum} of the signed-in global user the call acts for. */
 	public static final String ACTING_GLOBAL_USER_HEADER = "B6P-Acting-Global-User";
 
+	/**
+	 * The gateway's binding of the browser session a My Account rotation came from (6.24.0, CU-1k5g91btqvr): the
+	 * lowercase SHA-256 hex digest of its session id, never the id itself. web-global keys a rotation's
+	 * {@code Idempotency-Key} replay by it, so a key never replays into another session. Gateway to web-global only.
+	 */
+	public static final String SESSION_BINDING_HEADER = "B6P-Session-Binding";
+
 	/** Two decimal longs, the second may be negative; nothing else (no space, no sign on the classid, no padding). */
 	private static final Pattern FORM = Pattern.compile("([1-9][0-9]{0,18}):(-?[1-9][0-9]{0,18})");
 
 	private MyAccountHeaders() {
+	}
+
+	/** Whether {@code value} is a binding as {@link #SESSION_BINDING_HEADER} carries it: 64 lowercase hex digits. */
+	public static boolean wellFormedBinding(String value) {
+		return value.length() == 64
+			&& value.chars().allMatch(c -> (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
 	}
 
 	/** {@code user} as the header carries it: {@code 222222:-42}. */
