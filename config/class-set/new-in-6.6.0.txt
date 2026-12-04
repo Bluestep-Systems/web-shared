@@ -78,3 +78,7 @@ dev/bluestep/global/dto/consolefleet/package-info.class
 dev/bluestep/global/dto/consoleglobaluser/ConsoleLinkedAccountUnlinkRequest.class
 dev/bluestep/global/dto/consoleglobaluser/ConsoleLinkedAccountUnlinked.class
 dev/bluestep/global/dto/consoleglobaluser/SignInMethod.class
+# 6.24.0 (CU-1k5g91btqvr): refreshable access tokens and the session rotate
+dev/bluestep/global/dto/selftoken/SelfTokenRefreshable.class
+dev/bluestep/global/dto/selftoken/SelfTokenRefreshableRequest.class
+dev/bluestep/global/dto/selftoken/SelfTokenRotateRequest.class

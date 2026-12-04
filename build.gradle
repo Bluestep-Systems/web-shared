@@ -864,7 +864,20 @@ bluestepLibrary {
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_22_0), deployed, then the gateway asking 6.22.0
 // (a gateway ahead of web-global answers the unlink null with write-unsupported, and with the Console gate on reads an
 // access answer without consoleAccess as not holding it: nobody passes the gate until web-global is on 6.22.0).
-version = '6.22.0'
+// 6.24.0 (6.23.0 is the invitations release, CU-1k5g91btqy3) adds refreshable access tokens and the session rotate
+// (CU-1k5g91btqvr). ADDITIVE, source-compatible (each reshaped record keeps its old constructor):
+//   * SelfTokenMintRequest, SelfTokenView, SelfTokenMinted and ConsoleAccessToken gain refreshable (a nullable Boolean,
+//     omitted when absent: an older web-global sends none, and a reader must not take that as false).
+//   * dto.selftoken, new: SelfTokenRotateRequest ({expiresAt?}, the optional body of POST /self-tokens/{id}/rotations
+//     and POST /my-account/access-tokens/{id}/rotations), SelfTokenRefreshableRequest ({refreshable}, PATCH
+//     /self-tokens/{id}, /my-account/access-tokens/{id} and /console-global-users/{classid}/{seqnum}/access-tokens/{id})
+//     and SelfTokenRefreshable ({id, refreshable}, their 200). SelfTokenRefusal.Reason gains NOT_REFRESHABLE (403),
+//     TOKEN_EXPIRED (400, sent only under 6.24.0 and later) and TOKEN_NOT_FOUND (409, My Account's token routes);
+//     ConsoleGlobalUserWriteRefusal.Reason gains TOKEN_NOT_FOUND (409). An older reader binds them UNKNOWN. Declared in
+//     config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_24_0), deployed, then the gateway asking 6.24.0
+// (a gateway ahead of web-global answers the new routes 503 and the flag on reads as an error, never a silent false).
+version = '6.24.0'
 
 repositories {
     mavenLocal()

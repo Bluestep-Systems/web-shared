@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
@@ -24,14 +25,37 @@ import jakarta.validation.constraints.NotNull;
  * @param scopes    the scopes it is to hold, {@code TokenScope} wire spellings
  * @param expiry    how its lifetime is chosen
  * @param expiresAt present exactly when {@link #expiry} is {@link SelfTokenExpiry#AT}
+ * @param refreshable (6.24.0, CU-1k5g91btqvr) {@code true} for a token whose rotation may give it a new lifetime
+ *                    ({@link SelfTokenRotateRequest}); absent or {@code false} for one whose rotations keep its
+ *                    expiry. Read it through {@link #asksRefreshable()}. A nullable {@code Boolean} so absence binds
+ *                    (Jackson 3 refuses a missing primitive), and omitted from the wire when absent, so a request
+ *                    to an older web-global is byte-for-byte what it was
  */
 public record SelfTokenMintRequest(String alias, List<String> scopes, @NotNull SelfTokenExpiry expiry,
-		@Nullable Instant expiresAt) {
+		@Nullable Instant expiresAt, @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean refreshable) {
 
 	/** Jackson binds an omitted string or array to null whatever the null-marking says: absent means empty. */
 	public SelfTokenMintRequest {
 		alias = alias == null ? "" : alias;
 		scopes = scopes == null ? List.of() : List.copyOf(scopes);
+	}
+
+	/** A mint without the 6.24.0 flag: not refreshable. */
+	public SelfTokenMintRequest(String alias, List<String> scopes, SelfTokenExpiry expiry, @Nullable Instant expiresAt) {
+		this(alias, scopes, expiry, expiresAt, null);
+	}
+
+	/** {@link #refreshable}, as an {@code Optional}. */
+	public java.util.Optional<Boolean> optRefreshable() {
+		return java.util.Optional.ofNullable(refreshable);
+	}
+
+	/**
+	 * Whether the token is to be refreshable; absent is {@code false}. Not a JavaBeans getter on purpose: an ignored
+	 * {@code isRefreshable} would hide the {@code refreshable} property itself from Jackson.
+	 */
+	public boolean asksRefreshable() {
+		return Boolean.TRUE.equals(refreshable);
 	}
 
 	/** {@link #expiresAt}, as an {@code Optional}. */
