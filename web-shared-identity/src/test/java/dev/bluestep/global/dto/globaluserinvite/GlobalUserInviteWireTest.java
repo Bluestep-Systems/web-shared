@@ -124,6 +124,19 @@ class GlobalUserInviteWireTest {
 	}
 
 	@Test
+	@DisplayName("the ticket is spent on the refusals a retry cannot change, and kept on every other")
+	void ticketSpending() {
+		Set<GlobalUserInviteRefusal.Reason> spending = java.util.EnumSet.of(GlobalUserInviteRefusal.Reason.EMAIL_UNVERIFIED,
+			GlobalUserInviteRefusal.Reason.EMAIL_TAKEN, GlobalUserInviteRefusal.Reason.IDENTITY_LINKED,
+			GlobalUserInviteRefusal.Reason.USERNAME_TAKEN, GlobalUserInviteRefusal.Reason.INVITE_INVALID,
+			GlobalUserInviteRefusal.Reason.INVITE_USED, GlobalUserInviteRefusal.Reason.INVITE_REVOKED,
+			GlobalUserInviteRefusal.Reason.INVITE_EXPIRED, GlobalUserInviteRefusal.Reason.INVITE_LOCKED);
+		for (GlobalUserInviteRefusal.Reason reason : GlobalUserInviteRefusal.Reason.values()) {
+			assertEquals(spending.contains(reason), reason.spendsTicket(), reason.name());
+		}
+	}
+
+	@Test
 	@DisplayName("a status binds by exact name only")
 	void statusBinding() {
 		assertEquals(GlobalUserInviteStatus.LOCKED, GlobalUserInviteStatus.fromWire("LOCKED"));

@@ -11,7 +11,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
  * Why web-global refused an invitation route (6.23.0), with nothing written but this: a single sign-on ticket presented
  * to {@code sso-acceptances} is spent on every refusal a retry could not change ({@code EMAIL_UNVERIFIED},
  * {@code EMAIL_TAKEN}, {@code IDENTITY_LINKED}, {@code USERNAME_TAKEN}, every {@code INVITE_*}) and kept on
- * {@code TENANT_UNAVAILABLE} and {@code ENDORSEMENTS_UNAVAILABLE} (see {@link GlobalUserInvitationSsoAcceptRequest}). The status is the reason's: 403 for who is asking, 422 for what was asked, 409 for where
+ * {@code TENANT_UNAVAILABLE} and {@code ENDORSEMENTS_UNAVAILABLE} ({@link Reason#spendsTicket()}; see
+ * {@link GlobalUserInvitationSsoAcceptRequest}). The status is the reason's: 403 for who is asking, 422 for what was asked, 409 for where
  * the invitation or the names stand, 503 when something web-global needs cannot answer. A plain 404 (no body) is an
  * invitation id the Console named that no invitation carries; a 404 with a body is the contract's not-served.
  *
@@ -126,6 +127,21 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		 */
 		public int status() {
 			return status;
+		}
+
+		/**
+		 * Whether a single sign-on ticket presented to {@code sso-acceptances} is spent on this refusal: on every one a
+		 * retry with the same ticket could not change ({@code EMAIL_UNVERIFIED}, {@code EMAIL_TAKEN},
+		 * {@code IDENTITY_LINKED}, {@code USERNAME_TAKEN}, every {@code INVITE_*}). Every other reason keeps it.
+		 *
+		 * @return true when the ticket is spent
+		 */
+		public boolean spendsTicket() {
+			return switch (this) {
+				case EMAIL_UNVERIFIED, EMAIL_TAKEN, IDENTITY_LINKED, USERNAME_TAKEN, INVITE_INVALID, INVITE_USED,
+					INVITE_REVOKED, INVITE_EXPIRED, INVITE_LOCKED -> true;
+				default -> false;
+			};
 		}
 
 		/**
