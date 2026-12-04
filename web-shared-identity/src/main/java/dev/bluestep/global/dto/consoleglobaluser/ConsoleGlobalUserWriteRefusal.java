@@ -77,6 +77,10 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * 403 (6.22.0, CU-1k5g91br5v7): the acting fleet super's own endorsements, read fresh, do not hold
 		 * {@code CONSOLE_ACCESS}, the temporary Console gate, while web-global requires it
 		 * ({@code global.console-access.required}). Any Console write.
+		 *
+		 * <p>Rollout: a gateway before 6.22.0 does not know this reason and binds it as {@link #UNKNOWN}, which it
+		 * answers as web-global being unavailable, so every Console write fails as an outage. Keep
+		 * {@code global.console-access.required} off until every gateway is on 6.22.0 (and web-global is seeded).</p>
 		 */
 		CONSOLE_ACCESS_REQUIRED,
 		/**
