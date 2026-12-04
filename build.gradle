@@ -842,6 +842,44 @@ bluestepLibrary {
 //     config/class-set/new-in-6.6.0.txt. No existing wire body changes.
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_21_0), deployed, then the gateway asking 6.21.0
 // (which negotiates: a gateway ahead of web-global answers Query.fleet null meanwhile).
+// 6.22.0 gates the Console on a temporary endorsement and lets a fleet super unlink a global user's linked sign-in
+// identity (CU-1k5g91br5v7, CU-1k5g91bqj9m). ADDITIVE, source-compatible (each reshaped record keeps its old
+// constructor):
+//   * PlatformEndorsement gains CONSOLE_ACCESS (ADMINISTRATION, after CLIENT_ENDORSE): web-shared's own id, which the
+//     monolith's enum does not carry and keeps as free text (WEB_SHARED_ONLY). A pin of the catalog against web's enum
+//     leaves WEB_SHARED_ONLY out.
+//   * GlobalUserAccessResponse gains consoleAccess (the stored endorsements hold CONSOLE_ACCESS; false when they cannot
+//     be read). Additive on the response of every tag. Jackson 3 refuses an absent primitive, so a reader binding the
+//     record needs it present; the gateway reads the answer as a tree and takes it absent as false (fails closed).
+//   * ConsoleLinkedAccount gains id (nullable: absent from an older web-global): base64url of the first 16 bytes of
+//     SHA-256(issuer NUL subject), idOf. Additive on every response that carries a link.
+//   * dto.consoleglobaluser, new: ConsoleLinkedAccountUnlinkRequest (POST
+//     /console-global-users/{classid}/{seqnum}/linked-accounts/{id}/unlink: expectedVersion; actor and step-up ticket in
+//     their headers), ConsoleLinkedAccountUnlinked (the detail as it now stands and the SignInMethods that remain) and
+//     SignInMethod (LINKED, PASSWORD, LEGACY_PASSWORD; forward-binding UNKNOWN). ConsoleGlobalUserWriteRefusal.Reason
+//     gains CONSOLE_ACCESS_REQUIRED (403, any Console write), LINKED_ACCOUNT_NOT_FOUND (409: a 404 with a body
+//     is the contract's not-served),
+//     LAST_SIGN_IN_METHOD (409) and LINKED_ACCOUNTS_UNREADABLE (503); an older reader binds them UNKNOWN. Declared in
+//     config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_22_0), deployed, then the gateway asking 6.22.0
+// (a gateway ahead of web-global answers the unlink null with write-unsupported, and with the Console gate on reads an
+// access answer without consoleAccess as not holding it: nobody passes the gate until web-global is on 6.22.0).
+// 6.23.0 serves global-user invitations (CU-1k5g91btqy3, GI0). ADDITIVE, source-compatible: one new package,
+// dto.globaluserinvite: GlobalUserInvite (the Console's row: kind, reseller, vouching and administrator organizations by
+// tenant id, endorsements, label, status, stamps; never the secret), GlobalUserInviteStatus (forward-binding UNKNOWN),
+// GlobalUserInviteCreateRequest (POST /console-global-user-invites; actor and step-up ticket in their headers),
+// GlobalUserInviteCreated (the invitation and its secret, the only time it travels; toString redacted),
+// AdministratorGrantAvailabilityRequest / AdministratorGrantAvailability (POST
+// /console-global-user-invites/administrator-grant-availability: which organizations' tenant web takes the
+// organization-administrator grant now), GlobalUserInvitationRequest (POST /global-user-invitations/read: the secret in
+// a body), GlobalUserInvitation (the invitee's view: no endorsements, no label), GlobalUserInvitationSsoTicketRequest /
+// GlobalUserInvitationSsoTicket (POST /global-user-invitations/sso-tickets), GlobalUserInvitationSsoAcceptRequest /
+// GlobalUserInvitationAccepted (POST /global-user-invitations/sso-acceptances), and GlobalUserInviteRefusal (every
+// refusal, its status on the reason; forward-binding UNKNOWN). Nothing existing changes. Declared in
+// config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact (with harness-contract 1.1.0 for web's grant), then web-global's app on it
+// (V6_23_0), deployed, then the gateway asking 6.23.0 (a gateway ahead of web-global answers every invitation root
+// UNAVAILABLE write-unsupported, and every organization's administratorGrantAvailable false).
 // 6.22.0 TO 6.25.0 are held by unmerged branches (Console access, global-user invitations, refreshable tokens, tenant-user
 // tokens: PR 54) at the time of writing; this one takes 6.26.0 so none collides. Whichever lands later renumbers if the
 // order differs (this comment, `version` below, Access.java's "6.26.0" mentions, the class-set list's header and the

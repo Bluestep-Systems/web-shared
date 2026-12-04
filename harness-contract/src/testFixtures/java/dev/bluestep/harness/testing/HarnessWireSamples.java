@@ -22,7 +22,19 @@ public enum HarnessWireSamples {
 	TENANT_KNOWLEDGE_BASE_ROWS_ABSENT("tenant-knowledge-base-rows-absent.json"),
 
 	/** What a newer web might answer: a state and a field 1.0.0 does not know. Binds as UNKNOWN. */
-	TENANT_KNOWLEDGE_BASE_ROWS_NEWER_STATE("tenant-knowledge-base-rows-newer-state.json");
+	TENANT_KNOWLEDGE_BASE_ROWS_NEWER_STATE("tenant-knowledge-base-rows-newer-state.json"),
+
+	/** 1.1.0: the grant's body, global user (222222, 4242). */
+	ORGANIZATION_ADMINISTRATOR_GRANT("organization-administrator-grant.json"),
+
+	/** 1.1.0: U9000000000001's organization gained the administrator. */
+	ORGANIZATION_ADMINISTRATOR_GRANTED("organization-administrator-granted.json"),
+
+	/** 1.1.0: U9000000000001's organization already had the administrator; nothing written. */
+	ORGANIZATION_ADMINISTRATOR_ALREADY("organization-administrator-already.json"),
+
+	/** 1.1.0: U9000000000002 absent from this namespace; nothing written. */
+	ORGANIZATION_ADMINISTRATOR_TENANT_ABSENT("organization-administrator-tenant-absent.json");
 
 	private final String resource;
 

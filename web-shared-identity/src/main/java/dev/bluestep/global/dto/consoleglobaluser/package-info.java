@@ -18,14 +18,19 @@
  *       tokens by id. The acting account rides in a header, never the body.</li>
  *   <li>{@link ConsoleGlobalUserEndorsementsRequest} (from 6.20.0) changes one account's platform endorsements: the
  *       catalog ids to hold and which of its unrecognized tokens to keep. Never free text, never the ciphertext.</li>
+ *   <li>{@link ConsoleLinkedAccountUnlinkRequest} (from 6.22.0) unlinks one linked sign-in identity, named by its
+ *       opaque {@link ConsoleLinkedAccount#id} in the path; {@link ConsoleLinkedAccountUnlinked} answers the account as
+ *       it now stands and the {@link SignInMethod}s that remain.</li>
  * </ul>
  *
  * <h2>What never travels here</h2>
  *
  * <p>No credential or anything derived from one, no token secret and no token hash (a token is its row's
  * {@code id}), no stored form, no {@code attribs} ciphertext, and no linked account's full subject: a linked account
- * is its issuer, a provider class and the subject's last four characters ({@link ConsoleLinkedAccount}), so the
- * pair that signs a person in is never on this wire.</p>
+ * is its issuer, a provider class, the subject's last four characters and, from 6.22.0, an opaque id derived from
+ * the issuer and the subject ({@link ConsoleLinkedAccount#idOf}), so the pair that signs a person in is never on this
+ * wire. The id hides the subject, but anyone already holding a candidate pair can confirm a link with it. A
+ * {@link SignInMethod} names a kind of credential that remains, never the credential.</p>
  *
  * <h2>Null-marked</h2>
  *

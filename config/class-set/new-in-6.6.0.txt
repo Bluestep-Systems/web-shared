@@ -74,6 +74,26 @@ dev/bluestep/global/dto/consolefleet/ConsoleFleetResponse.class
 dev/bluestep/global/dto/consolefleet/FleetCheck.class
 dev/bluestep/global/dto/consolefleet/FleetReadiness.class
 dev/bluestep/global/dto/consolefleet/package-info.class
+# 6.22.0 (CU-1k5g91bqj9m): the Console's unlink of a linked sign-in identity
+dev/bluestep/global/dto/consoleglobaluser/ConsoleLinkedAccountUnlinkRequest.class
+dev/bluestep/global/dto/consoleglobaluser/ConsoleLinkedAccountUnlinked.class
+dev/bluestep/global/dto/consoleglobaluser/SignInMethod.class
+# 6.23.0 (CU-1k5g91btqy3): global-user invitations
+dev/bluestep/global/dto/globaluserinvite/AdministratorGrantAvailability.class
+dev/bluestep/global/dto/globaluserinvite/AdministratorGrantAvailabilityRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitation.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitationAccepted.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitationRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitationSsoAcceptRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitationSsoTicket.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitationSsoTicketRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvite.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteCreateRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteCreated.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteRefusal.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteRefusal$Reason.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteStatus.class
+dev/bluestep/global/dto/globaluserinvite/package-info.class
 # 6.26.0 (CU-1k5g91btrqk): internal knowledge-base access kinds
 dev/bluestep/global/dto/knowledgebase/Access$FleetSupers.class
 dev/bluestep/global/dto/knowledgebase/Access$Supers.class

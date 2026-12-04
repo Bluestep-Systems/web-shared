@@ -287,14 +287,39 @@ class GatewayContractWireTest {
 	}
 
 	@Test
-	void theAccessFactsRoundTripWithTheirSixKeys() {
+	void theAccessFactsRoundTripWithTheirSevenKeys() {
 		GlobalUserAccessResponse facts = new GlobalUserAccessResponse(new GlobalUserKey(222_222L, -7L), false, true,
-				true, List.of("U12", "U40"), true);
+				true, List.of("U12", "U40"), true, true);
 		JsonNode tree = JACKSON3.valueToTree(facts);
 		assertEquals(Set.of("user", "disabled", "superUser", "knowledgeBaseManager", "vouchedTenantIds",
-				"historyManager"), Set.copyOf(tree.propertyNames()));
+				"historyManager", "consoleAccess"), Set.copyOf(tree.propertyNames()));
 		assertTrue(tree.get("historyManager").asBoolean());
+		assertTrue(tree.get("consoleAccess").asBoolean());
 		assertEquals(facts, JACKSON3.readValue(JACKSON3.writeValueAsString(facts), GlobalUserAccessResponse.class));
+	}
+
+	/**
+	 * 6.22.0 (ruling "bind absent as false"): an answer with no consoleAccess (a web-global before it), or a JSON null,
+	 * binds with consoleAccess false, as the gateway's tree read takes it (RegistryGitAccessFactsTest): the gate's
+	 * closed side. Present, it binds as sent.
+	 */
+	@Test
+	void anAnswerWithoutConsoleAccessBindsAsFalse() {
+		String older = "{\"user\":{\"classid\":222222,\"seqnum\":-7},"
+				+ "\"disabled\":false,\"superUser\":true,\"knowledgeBaseManager\":true,\"vouchedTenantIds\":[],"
+				+ "\"historyManager\":false";
+		GlobalUserAccessResponse absent = JACKSON3.readValue(older + "}", GlobalUserAccessResponse.class);
+		assertFalse(absent.consoleAccess());
+		assertTrue(absent.superUser());
+		assertFalse(JACKSON3.readValue(older + ",\"consoleAccess\":null}", GlobalUserAccessResponse.class)
+				.consoleAccess());
+		assertTrue(JACKSON3.readValue(older + ",\"consoleAccess\":true}", GlobalUserAccessResponse.class)
+				.consoleAccess());
+		GlobalUserAccessResponse sent = new GlobalUserAccessResponse(new GlobalUserKey(222_222L, -7L), false, true, true,
+				List.of("U1"), true, true);
+		assertEquals(sent, JACKSON3.readValue(JACKSON3.writeValueAsString(sent), GlobalUserAccessResponse.class));
+		assertFalse(new GlobalUserAccessResponse(new GlobalUserKey(222_222L, -7L), false, true, true, List.of(), false)
+				.consoleAccess(), "the six-fact constructor holds no CONSOLE_ACCESS");
 	}
 
 	// ---------------------------------------------------------------- history-manager grants

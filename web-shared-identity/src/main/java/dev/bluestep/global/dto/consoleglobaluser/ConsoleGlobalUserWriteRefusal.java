@@ -6,8 +6,10 @@ import com.fasterxml.jackson.annotation.JsonCreator;
  * Why web-global refused one of the Console's global-user writes (from 6.18.0): the body of the 403, 409 or 412 that
  * {@code PUT /console-global-users/{classid}/{seqnum}/disabled} and
  * {@code DELETE /console-global-users/{classid}/{seqnum}/access-tokens/{id}} answer, and from 6.20.0 also the 403,
- * 409, 412, 422 or 503 of {@code PUT /console-global-users/{classid}/{seqnum}/endorsements}. Nothing was written. A
- * plain 404 (no body) is an account no global user carries.
+ * 409, 412, 422 or 503 of {@code PUT /console-global-users/{classid}/{seqnum}/endorsements}, and from 6.22.0 the 403,
+ * 409, 412 or 503 of {@code POST /console-global-users/{classid}/{seqnum}/linked-accounts/{id}/unlink} (and
+ * {@link Reason#CONSOLE_ACCESS_REQUIRED} on every Console write). Nothing was written. A plain 404 (no body) is an
+ * account no global user carries.
  *
  * <p>Forward binding, as {@code MyAccountRefusal}'s: a reason a newer app adds binds as {@link Reason#UNKNOWN}, which
  * the gateway answers as web-global being unavailable, never as a refusal it understood.</p>
@@ -71,6 +73,31 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * the last holder, whatever its own value reads as. Nothing was written.
 		 */
 		ENDORSEMENTS_UNAVAILABLE,
+		/**
+		 * 403 (6.22.0, CU-1k5g91br5v7): the acting fleet super's own endorsements, read fresh, do not hold
+		 * {@code CONSOLE_ACCESS}, the temporary Console gate, while web-global requires it
+		 * ({@code global.console-access.required}). Any Console write.
+		 *
+		 * <p>Rollout: a gateway before 6.22.0 does not know this reason and binds it as {@link #UNKNOWN}, which it
+		 * answers as web-global being unavailable, so every Console write fails as an outage. Keep
+		 * {@code global.console-access.required} off until every gateway is on 6.22.0 (and web-global is seeded).</p>
+		 */
+		CONSOLE_ACCESS_REQUIRED,
+		/**
+		 * 409 (6.22.0): the account carries no linked identity with that id (gone since it was read, or never there). Not
+		 * a 404: a 404 with a body is the contract's not-served answer, and a plain 404 is no such account.
+		 */
+		LINKED_ACCOUNT_NOT_FOUND,
+		/**
+		 * 409 (6.22.0): the unlink would leave the account no way to sign in: no other linked identity and no stored
+		 * password of either kind.
+		 */
+		LAST_SIGN_IN_METHOD,
+		/**
+		 * 503 (6.22.0): the account's stored linked identities cannot all be read, so an unlink could erase ones nobody
+		 * was shown. Nothing was written.
+		 */
+		LINKED_ACCOUNTS_UNREADABLE,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 
