@@ -864,7 +864,23 @@ bluestepLibrary {
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_22_0), deployed, then the gateway asking 6.22.0
 // (a gateway ahead of web-global answers the unlink null with write-unsupported, and with the Console gate on reads an
 // access answer without consoleAccess as not holding it: nobody passes the gate until web-global is on 6.22.0).
-version = '6.22.0'
+// 6.23.0 serves global-user invitations (CU-1k5g91btqy3, GI0). ADDITIVE, source-compatible: one new package,
+// dto.globaluserinvite: GlobalUserInvite (the Console's row: kind, reseller, vouching and administrator organizations by
+// tenant id, endorsements, label, status, stamps; never the secret), GlobalUserInviteStatus (forward-binding UNKNOWN),
+// GlobalUserInviteCreateRequest (POST /console-global-user-invites; actor and step-up ticket in their headers),
+// GlobalUserInviteCreated (the invitation and its secret, the only time it travels; toString redacted),
+// AdministratorGrantAvailabilityRequest / AdministratorGrantAvailability (POST
+// /console-global-user-invites/administrator-grant-availability: which organizations' tenant web takes the
+// organization-administrator grant now), GlobalUserInvitationRequest (POST /global-user-invitations/read: the secret in
+// a body), GlobalUserInvitation (the invitee's view: no endorsements, no label), GlobalUserInvitationSsoTicketRequest /
+// GlobalUserInvitationSsoTicket (POST /global-user-invitations/sso-tickets), GlobalUserInvitationSsoAcceptRequest /
+// GlobalUserInvitationAccepted (POST /global-user-invitations/sso-acceptances), and GlobalUserInviteRefusal (every
+// refusal, its status on the reason; forward-binding UNKNOWN). Nothing existing changes. Declared in
+// config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact (with harness-contract 1.1.0 for web's grant), then web-global's app on it
+// (V6_23_0), deployed, then the gateway asking 6.23.0 (a gateway ahead of web-global answers every invitation root
+// UNAVAILABLE write-unsupported, and every organization's administratorGrantAvailable false).
+version = '6.23.0'
 
 repositories {
     mavenLocal()
