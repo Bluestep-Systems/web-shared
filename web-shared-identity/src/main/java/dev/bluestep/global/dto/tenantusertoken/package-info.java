@@ -12,7 +12,8 @@
  *       {@link CreateTenantUserTokenRequest}: {@code 201} {@link CreatedTenantUserToken}.</li>
  *   <li>{@code GET /tenant-user-tokens/{tenantSeqnum}}: {@code 200} {@link TenantUserTokensResponse}, the tenant's
  *       inventory.</li>
- *   <li>{@code DELETE /tenant-user-tokens/{tenantSeqnum}/tokens/{id}}: {@code 204}.</li>
+ *   <li>{@code DELETE /tenant-user-tokens/{tenantSeqnum}/tokens/{id}}: {@code 204}. An optional {@link TokenMinter}
+ *       body names the revoker: a person, or {@link TokenMinter.System} (from 6.29.0) for a revoke no person ran.</li>
  * </ul>
  *
  * <p>web-global holds only keys, never a tenant user's name, email or any Relate value. Its stored hash is never on
