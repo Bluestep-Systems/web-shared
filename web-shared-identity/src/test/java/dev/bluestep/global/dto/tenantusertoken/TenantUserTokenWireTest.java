@@ -8,7 +8,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +18,9 @@ import dev.bluestep.global.dto.ToStringRedaction;
 import dev.bluestep.global.dto.tenant.TenantKey;
 import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
 import dev.bluestep.global.dto.tenantaccess.TenantUserKey;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
@@ -23,21 +28,32 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 6.28.0: the tenant-user token routes' shapes: their wire keys, the minter's kinds, the raw token's redaction, and
+ * 6.28.0: the tenant-user token routes' shapes: their wire keys, the minter's kinds (6.29.0: and the system revoker,
+ * never a minter), the raw token's redaction, and
  * the refusal's forward binding. Strict on unknown properties, so a derived accessor leaking onto the wire fails.
  */
-@DisplayName("6.28.0 tenant-user token shapes")
+@DisplayName("6.28.0 and 6.29.0 tenant-user token shapes")
 class TenantUserTokenWireTest {
 
 	private static final ObjectMapper JSON = JsonMapper.builder()
 			.enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
 			.build();
 
+	private static final Validator VALIDATOR = Validation.byDefaultProvider().configure()
+			.messageInterpolator(new ParameterMessageInterpolator()).buildValidatorFactory().getValidator();
+
 	private static final TenantKey TENANT = new TenantKey(TenantKey.CLASSID, 137_803L);
 
 	private static final TenantUserKey OWNER = new TenantUserKey(222_222L, 4_711L);
 
 	private static final UUID ID = UUID.fromString("0b6f1c2e-6a57-4d0e-9a51-3f1f9a2b7c11");
+
+	private static Set<String> violatedPaths(Object bean) {
+		return VALIDATOR.validate(bean).stream()
+				.map(ConstraintViolation::getPropertyPath)
+				.map(Object::toString)
+				.collect(Collectors.toUnmodifiableSet());
+	}
 
 	private static TenantUserTokenResponse listed(TokenMinter minter) {
 		return new TenantUserTokenResponse(ID, TENANT, OWNER, "ci", List.of("gql:read", "uploads:write"), minter,
@@ -48,8 +64,8 @@ class TenantUserTokenWireTest {
 	void everyMinterKindRoundTrips() throws JacksonException {
 		List<TokenMinter> minters = List.of(new TokenMinter.Self(),
 				new TokenMinter.OrgAdmin(new TenantUserKey(222_222L, 12L)),
-				new TokenMinter.GlobalAdmin(new GlobalUserKey(222_222L, -42L)));
-		List<String> kinds = List.of("self", "org-admin", "global-admin");
+				new TokenMinter.GlobalAdmin(new GlobalUserKey(222_222L, -42L)), new TokenMinter.System());
+		List<String> kinds = List.of("self", "org-admin", "global-admin", "system");
 		for (int i = 0; i < minters.size(); i++) {
 			String wire = JSON.writeValueAsString(minters.get(i));
 			assertEquals(kinds.get(i), JSON.readTree(wire).get("kind").asString(), wire);
@@ -57,6 +73,29 @@ class TenantUserTokenWireTest {
 		}
 		assertEquals(Set.of("kind"), Set.copyOf(JSON.readTree(JSON.writeValueAsString(new TokenMinter.Self()))
 				.propertyNames()));
+	}
+
+	@Test
+	void theSystemRevokerCarriesOnlyItsKind() throws JacksonException {
+		assertEquals("{\"kind\":\"system\"}", JSON.writeValueAsString(new TokenMinter.System()));
+		assertEquals(new TokenMinter.System(), JSON.readValue("{\"kind\":\"system\"}", TokenMinter.class));
+	}
+
+	@Test
+	void aMintRequestNamingTheSystemFailsValidationAndAPersonPasses() throws JacksonException {
+		CreateTenantUserTokenRequest bySystem = JSON.readValue("""
+				{"tenant":{"classid":111111,"seqnum":137803},"user":{"classid":222222,"seqnum":4711},
+				 "alias":"ci","scopes":["gql:read"],"minter":{"kind":"system"}}
+				""", CreateTenantUserTokenRequest.class);
+		assertEquals(Set.of("minterAPerson"), violatedPaths(bySystem));
+		for (TokenMinter person : List.of(new TokenMinter.Self(), new TokenMinter.OrgAdmin(new TenantUserKey(222_222L, 12L)),
+				new TokenMinter.GlobalAdmin(new GlobalUserKey(222_222L, -42L)))) {
+			assertEquals(Set.of(), violatedPaths(new CreateTenantUserTokenRequest(TENANT, OWNER, "ci", List.of("gql:read"),
+					null, person)), person.toString());
+		}
+		assertEquals(Set.of("minter"), violatedPaths(JSON.readValue("""
+				{"tenant":{"classid":111111,"seqnum":137803},"user":{"classid":222222,"seqnum":4711}}
+				""", CreateTenantUserTokenRequest.class)));
 	}
 
 	@Test

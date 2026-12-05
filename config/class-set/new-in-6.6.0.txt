@@ -118,3 +118,5 @@ dev/bluestep/global/dto/tenantusertoken/TokenMinter$GlobalAdmin.class
 dev/bluestep/global/dto/tenantusertoken/TokenMinter$OrgAdmin.class
 dev/bluestep/global/dto/tenantusertoken/TokenMinter$Self.class
 dev/bluestep/global/dto/tenantusertoken/package-info.class
+# 6.29.0 (CU-1k5g91btxmc): the system revoker
+dev/bluestep/global/dto/tenantusertoken/TokenMinter$System.class

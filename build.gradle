@@ -937,7 +937,17 @@ bluestepLibrary {
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_28_0) serving the new routes, deployed, then
 // web calling the tenant-host lookup. Bumping alone changes no consumer's wire; it does widen web-global's mintable
 // scopes (AccessTokenService.mintableScopes iterates TokenScope.values()) once the restricted-mint switch is on.
-version = '6.28.0'
+// 6.29.0 gives a token revoke a revoker with no person behind it (CU-1k5g91btxmc, Issue 15 phase 5 of CU-1k5g91btgr8):
+//   * dto.tenantusertoken.TokenMinter gains TokenMinter.System ({"kind":"system"}): a platform process acting with no
+//     person behind it, valid only as a revoker (the optional body of DELETE /tenant-user-tokens/{tenantSeqnum}/tokens/
+//     {id}), never as a minter. CreateTenantUserTokenRequest gains isMinterAPerson() (@AssertTrue, @JsonIgnore), so a
+//     mint naming system fails Bean Validation. TokenMinter$System is declared in config/class-set/new-in-6.6.0.txt.
+//   * SOURCE-INCOMPATIBLE for an exhaustive switch over TokenMinter (web-global's minter columns, web's gateway fake):
+//     it must name System to compile on 6.29.0. A reader before 6.29.0 fails binding on kind system, so web may send it
+//     only once web-global on 6.29.0 is deployed.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_29_0) recording a system revoke, deployed, then
+// web revoking with System.
+version = '6.29.0'
 
 repositories {
     mavenLocal()
