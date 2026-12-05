@@ -947,7 +947,32 @@ bluestepLibrary {
 //     only once web-global on 6.29.0 is deployed.
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_29_0) recording a system revoke, deployed, then
 // web revoking with System.
-version = '6.29.0'
+// 6.30.0 binds global-user invitations to the invitee's address and phone and proves both (CU-1k5g91btxjk, campaign
+// 2026-12-05-invite-two-factor; the gateway ask's "6.28.0", renumbered because 6.28.0 and 6.29.0 shipped first). ADDITIVE,
+// source-compatible (each reshaped record keeps its old constructor; every new member is left off the wire when absent):
+//   * GlobalUserInviteCreateRequest gains email and phone (required by web-global from 6.30.0; a 6.23.0 caller sends
+//     neither and is refused INVALID_REQUEST, field email) and MAX_USER_EXPIRY_SECONDS (30 days), MAX_EMAIL, MAX_PHONE.
+//   * GlobalUserInvite gains email, phone, emailProvenAt, emailProvenVia, phoneProvenAt, confirmedAt, confirmedBy,
+//     allowedActions, linkReplacedAt; GlobalUserInvitation gains emailHint, phoneHint, needsPhone, requiredSignIn,
+//     mailedCodeOffered, emailProven, phoneProven, status; GlobalUserInvitationSsoAcceptRequest gains tenantId;
+//     GlobalUserInviteRefusal gains retryAfterSeconds, attemptsLeft, minLength.
+//   * GlobalUserInviteStatus gains EMAIL_PROVEN, PHONE_PROVEN, AWAITING_CONFIRMATION, CONFIRMED;
+//     GlobalUserInviteRefusal.Reason gains PHONE_NOT_ALLOWED, EMAIL_DOMAIN_REQUIRED, FLEET_SUPER_SSO_UNCONFIGURED,
+//     TEXTS_UNAVAILABLE, INVITE_EXISTS, INVITE_AWAITING_CONFIRMATION, PHONE_PROVEN, PHONE_NOT_NEEDED, PHONE_UNPROVEN,
+//     RESEND_TOO_SOON, CODE_LIMIT, TEXT_LIMIT, TEXT_UNAVAILABLE, MAIL_UNAVAILABLE, CODE_INVALID, CODE_EXPIRED,
+//     PASSWORD_TOO_SHORT, EMAIL_MISMATCH, WRONG_TENANT, EMAIL_PROVEN, SIGN_IN_REQUIRED, NOT_AWAITING_CONFIRMATION
+//     (spendsTicket() true for EMAIL_MISMATCH, WRONG_TENANT, EMAIL_PROVEN); ConsoleGlobalUserWriteRefusal.Reason gains
+//     AWAITING_INVITE_CONFIRMATION. An older reader binds every new value UNKNOWN.
+//   * dto.globaluserinvite, new: InvitationEmailProof, GlobalUserInviteActions, GlobalUserInviteSummary,
+//     GlobalUserInviteOptions, InviteKindEmailDomain, InvitationRequiredSignIn, GlobalUserInvitationCodeRequest,
+//     GlobalUserInvitationCodeSent, GlobalUserInvitationCodeAcceptRequest, GlobalUserInviteEmailCorrection,
+//     GlobalUserInvitePhoneCorrection, GlobalUserInviteAwaitingRequest, GlobalUserInviteAwaiting. Declared in
+//     config/class-set/new-in-6.6.0.txt. Every record carrying an address, a number, a code or a password prints it
+//     redacted.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_30_0) serving the bound invitations, deployed,
+// then the gateway asking 6.30.0 for its invitation calls. web-global refuses a 6.23.0/6.27.0 create (no address), so
+// a gateway behind web-global cannot make an invitation the new rules do not bind.
+version = '6.30.0'
 
 repositories {
     mavenLocal()

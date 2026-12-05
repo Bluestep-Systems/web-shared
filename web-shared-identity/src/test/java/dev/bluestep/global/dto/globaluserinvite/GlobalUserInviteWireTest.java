@@ -26,8 +26,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The 6.23.0 invitation shapes. Every fixture is fictional. */
-@DisplayName("6.23.0 global-user invitation shapes")
+/** The 6.23.0 invitation shapes, and 6.30.0's bound invitations. Every fixture is fictional. */
+@DisplayName("6.23.0 and 6.30.0 global-user invitation shapes")
 class GlobalUserInviteWireTest {
 
 	private static final ObjectMapper JSON = JsonMapper.builder()
@@ -130,7 +130,9 @@ class GlobalUserInviteWireTest {
 			GlobalUserInviteRefusal.Reason.EMAIL_TAKEN, GlobalUserInviteRefusal.Reason.IDENTITY_LINKED,
 			GlobalUserInviteRefusal.Reason.USERNAME_TAKEN, GlobalUserInviteRefusal.Reason.INVITE_INVALID,
 			GlobalUserInviteRefusal.Reason.INVITE_USED, GlobalUserInviteRefusal.Reason.INVITE_REVOKED,
-			GlobalUserInviteRefusal.Reason.INVITE_EXPIRED, GlobalUserInviteRefusal.Reason.INVITE_LOCKED);
+			GlobalUserInviteRefusal.Reason.INVITE_EXPIRED, GlobalUserInviteRefusal.Reason.INVITE_LOCKED,
+			GlobalUserInviteRefusal.Reason.EMAIL_MISMATCH, GlobalUserInviteRefusal.Reason.WRONG_TENANT,
+			GlobalUserInviteRefusal.Reason.EMAIL_PROVEN);
 		for (GlobalUserInviteRefusal.Reason reason : GlobalUserInviteRefusal.Reason.values()) {
 			assertEquals(spending.contains(reason), reason.spendsTicket(), reason.name());
 		}
@@ -157,5 +159,147 @@ class GlobalUserInviteWireTest {
 				GlobalUserInviteStatus.REVOKED, AT, new ConsoleActor(new GlobalUserKey(222_222L, 7L), null), AT, null,
 				null, AT, new ConsoleActor(new GlobalUserKey(222_222L, 8L), "Morgan"));
 		assertEquals(reseller, JSON.readValue(JSON.writeValueAsString(reseller), GlobalUserInvite.class));
+	}
+
+	private static final String PHONE = "+16025550147";
+
+	private static final String EMAIL = "noor.trainer@example.net";
+
+	static GlobalUserInvite boundInvite() {
+		return new GlobalUserInvite("4f6b0a52-8e1d-4c3b-9a57-2b8f4e9d1c07", GlobalUserKind.USER, null,
+				List.of("U9000000000001"), List.of(), List.of(), "Contract trainer",
+				GlobalUserInviteStatus.AWAITING_CONFIRMATION, AT,
+				new ConsoleActor(new GlobalUserKey(222_222L, 7L), "Sam Rivera"), AT.plusDays(3), AT.plusHours(1),
+				new GlobalUserKey(222_222L, 12L), null, null, EMAIL, PHONE, AT.plusMinutes(30),
+				InvitationEmailProof.SINGLE_SIGN_ON, AT.plusMinutes(20), null, null,
+				new GlobalUserInviteActions(true, false, true), null);
+	}
+
+	@Test
+	@DisplayName("6.30.0: a bound invitation round-trips with its new members; a 6.23.0 one writes none of them")
+	void boundInviteRoundTrips() {
+		GlobalUserInvite bound = boundInvite();
+		String written = JSON.writeValueAsString(bound);
+		assertEquals(bound, JSON.readValue(written, GlobalUserInvite.class));
+		JsonNode tree = JSON.readTree(written);
+		assertTrue(tree.has("email") && tree.has("phone") && tree.has("allowedActions") && tree.has("emailProvenVia"));
+		assertFalse(tree.has("confirmedAt"), "an absent 6.30.0 member stays off the wire");
+		assertEquals("SINGLE_SIGN_ON", tree.get("emailProvenVia").asString());
+		assertFalse(JSON.readTree(JSON.writeValueAsString(invite())).has("email"));
+		assertFalse(bound.toString().contains(EMAIL), bound.toString());
+		assertFalse(bound.toString().contains(PHONE), bound.toString());
+		for (java.lang.reflect.RecordComponent each : GlobalUserInvite.class.getRecordComponents()) {
+			assertTrue(bound.toString().contains(each.getName() + "="), each.getName());
+		}
+	}
+
+	@Test
+	@DisplayName("6.30.0: the invitee's view carries hints and proofs, never the full address or number")
+	void boundInvitationView() {
+		GlobalUserInvitation view = new GlobalUserInvitation(GlobalUserKind.FLEET_SUPER, null, List.of(), List.of(),
+				"Sam Rivera", AT, "n***@bluestep.net", null, false, new InvitationRequiredSignIn("microsoft", "BlueStep"),
+				false, false, false, GlobalUserInviteStatus.PENDING);
+		String written = JSON.writeValueAsString(view);
+		assertEquals(view, JSON.readValue(written, GlobalUserInvitation.class));
+		JsonNode tree = JSON.readTree(written);
+		assertFalse(tree.has("phoneHint"));
+		assertEquals("microsoft", tree.get("requiredSignIn").get("provider").asString());
+		GlobalUserInvitation old = new GlobalUserInvitation(GlobalUserKind.USER, null, List.of(), List.of(), "Sam", null);
+		assertEquals(Set.of("kind", "resellerName", "organizationNames", "administratorOrganizationNames", "invitedBy",
+				"expiresAt"), Set.copyOf(JSON.readTree(JSON.writeValueAsString(old)).propertyNames()));
+	}
+
+	@Test
+	@DisplayName("6.30.0: a create request binds email and phone, a 6.23.0 one has neither, and toString hides both")
+	void createRequestBindsAddressAndPhone() {
+		GlobalUserInviteCreateRequest bound = JSON.readValue("{\"kind\":\"USER\",\"expiresInSeconds\":3600,"
+				+ "\"organizationIds\":[\"U1\"],\"email\":\"" + EMAIL + "\",\"phone\":\"(602) 555-0147\"}",
+				GlobalUserInviteCreateRequest.class);
+		assertEquals(EMAIL, bound.optEmail().orElseThrow());
+		assertEquals("(602) 555-0147", bound.optPhone().orElseThrow());
+		assertTrue(VALIDATOR.validate(bound).isEmpty());
+		assertFalse(bound.toString().contains(EMAIL), bound.toString());
+		assertFalse(bound.toString().contains("555-0147"), bound.toString());
+		GlobalUserInviteCreateRequest old = new GlobalUserInviteCreateRequest(GlobalUserKind.FLEET_SUPER, null, List.of(),
+				List.of(), List.of(), 600L, null);
+		assertFalse(old.optEmail().isPresent());
+		JsonNode tree = JSON.readTree(JSON.writeValueAsString(old));
+		assertFalse(tree.has("email") || tree.has("phone"));
+		GlobalUserInviteCreateRequest tooLong = new GlobalUserInviteCreateRequest(GlobalUserKind.USER, null, List.of(),
+				List.of(), List.of(), 600L, null, "a".repeat(255), null);
+		assertFalse(VALIDATOR.validate(tooLong).isEmpty());
+		assertEquals(30L * 24 * 60 * 60, GlobalUserInviteCreateRequest.MAX_USER_EXPIRY_SECONDS);
+	}
+
+	@Test
+	@DisplayName("6.30.0: the new statuses, reasons and proofs bind by exact name; unknown ones bind UNKNOWN")
+	void newValuesBind() {
+		for (GlobalUserInviteStatus status : List.of(GlobalUserInviteStatus.EMAIL_PROVEN,
+				GlobalUserInviteStatus.PHONE_PROVEN, GlobalUserInviteStatus.AWAITING_CONFIRMATION,
+				GlobalUserInviteStatus.CONFIRMED)) {
+			assertEquals(status, JSON.readValue("\"" + status.name() + "\"", GlobalUserInviteStatus.class));
+		}
+		assertEquals(GlobalUserInviteStatus.UNKNOWN, GlobalUserInviteStatus.fromWire("confirmed"));
+		assertEquals(InvitationEmailProof.MAILED_CODE, InvitationEmailProof.fromWire("MAILED_CODE"));
+		assertEquals(InvitationEmailProof.UNKNOWN, InvitationEmailProof.fromWire("PIGEON"));
+		assertEquals(429, GlobalUserInviteRefusal.Reason.RESEND_TOO_SOON.status());
+		assertEquals(429, GlobalUserInviteRefusal.Reason.TEXT_LIMIT.status());
+		assertEquals(503, GlobalUserInviteRefusal.Reason.TEXTS_UNAVAILABLE.status());
+		assertEquals(503, GlobalUserInviteRefusal.Reason.FLEET_SUPER_SSO_UNCONFIGURED.status());
+		assertEquals(422, GlobalUserInviteRefusal.Reason.CODE_INVALID.status());
+		assertEquals(409, GlobalUserInviteRefusal.Reason.WRONG_TENANT.status());
+		assertEquals(409, GlobalUserInviteRefusal.Reason.NOT_AWAITING_CONFIRMATION.status());
+		assertEquals(409, GlobalUserInviteRefusal.Reason.SIGN_IN_REQUIRED.status());
+		assertFalse(GlobalUserInviteRefusal.Reason.SIGN_IN_REQUIRED.spendsTicket());
+		GlobalUserInviteRefusal limited = GlobalUserInviteRefusal.retryAfter(GlobalUserInviteRefusal.Reason.CODE_LIMIT,
+				"Wait.", 1800L);
+		String written = JSON.writeValueAsString(limited);
+		assertEquals(limited, JSON.readValue(written, GlobalUserInviteRefusal.class));
+		JsonNode tree = JSON.readTree(written);
+		assertEquals(1800L, tree.get("retryAfterSeconds").asLong());
+		assertFalse(tree.has("attemptsLeft"));
+		assertFalse(JSON.readTree(JSON.writeValueAsString(new GlobalUserInviteRefusal(
+				GlobalUserInviteRefusal.Reason.INVITE_USED, "x"))).has("retryAfterSeconds"));
+		GlobalUserInviteRefusal wrong = new GlobalUserInviteRefusal(GlobalUserInviteRefusal.Reason.CODE_INVALID, "No.",
+				null, null, null, null, 7, null);
+		assertEquals(7, JSON.readValue(JSON.writeValueAsString(wrong), GlobalUserInviteRefusal.class)
+				.optAttemptsLeft().orElseThrow());
+	}
+
+	@Test
+	@DisplayName("6.30.0: every record carrying a secret, code, password, address or number prints it redacted")
+	void newShapesRedact() {
+		ToStringRedaction.assertRedacts(new GlobalUserInvitationCodeRequest(SECRET, "482913"), "secret", SECRET);
+		assertFalse(new GlobalUserInvitationCodeRequest(SECRET, "482913").toString().contains("482913"));
+		GlobalUserInvitationCodeAcceptRequest accept = new GlobalUserInvitationCodeAcceptRequest(SECRET, "ntrainer",
+				"Noor", "Trainer", "482913", "correct horse battery");
+		ToStringRedaction.assertRedacts(accept, "password", "correct horse battery");
+		assertFalse(accept.toString().contains("482913") || accept.toString().contains(SECRET));
+		ToStringRedaction.assertRedacts(new GlobalUserInviteEmailCorrection(EMAIL), "email", EMAIL);
+		ToStringRedaction.assertRedacts(new GlobalUserInvitePhoneCorrection(PHONE), "phone", PHONE);
+		GlobalUserInvitationSsoAcceptRequest sso = new GlobalUserInvitationSsoAcceptRequest(SECRET, "microsoft",
+				"https://login.microsoftonline.com/t/v2.0", "subject-AAAAZZZZ", EMAIL, "tenant-guid");
+		ToStringRedaction.assertRedacts(sso, "email", EMAIL);
+		assertEquals(sso, JSON.readValue(JSON.writeValueAsString(sso), GlobalUserInvitationSsoAcceptRequest.class));
+		assertFalse(JSON.readTree(JSON.writeValueAsString(new GlobalUserInvitationSsoAcceptRequest(SECRET, "microsoft",
+				"i", "s", EMAIL))).has("tenantId"));
+	}
+
+	@Test
+	@DisplayName("6.30.0: the Console's summary, options, awaiting answer and code-sent round-trip")
+	void consoleShapesRoundTrip() {
+		GlobalUserInviteSummary summary = new GlobalUserInviteSummary(3, 1);
+		assertEquals(summary, JSON.readValue(JSON.writeValueAsString(summary), GlobalUserInviteSummary.class));
+		GlobalUserInviteOptions options = new GlobalUserInviteOptions(List.of(GlobalUserKind.values()),
+				List.of(new InviteKindEmailDomain(GlobalUserKind.FLEET_SUPER, "bluestep.net")),
+				List.of(new ResellerKey(1L, 2L)));
+		assertEquals(options, JSON.readValue(JSON.writeValueAsString(options), GlobalUserInviteOptions.class));
+		GlobalUserInviteAwaiting awaiting = new GlobalUserInviteAwaiting(true, "Sam Rivera");
+		assertEquals(awaiting, JSON.readValue(JSON.writeValueAsString(awaiting), GlobalUserInviteAwaiting.class));
+		GlobalUserInviteAwaitingRequest asked = new GlobalUserInviteAwaitingRequest(new GlobalUserKey(222_222L, 12L));
+		assertEquals(asked, JSON.readValue(JSON.writeValueAsString(asked), GlobalUserInviteAwaitingRequest.class));
+		GlobalUserInvitationCodeSent sent = new GlobalUserInvitationCodeSent("(\u2022\u2022\u2022) \u2022\u2022\u2022-0147",
+				AT.plusMinutes(10));
+		assertEquals(sent, JSON.readValue(JSON.writeValueAsString(sent), GlobalUserInvitationCodeSent.class));
 	}
 }

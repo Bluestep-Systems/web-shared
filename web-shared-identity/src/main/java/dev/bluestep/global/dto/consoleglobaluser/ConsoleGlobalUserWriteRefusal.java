@@ -103,6 +103,11 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * {@code refreshable} write. Not a 404, for {@link #LINKED_ACCOUNT_NOT_FOUND}'s reason.
 		 */
 		TOKEN_NOT_FOUND,
+		/**
+		 * 409 (6.30.0, CU-1k5g91btxjk): turning on an account an invitation made and is waiting to have confirmed. It is
+		 * turned on by confirming the invitation, never by the enable route.
+		 */
+		AWAITING_INVITE_CONFIRMATION,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 

@@ -7,6 +7,8 @@ import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import dev.bluestep.global.dto.consoleglobaluser.GlobalUserKind;
 
 /**
@@ -20,7 +22,21 @@ import dev.bluestep.global.dto.consoleglobaluser.GlobalUserKind;
  * @param administratorOrganizationNames those of them the account is also made an administrator in, by name, in the
  *                                  same order
  * @param invitedBy                 the inviting account's name
- * @param expiresAt                 when the link stops working; absent for one that never does
+ * @param expiresAt                 when the link stops working; absent for one that never does (6.23.0 only)
+ * @param emailHint                 6.30.0: the bound address, masked: {@code b***@example.com}
+ * @param phoneHint                 6.30.0: the bound phone, masked: {@code (•••) •••-1234}; absent for a fleet super
+ * @param needsPhone                6.30.0: whether the invitation needs a phone proof (not for a fleet super)
+ * @param requiredSignIn            6.30.0: the single sign-on the email proof insists on, from the policy stamped at
+ *                                  create; absent when any provider's verified address will do
+ * @param mailedCodeOffered         6.30.0: whether the mailed-code email proof is offered (false while the mail relay
+ *                                  is off, and always for a fleet super)
+ * @param emailProven               6.30.0: whether the email is proven
+ * @param phoneProven               6.30.0: whether the phone is proven
+ * @param status                    6.30.0: where the invitation stands
+ *
+ * <p>6.30.0 (CU-1k5g91btxjk) adds the members after {@code expiresAt}, each left off the wire when absent, so a 6.23.0
+ * answer is the bytes it always was. Never the full address or number: whoever holds a stray link learns only
+ * hints.</p>
  */
 public record GlobalUserInvitation(
 		GlobalUserKind kind,
@@ -28,7 +44,15 @@ public record GlobalUserInvitation(
 		List<String> organizationNames,
 		List<String> administratorOrganizationNames,
 		String invitedBy,
-		@Nullable OffsetDateTime expiresAt) {
+		@Nullable OffsetDateTime expiresAt,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String emailHint,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String phoneHint,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean needsPhone,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable InvitationRequiredSignIn requiredSignIn,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean mailedCodeOffered,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean emailProven,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean phoneProven,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable GlobalUserInviteStatus status) {
 
 	/** Requires the always-present members and copies the names. */
 	public GlobalUserInvitation {
@@ -36,6 +60,53 @@ public record GlobalUserInvitation(
 		organizationNames = List.copyOf(organizationNames);
 		administratorOrganizationNames = List.copyOf(administratorOrganizationNames);
 		Objects.requireNonNull(invitedBy, "invitedBy");
+	}
+
+	/** The 6.23.0 view: none of 6.30.0's members. */
+	public GlobalUserInvitation(GlobalUserKind kind, @Nullable String resellerName, List<String> organizationNames,
+			List<String> administratorOrganizationNames, String invitedBy, @Nullable OffsetDateTime expiresAt) {
+		this(kind, resellerName, organizationNames, administratorOrganizationNames, invitedBy, expiresAt, null, null,
+				null, null, null, null, null, null);
+	}
+
+	/** {@link #emailHint}, as an {@code Optional}. */
+	public Optional<String> optEmailHint() {
+		return Optional.ofNullable(emailHint);
+	}
+
+	/** {@link #phoneHint}, as an {@code Optional}. */
+	public Optional<String> optPhoneHint() {
+		return Optional.ofNullable(phoneHint);
+	}
+
+	/** {@link #requiredSignIn}, as an {@code Optional}. */
+	public Optional<InvitationRequiredSignIn> optRequiredSignIn() {
+		return Optional.ofNullable(requiredSignIn);
+	}
+
+	/** {@link #needsPhone}, as an {@code Optional}. */
+	public Optional<Boolean> optNeedsPhone() {
+		return Optional.ofNullable(needsPhone);
+	}
+
+	/** {@link #mailedCodeOffered}, as an {@code Optional}. */
+	public Optional<Boolean> optMailedCodeOffered() {
+		return Optional.ofNullable(mailedCodeOffered);
+	}
+
+	/** {@link #emailProven}, as an {@code Optional}. */
+	public Optional<Boolean> optEmailProven() {
+		return Optional.ofNullable(emailProven);
+	}
+
+	/** {@link #phoneProven}, as an {@code Optional}. */
+	public Optional<Boolean> optPhoneProven() {
+		return Optional.ofNullable(phoneProven);
+	}
+
+	/** {@link #status}, as an {@code Optional}. */
+	public Optional<GlobalUserInviteStatus> optStatus() {
+		return Optional.ofNullable(status);
 	}
 
 	/** {@link #resellerName}, as an {@code Optional}. */
