@@ -157,3 +157,6 @@ dev/bluestep/tokens/TokenPrefix.class
 dev/bluestep/tokens/TokenRefusal.class
 dev/bluestep/tokens/TokenRefusedException.class
 dev/bluestep/tokens/TokenStore.class
+# 6.32.0 (CU-1k5g91btxx4): the invitation options' per-kind phone requirement
+dev/bluestep/global/dto/globaluserinvite/InviteKindPhone.class
+dev/bluestep/global/dto/globaluserinvite/InvitePhoneRequirement.class

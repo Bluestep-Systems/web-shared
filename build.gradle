@@ -1001,7 +1001,18 @@ bluestepLibrary {
 //     with the four DTO groups.
 // A MINOR, source- and wire-compatible: no existing type changes shape. RELEASE ORDER: this artifact; then web-global
 // adopting it (global tokens minted b6p_g_, its tenant-user half retired) and web's tenant store on it, in either order.
-version = '6.31.0'
+// 6.32.0 says, per invitation kind, whether the Console collects a phone (CU-1k5g91btxx4, campaign
+// 2026-12-05-invite-two-factor, ruling 25: texts stay off until a toll-free number is verified for two-factor codes, so a
+// reseller super's or global user's invitation is proven by its email and the inviter's confirmation alone). ADDITIVE,
+// source- and wire-compatible:
+//   * GlobalUserInviteOptions gains phoneKinds (List<InviteKindPhone>, left off the wire when absent; the 6.30.0
+//     constructor stays) and phoneFor(kind), which reads an answer without it as 6.30.0's rule (FLEET_SUPER REFUSED,
+//     every other kind REQUIRED).
+//   * dto.globaluserinvite, new: InviteKindPhone (kind, requirement) and InvitePhoneRequirement (REQUIRED,
+//     NOT_COLLECTED, REFUSED; an unknown value binds UNKNOWN). Declared in config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_32_0; it answers phoneKinds under its unreleased
+// 6.30.0 tag too, where the gateway asks invitations), deployed with the gateway built on it.
+version = '6.32.0'
 
 repositories {
     mavenLocal()

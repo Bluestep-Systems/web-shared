@@ -31,6 +31,14 @@
  * and each row carries {@link GlobalUserInviteActions}. The gateway asks {@link GlobalUserInviteAwaitingRequest} for a
  * switched-off account at sign-in.</p>
  *
+ * <h2>Phone per kind (6.32.0, CU-1k5g91btxx4)</h2>
+ *
+ * <p>{@link GlobalUserInviteOptions#phoneKinds} says, for each kind, whether a create gives a phone
+ * ({@link InvitePhoneRequirement#REQUIRED}), gives none for now ({@link InvitePhoneRequirement#NOT_COLLECTED}: texts are
+ * off, so the email proof and the inviter's confirmation stand alone) or never gives one
+ * ({@link InvitePhoneRequirement#REFUSED}, a fleet super's). An invitation keeps what it was made with: one bound to a
+ * phone still needs its proof after the requirement changes.</p>
+ *
  * <h2>What never travels here</h2>
  *
  * <p>Only the {@link GlobalUserInviteCreated} answer carries a link's secret, and only the ticket answer a ticket; web-global
