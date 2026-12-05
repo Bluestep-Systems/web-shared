@@ -14,6 +14,26 @@
  *       gone (another owner's id is "already gone" too, so nothing leaks about it).</li>
  * </ul>
  *
+ * <h2>The account's own changes (6.33.0, CU-1k5g91btxz7)</h2>
+ *
+ * <p>Each behind its own switch in web-global, off unless an operator turns it on ({@link MySelfService} says which are
+ * on), each written with one audit row, and each refused with a {@link MyAccountWriteRefusal} whose reason names the
+ * status:</p>
+ *
+ * <ul>
+ *   <li>{@code GET /my-account/self-service}: {@code 200} {@link MySelfService}.</li>
+ *   <li>{@code PUT /my-account/credential} ({@link MyPasswordChangeRequest}, the {@code B6P-Step-Up-Ticket} header):
+ *       {@code 200} {@link MyCredentialChanged}. The account's email is told.</li>
+ *   <li>{@code PUT /my-account/profile} ({@link MyProfileUpdateRequest}; the ticket when the username changes):
+ *       {@code 200} {@link MyAccountResponse}. A changed username is told to the account's email.</li>
+ *   <li>{@code POST /my-account/email-change} ({@link MyEmailChangeRequest}, the ticket): {@code 202}
+ *       {@link MyEmailChangeSent}; then {@code POST /my-account/email-change/confirmation}
+ *       ({@link MyEmailConfirmRequest}): {@code 200} {@link MyAccountResponse}. The old address is told.</li>
+ * </ul>
+ *
+ * <p>From 6.33.0 {@code GET /my-account} and every answer carrying a {@link MyAccountResponse} also carry the account's
+ * version as a strong {@code ETag}; a change's {@code expectedVersion} is that value, unquoted.</p>
+ *
  * <p>A missing or malformed header, or one naming the retired System User, is {@code 400}. A missing or disabled
  * account is {@code 403} with a {@link MyAccountRefusal} ({@code ACCOUNT_DISABLED}). Every answer carries
  * {@code Cache-Control: no-store}.</p>
