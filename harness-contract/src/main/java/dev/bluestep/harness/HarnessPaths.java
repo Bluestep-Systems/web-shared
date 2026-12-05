@@ -16,6 +16,14 @@ public final class HarnessPaths {
 	public static final String TENANT_KNOWLEDGE_BASE_ROWS = "tenant-knowledge-base-rows";
 
 	/**
+	 * The segment of {@code POST /harness/organization-administrators/{tenantId}} (1.1.0, CU-1k5g91btqyn): make one
+	 * global user an administrator of the tenant's organization. Its body is
+	 * {@code dev.bluestep.harness.dto.organizationadministrator.HarnessOrganizationAdministratorGrant}. A web that
+	 * offers 1.1.0 in its handshake serves it, which is how web-global tells whether a tenant's web can take the grant.
+	 */
+	public static final String ORGANIZATION_ADMINISTRATORS = "organization-administrators";
+
+	/**
 	 * A tenant id as the harness takes it: {@code U} and a positive number without leading zeros, as web names a
 	 * tenant's schema. Anything else is a {@code 400}.
 	 */
