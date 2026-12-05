@@ -19,6 +19,15 @@
  * <p>web-global holds only keys, never a tenant user's name, email or any Relate value. Its stored hash is never on
  * the wire: a token's handle is its {@code id}. A refusal is a {@link TenantUserTokenRefusal}.</p>
  *
+ * <h2>From 6.31.0: web-global's routes retire</h2>
+ *
+ * <p>A tenant user's token now lives in its tenant's own schema, kept by web through {@code web-shared-tokens}
+ * ({@code dev.bluestep.tokens}), so the four routes above are retired with web-global's tenant-user store. The shapes
+ * only they used are deprecated: {@link CreateTenantUserTokenRequest} and {@link TenantUserTokensResponse}. The rest stay,
+ * as web's own REST surfaces (My Account and the organization administrator's token routes) answer with them:
+ * {@link TokenMinter}, {@link TenantUserTokenResponse}, {@link CreatedTenantUserToken} and
+ * {@link TenantUserTokenRefusal}.</p>
+ *
  * <h2>Null-marked</h2>
  *
  * <p>Every type in this package is non-null unless annotated {@link org.jspecify.annotations.Nullable}. A record

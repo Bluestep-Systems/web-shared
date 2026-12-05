@@ -17,6 +17,9 @@ include 'web-shared-identity'
 include 'web-shared-ai'
 include 'web-shared-usage'
 include 'web-shared-lookup'
+// The platform-token library (from 6.31.0): runtime code, not DTOs, released with the umbrella by the bare tag on the
+// same version line. It depends on identity.
+include 'web-shared-tokens'
 // The deadline on a whole outbound HTTP exchange, off ForkJoinPool.commonPool(), and the ArchUnit rules that keep
 // a consumer's main code off that pool (test fixtures).
 include 'deadline-http'

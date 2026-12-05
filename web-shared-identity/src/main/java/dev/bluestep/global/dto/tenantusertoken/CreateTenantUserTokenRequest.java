@@ -31,7 +31,11 @@ import jakarta.validation.constraints.NotNull;
  * @param scopes    the scopes it is to hold, {@code TokenScope} wire spellings
  * @param expiresAt when it stops working; absent for never
  * @param minter    who is minting it: a person, never {@link TokenMinter.System}
+ * @deprecated from 6.31.0: the body of web-global's tenant-user mint, which is retired; web mints a tenant user's
+ *             token in its own store through {@code dev.bluestep.tokens.PlatformTokens}. Kept so a consumer still
+ *             naming it compiles; to be removed in a later major.
  */
+@Deprecated(since = "6.31.0")
 public record CreateTenantUserTokenRequest(@NotNull TenantKey tenant, @NotNull TenantUserKey user, String alias,
 		List<String> scopes, @Nullable Instant expiresAt, @NotNull TokenMinter minter) {
 

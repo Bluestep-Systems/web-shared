@@ -8,7 +8,7 @@ LIBRARIES="$(sed -n 's/^ *LIBRARIES: //p' "$here/../workflows/publish.yml")"
 FAMILY="$(sed -n 's/^ *FAMILY: //p' "$here/../workflows/publish.yml")"
 export LIBRARIES FAMILY
 # The members in FAMILY's order, then the umbrella last: pinned, because a failed run must not leave the umbrella live.
-ALL=':web-shared-identity:publish :web-shared-ai:publish :web-shared-usage:publish :web-shared-lookup:publish :publish'
+ALL=':web-shared-identity:publish :web-shared-ai:publish :web-shared-usage:publish :web-shared-lookup:publish :web-shared-tokens:publish :publish'
 failures=0
 
 expect() { # expect <event> <tag-or-pick> <publish tasks | FAIL>

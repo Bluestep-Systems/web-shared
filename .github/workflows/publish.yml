@@ -10,8 +10,9 @@ name: Publish to GitHub Packages
 #                                                        `-` (bluestep.library's default).
 #   a bare version        (e.g. 6.6.0)                -> dev.bluestep:web-shared (the umbrella from 6.6.0) AND the four
 #                                                        DTO artifacts web-shared-identity, -ai, -usage and -lookup,
-#                                                        which share its one version line and its bare tags (FAMILY
-#                                                        below). Anything else is refused.
+#                                                        and from 6.31.0 web-shared-tokens, which share its one
+#                                                        version line and its bare tags (FAMILY below). Anything
+#                                                        else is refused.
 #
 # Either way `checkReleaseTag` runs first, for every project the tag publishes, and refuses a tag that is not the
 # project's prefix followed by the version its build file declares (secret-files-1.0 for 1.0.0, 6.6.0 while the root says 6.5.0): GitHub Packages versions are
@@ -44,6 +45,7 @@ on:
           - web-shared-ai
           - web-shared-usage
           - web-shared-lookup
+          - web-shared-tokens
           - secret-files
           - deadline-http
           - contract-negotiation
@@ -77,7 +79,7 @@ jobs:
           # above and to settings.gradle.
           LIBRARIES: secret-files deadline-http contract-negotiation harness-contract
           # The artifacts a bare tag publishes with the umbrella. Also in settings.gradle and dispatch's options.
-          FAMILY: web-shared-identity web-shared-ai web-shared-usage web-shared-lookup
+          FAMILY: web-shared-identity web-shared-ai web-shared-usage web-shared-lookup web-shared-tokens
         run: .github/scripts/release-route.sh
 
       - name: Check the tag matches the artifact's version

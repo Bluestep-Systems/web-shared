@@ -972,7 +972,36 @@ bluestepLibrary {
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_30_0) serving the bound invitations, deployed,
 // then the gateway asking 6.30.0 for its invitation calls. web-global refuses a 6.23.0/6.27.0 create (no address), so
 // a gateway behind web-global cannot make an invitation the new rules do not bind.
-version = '6.30.0'
+// 6.31.0 adds the artifact web-shared-tokens (CU-1k5g91btxr3, Issue 15 revision 3 phase 1 of CU-1k5g91btgr8): the code
+// every platform-token store needs, so web-global's store of global users' tokens and web's store of a tenant's own
+// users' tokens (platform_token, in the tenant's schema) mint the same format and refuse the same things. 6.30.0 is
+// the two-factor invitations release above; this is the next minor. Runtime code, not DTOs, and no Spring or
+// persistence dependency; it depends on web-shared-identity. Released with the umbrella by the bare tag (publish.yml's
+// FAMILY), and the umbrella gains an `api` dependency on it, so a consumer of dev.bluestep:web-shared gets it.
+//   * Format and routing (package dev.bluestep.tokens): TokenPrefix, b6p_t_ (a tenant user's token, routes to the
+//     tenant's store), b6p_g_ (a global user's, routes to web-global), b6pt_ (deprecated: a global user's token minted
+//     before 6.31.0, routes to web-global as today) and b6p_o_ (reserved for OAuth, routes nowhere). No prefix is a
+//     prefix of another; no fallback between stores. TokenKind (GLOBAL_USER | TENANT_USER: the prefix it is minted with
+//     and the scopes it may hold), RawToken (redacted toString), TokenGenerator (prefix + 24 SecureRandom bytes as hex;
+//     moved from web-global, which minted b6pt_) and TokenHash (SHA-512 hex of the whole raw token, by
+//     accesstoken.TokenHasher, so every stored b6pt_ hash still matches).
+//   * Rules: MintPolicy (moved from web-global's TenantUserTokenMintPolicy, generalised over the kind: at least one
+//     scope, each a TokenScope the kind may hold, deduplicated and sorted; the alias rule, TokenAlias, moved from
+//     AccessTokenService.normalizedAlias; expiry absent = never, else in the future; System never mints, an org admin
+//     never mints a global user's token), TokenLimits (50 live per owner, 500 live per tenant), TokenEvent (mint |
+//     revoke, actor as TokenMinter, scopes, time; System may only revoke). One refusal type, TokenRefusedException,
+//     with one reason enum, TokenRefusal; no refusal names an id.
+//   * The store interface and the flows: TokenStore<O extends TokenOwner> (lock the live set, count live by owner,
+//     alias taken, insert, revoke, find by hash, find/list owned, touch last-accessed, append event), TenantTokenStore
+//     (one tenant: its key and its live count), and PlatformTokens (forGlobalUsers / forTenantUsers: mint, revoke,
+//     revokeAll, findLive).
+//   * Deprecated, not removed (only web-global's retiring tenant-token routes used them): accesstoken.
+//     TenantHostTokenResponse, tenantusertoken.CreateTenantUserTokenRequest and TenantUserTokensResponse.
+//   * The new classes are declared in config/class-set/new-in-6.6.0.txt, and checkClassSet counts the new artifact
+//     with the four DTO groups.
+// A MINOR, source- and wire-compatible: no existing type changes shape. RELEASE ORDER: this artifact; then web-global
+// adopting it (global tokens minted b6p_g_, its tenant-user half retired) and web's tenant store on it, in either order.
+version = '6.31.0'
 
 repositories {
     mavenLocal()
@@ -988,6 +1017,8 @@ dependencies {
     api project(':web-shared-ai')
     api project(':web-shared-usage')
     api project(':web-shared-lookup')
+    // 6.31.0: the platform-token library, released with the four groups by the same bare tag.
+    api project(':web-shared-tokens')
 
     // The test fixtures this coordinate has always had (Argon2idVectors, consumed as
     // testFixtures('dev.bluestep:web-shared:<v>')) now live in web-shared-identity; the umbrella re-exports them.
@@ -997,7 +1028,8 @@ dependencies {
 // The umbrella is published after the four groups, whatever order the tasks are named in: web-shared:6.6.0 must never be
 // live without the artifacts it depends on. A same-named task of each group (publish, publishMavenJava...To...) comes first.
 tasks.matching { it.name.startsWith('publish') }.configureEach { task ->
-    task.mustRunAfter(['web-shared-identity', 'web-shared-ai', 'web-shared-usage', 'web-shared-lookup'].collect {
+    task.mustRunAfter(['web-shared-identity', 'web-shared-ai', 'web-shared-usage', 'web-shared-lookup',
+            'web-shared-tokens'].collect {
         ":${it}:${task.name}"
     })
 }

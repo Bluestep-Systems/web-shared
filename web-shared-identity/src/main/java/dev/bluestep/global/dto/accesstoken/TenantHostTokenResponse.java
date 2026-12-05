@@ -30,7 +30,11 @@ import org.jspecify.annotations.Nullable;
  *                  the app ignores a scope it does not know rather than failing to bind the answer;
  *                  {@link #knownScopes()} reads them
  * @param expiresAt when it stops working; absent when it never does
+ * @deprecated from 6.31.0: only web-global's tenant-host lookup answered this, and it is retired (design revision 3:
+ *             a tenant user's token lives in its tenant's schema and is looked up there; a global user's through
+ *             {@code /by-token}). Kept so a consumer still naming it compiles; to be removed in a later major.
  */
+@Deprecated(since = "6.31.0")
 public record TenantHostTokenResponse(TokenOwner owner, UUID id, String alias, List<String> scopes,
 		@Nullable Instant expiresAt) {
 
