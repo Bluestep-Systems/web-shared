@@ -193,6 +193,11 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		WRONG_TENANT(409),
 		/** 409 (6.30.0): the email is already proven; a ticket is spent. */
 		EMAIL_PROVEN(409),
+		/**
+		 * 409 (6.30.0): the mailed-code email proof on an invitation whose policy requires a sign-in (a fleet super's:
+		 * single sign-on in BlueStep's own tenant only).
+		 */
+		SIGN_IN_REQUIRED(409),
 		/** 409 (6.30.0): a confirmation before every proof is done. */
 		NOT_AWAITING_CONFIRMATION(409),
 		/** A reason this consumer's contract does not know. Never sent by web-global. */

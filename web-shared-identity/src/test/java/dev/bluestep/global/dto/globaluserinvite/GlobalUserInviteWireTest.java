@@ -249,6 +249,8 @@ class GlobalUserInviteWireTest {
 		assertEquals(422, GlobalUserInviteRefusal.Reason.CODE_INVALID.status());
 		assertEquals(409, GlobalUserInviteRefusal.Reason.WRONG_TENANT.status());
 		assertEquals(409, GlobalUserInviteRefusal.Reason.NOT_AWAITING_CONFIRMATION.status());
+		assertEquals(409, GlobalUserInviteRefusal.Reason.SIGN_IN_REQUIRED.status());
+		assertFalse(GlobalUserInviteRefusal.Reason.SIGN_IN_REQUIRED.spendsTicket());
 		GlobalUserInviteRefusal limited = GlobalUserInviteRefusal.retryAfter(GlobalUserInviteRefusal.Reason.CODE_LIMIT,
 				"Wait.", 1800L);
 		String written = JSON.writeValueAsString(limited);

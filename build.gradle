@@ -960,8 +960,8 @@ bluestepLibrary {
 //     GlobalUserInviteRefusal.Reason gains PHONE_NOT_ALLOWED, EMAIL_DOMAIN_REQUIRED, FLEET_SUPER_SSO_UNCONFIGURED,
 //     TEXTS_UNAVAILABLE, INVITE_EXISTS, INVITE_AWAITING_CONFIRMATION, PHONE_PROVEN, PHONE_NOT_NEEDED, PHONE_UNPROVEN,
 //     RESEND_TOO_SOON, CODE_LIMIT, TEXT_LIMIT, TEXT_UNAVAILABLE, MAIL_UNAVAILABLE, CODE_INVALID, CODE_EXPIRED,
-//     PASSWORD_TOO_SHORT, EMAIL_MISMATCH, WRONG_TENANT, EMAIL_PROVEN, NOT_AWAITING_CONFIRMATION (spendsTicket() true for
-//     EMAIL_MISMATCH, WRONG_TENANT, EMAIL_PROVEN); ConsoleGlobalUserWriteRefusal.Reason gains
+//     PASSWORD_TOO_SHORT, EMAIL_MISMATCH, WRONG_TENANT, EMAIL_PROVEN, SIGN_IN_REQUIRED, NOT_AWAITING_CONFIRMATION
+//     (spendsTicket() true for EMAIL_MISMATCH, WRONG_TENANT, EMAIL_PROVEN); ConsoleGlobalUserWriteRefusal.Reason gains
 //     AWAITING_INVITE_CONFIRMATION. An older reader binds every new value UNKNOWN.
 //   * dto.globaluserinvite, new: InvitationEmailProof, GlobalUserInviteActions, GlobalUserInviteSummary,
 //     GlobalUserInviteOptions, InviteKindEmailDomain, InvitationRequiredSignIn, GlobalUserInvitationCodeRequest,
