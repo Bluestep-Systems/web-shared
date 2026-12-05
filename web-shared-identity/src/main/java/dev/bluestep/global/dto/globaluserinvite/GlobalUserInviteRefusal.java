@@ -1,11 +1,13 @@
 package dev.bluestep.global.dto.globaluserinvite;
 
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
 
 import org.jspecify.annotations.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
  * Why web-global refused an invitation route (6.23.0), with nothing written but this: a single sign-on ticket presented
@@ -25,9 +27,20 @@ import com.fasterxml.jackson.annotation.JsonCreator;
  *                {@code RESELLER_NOT_FOUND}, {@code ADMINISTRATOR_GRANT_UNAVAILABLE}): the first one, as given
  * @param field   the request member at fault ({@code INVALID_REQUEST})
  * @param max     the most allowed ({@code EXPIRY_TOO_LONG}: seconds)
+ * @param retryAfterSeconds 6.30.0: how long until a retry can succeed ({@code RESEND_TOO_SOON}, {@code CODE_LIMIT},
+ *                {@code TEXT_LIMIT})
+ * @param attemptsLeft 6.30.0: the wrong codes the invitation can still take, email and phone together
+ *                ({@code CODE_INVALID})
+ * @param minLength 6.30.0: the shortest password allowed ({@code PASSWORD_TOO_SHORT})
+ *
+ * <p>6.30.0 (CU-1k5g91btxjk) adds the reasons the two proofs, the confirmation and the bound address bring, and the
+ * three members after {@code max}, each left off the wire when absent.</p>
  */
 public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable String id, @Nullable String field,
-		@Nullable Long max) {
+		@Nullable Long max,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Long retryAfterSeconds,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Integer attemptsLeft,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Integer minLength) {
 
 	/** An omitted reason or message binds to null whatever the null-marking says; read as UNKNOWN and "". */
 	public GlobalUserInviteRefusal {
@@ -37,7 +50,33 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 
 	/** A refusal naming nothing further. */
 	public GlobalUserInviteRefusal(Reason reason, String message) {
-		this(reason, message, null, null, null);
+		this(reason, message, null, null, null, null, null, null);
+	}
+
+	/** The 6.23.0 refusal: none of 6.30.0's members. */
+	public GlobalUserInviteRefusal(Reason reason, String message, @Nullable String id, @Nullable String field,
+			@Nullable Long max) {
+		this(reason, message, id, field, max, null, null, null);
+	}
+
+	/** A refusal a retry after {@code seconds} can get past ({@code RESEND_TOO_SOON}, {@code CODE_LIMIT}, {@code TEXT_LIMIT}). */
+	public static GlobalUserInviteRefusal retryAfter(Reason reason, String message, long seconds) {
+		return new GlobalUserInviteRefusal(reason, message, null, null, null, seconds, null, null);
+	}
+
+	/** {@link #retryAfterSeconds}, as an {@code OptionalLong}. */
+	public OptionalLong optRetryAfterSeconds() {
+		return retryAfterSeconds == null ? OptionalLong.empty() : OptionalLong.of(retryAfterSeconds);
+	}
+
+	/** {@link #attemptsLeft}, as an {@code OptionalInt}. */
+	public OptionalInt optAttemptsLeft() {
+		return attemptsLeft == null ? OptionalInt.empty() : OptionalInt.of(attemptsLeft);
+	}
+
+	/** {@link #minLength}, as an {@code OptionalInt}. */
+	public OptionalInt optMinLength() {
+		return minLength == null ? OptionalInt.empty() : OptionalInt.of(minLength);
 	}
 
 	/** {@link #id}, as an {@code Optional}. */
@@ -111,6 +150,51 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		TICKET_EXPIRED(409),
 		/** 503: a tenant the account is to administer could not take the grant; nothing was made, the link still works. */
 		TENANT_UNAVAILABLE(503),
+		/** 422 (6.30.0): a toll-free, premium or N11 number: never a mobile, and the classic SMS-pumping targets. */
+		PHONE_NOT_ALLOWED(422),
+		/** 422 (6.30.0): the address is not in the domain the invite policy binds this kind to. */
+		EMAIL_DOMAIN_REQUIRED(422),
+		/** 503 (6.30.0): a fleet super's invitation while web-global holds no BlueStep sign-in tenant: refused closed. */
+		FLEET_SUPER_SSO_UNCONFIGURED(503),
+		/** 503 (6.30.0): an invitation needing a phone proof while texts are switched off: one that could not finish. */
+		TEXTS_UNAVAILABLE(503),
+		/** 409 (6.30.0): another live invitation is bound to this address. Correct or revoke that one. */
+		INVITE_EXISTS(409),
+		/** 409 (6.30.0): a correction after the account was made: revoke it and make another. */
+		INVITE_AWAITING_CONFIRMATION(409),
+		/** 409 (6.30.0): the phone is already proven. */
+		PHONE_PROVEN(409),
+		/** 409 (6.30.0): this invitation needs no phone proof (a fleet super's). */
+		PHONE_NOT_NEEDED(409),
+		/** 409 (6.30.0): the mailed-code email proof needs the phone proven first. */
+		PHONE_UNPROVEN(409),
+		/** 429 (6.30.0): the last code for this invitation went less than a minute ago ({@link #retryAfterSeconds}). */
+		RESEND_TOO_SOON(429),
+		/** 429 (6.30.0): this invitation's codes for the hour are used up ({@link #retryAfterSeconds}). */
+		CODE_LIMIT(429),
+		/**
+		 * 429 (6.30.0): a daily text cap is reached: the inviter's, the number's or the fleet's, one reason so a pumping
+		 * attempt learns nothing about which ({@link #retryAfterSeconds}).
+		 */
+		TEXT_LIMIT(429),
+		/** 503 (6.30.0): the text service refused the text or did not answer; the send still counts. */
+		TEXT_UNAVAILABLE(503),
+		/** 503 (6.30.0): the mail relay is not available; the send still counts. */
+		MAIL_UNAVAILABLE(503),
+		/** 422 (6.30.0): a wrong code ({@link #attemptsLeft}). */
+		CODE_INVALID(422),
+		/** 409 (6.30.0): no live code: none sent, lapsed, or voided by a correction. */
+		CODE_EXPIRED(409),
+		/** 422 (6.30.0): the password is too short ({@link #minLength}). */
+		PASSWORD_TOO_SHORT(422),
+		/** 409 (6.30.0): the provider's verified address is not the bound one; the ticket is spent. */
+		EMAIL_MISMATCH(409),
+		/** 409 (6.30.0): the invitation requires a sign-in tenant the token is not from; the ticket is spent. */
+		WRONG_TENANT(409),
+		/** 409 (6.30.0): the email is already proven; a ticket is spent. */
+		EMAIL_PROVEN(409),
+		/** 409 (6.30.0): a confirmation before every proof is done. */
+		NOT_AWAITING_CONFIRMATION(409),
 		/** A reason this consumer's contract does not know. Never sent by web-global. */
 		UNKNOWN(503);
 
@@ -132,14 +216,16 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		/**
 		 * Whether a single sign-on ticket presented to {@code sso-acceptances} is spent on this refusal: on every one a
 		 * retry with the same ticket could not change ({@code EMAIL_UNVERIFIED}, {@code EMAIL_TAKEN},
-		 * {@code IDENTITY_LINKED}, {@code USERNAME_TAKEN}, every {@code INVITE_*}). Every other reason keeps it.
+		 * {@code IDENTITY_LINKED}, {@code USERNAME_TAKEN}, {@code INVITE_INVALID}, {@code INVITE_USED},
+		 * {@code INVITE_REVOKED}, {@code INVITE_EXPIRED}, {@code INVITE_LOCKED}, and from 6.30.0 {@code EMAIL_MISMATCH},
+		 * {@code WRONG_TENANT} and {@code EMAIL_PROVEN}). Every other reason keeps it.
 		 *
 		 * @return true when the ticket is spent
 		 */
 		public boolean spendsTicket() {
 			return switch (this) {
 				case EMAIL_UNVERIFIED, EMAIL_TAKEN, IDENTITY_LINKED, USERNAME_TAKEN, INVITE_INVALID, INVITE_USED,
-					INVITE_REVOKED, INVITE_EXPIRED, INVITE_LOCKED -> true;
+					INVITE_REVOKED, INVITE_EXPIRED, INVITE_LOCKED, EMAIL_MISMATCH, WRONG_TENANT, EMAIL_PROVEN -> true;
 				default -> false;
 			};
 		}

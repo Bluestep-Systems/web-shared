@@ -17,11 +17,26 @@
  *   <li>{@link GlobalUserInviteRefusal} is every refusal, with the status its reason names.</li>
  * </ul>
  *
+ * <h2>Bound invitations (6.30.0, CU-1k5g91btxjk)</h2>
+ *
+ * <p>The inviter binds the invitee's address ({@link GlobalUserInviteCreateRequest#email}) and, for a reseller super or
+ * global user, their US or Canada mobile ({@link GlobalUserInviteCreateRequest#phone}). The invitee proves both: the
+ * phone by a texted code ({@code /texts} answers {@link GlobalUserInvitationCodeSent}, {@code /text-checks} takes
+ * {@link GlobalUserInvitationCodeRequest}), the address by single sign-on whose verified address is the bound one (or,
+ * once the mail relay works, a mailed code, {@link GlobalUserInvitationCodeAcceptRequest}). A fleet super's invitation
+ * needs single sign-on in the tenant the invite policy stamped instead, and no phone. Both proofs done, the account is
+ * made switched off; a fleet super then confirms it ({@code /{id}/confirm}), or it lapses at the invitation's expiry.
+ * The Console corrects a bound address ({@link GlobalUserInviteEmailCorrection}, a new link) or phone
+ * ({@link GlobalUserInvitePhoneCorrection}), reads {@link GlobalUserInviteSummary} and {@link GlobalUserInviteOptions},
+ * and each row carries {@link GlobalUserInviteActions}. The gateway asks {@link GlobalUserInviteAwaitingRequest} for a
+ * switched-off account at sign-in.</p>
+ *
  * <h2>What never travels here</h2>
  *
  * <p>Only the {@link GlobalUserInviteCreated} answer carries a link's secret, and only the ticket answer a ticket; web-global
- * keeps neither, only their SHA-256. The invitee's view never carries the endorsements or the Console's label. Every
- * record that carries a secret, a ticket or a subject prints it redacted.</p>
+ * keeps neither, only their SHA-256. Codes are never answered at all, and kept only as an HMAC. The invitee's view never
+ * carries the endorsements, the Console's label, or the full address or number (only masked hints). Every record that
+ * carries a secret, a ticket, a subject, a code, a password, a bound address or a number prints it redacted.</p>
  *
  * <h2>Null-marked</h2>
  *

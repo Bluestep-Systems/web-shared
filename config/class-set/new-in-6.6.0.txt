@@ -120,3 +120,17 @@ dev/bluestep/global/dto/tenantusertoken/TokenMinter$Self.class
 dev/bluestep/global/dto/tenantusertoken/package-info.class
 # 6.29.0 (CU-1k5g91btxmc): the system revoker
 dev/bluestep/global/dto/tenantusertoken/TokenMinter$System.class
+# 6.30.0 (CU-1k5g91btxjk): two-factor global-user invitations
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitationCodeAcceptRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitationCodeRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitationCodeSent.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteActions.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteAwaiting.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteAwaitingRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteEmailCorrection.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteOptions.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInvitePhoneCorrection.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteSummary.class
+dev/bluestep/global/dto/globaluserinvite/InvitationEmailProof.class
+dev/bluestep/global/dto/globaluserinvite/InvitationRequiredSignIn.class
+dev/bluestep/global/dto/globaluserinvite/InviteKindEmailDomain.class
