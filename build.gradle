@@ -920,7 +920,24 @@ bluestepLibrary {
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_27_0, which serves every surface, and still
 // serves 6.22.0, 6.23.0, 6.24.0 and 6.26.0), deployed, then the gateway asking 6.27.0. A published jar's version is the
 // path it asks for, so web-global must serve /api/v6.27.0/ before any gateway built on this artifact is deployed.
-version = '6.27.0'
+// 6.28.0 lets a tenant's own users own platform tokens, and confines a token to the surfaces its scopes name
+// (CU-1k5g91btrnp, Issue 15 phase 2 of CU-1k5g91btgr8). ADDITIVE, source-compatible:
+//   * accesstoken.TokenScope gains the tenant-host scopes gql:read, gql:write, endpoints:call, uploads:write,
+//     emails:read, emails:write, git:read, git:push, feedback:read, feedback:write and script-history:read, all
+//     namespaced and appended after kb:purge (so an older reader grants nothing for them and the declaration order of
+//     the old values is unchanged), plus audience() and knownOf(Collection<String>). New: TokenAudience (GLOBAL_ONLY:
+//     registry:*, tokens:self, kb:rewrite|manage|purge; BOTH: mcp, kb:read, kb:push and the new scopes).
+//   * accesstoken, new: TokenOwner (sealed, "kind" global-user | tenant-user: GlobalOwner(GlobalUserKey),
+//     TenantUserOwner(TenantKey, TenantUserKey)) and TenantHostTokenResponse (owner, id, alias, effective scopes as
+//     strings, expiresAt): the answer of GET /tenant-host-tokens/{tenantSeqnum}, the scope-enforcing web's lookup.
+//   * dto.tenantusertoken, new: CreateTenantUserTokenRequest, TenantUserTokenResponse (no hash; id is the handle),
+//     TenantUserTokensResponse, CreatedTenantUserToken (raw token once, redacted toString), TokenMinter (sealed,
+//     self | org-admin | global-admin) and TenantUserTokenRefusal (forward-binding reason) for the tenant-user token
+//     routes. Declared in config/class-set/new-in-6.6.0.txt. No existing wire body changes.
+// A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_28_0) serving the new routes, deployed, then
+// web calling the tenant-host lookup. Bumping alone changes no consumer's wire; it does widen web-global's mintable
+// scopes (AccessTokenService.mintableScopes iterates TokenScope.values()) once the restricted-mint switch is on.
+version = '6.28.0'
 
 repositories {
     mavenLocal()

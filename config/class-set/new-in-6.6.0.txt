@@ -101,3 +101,20 @@ dev/bluestep/global/dto/selftoken/SelfTokenRotateRequest.class
 # 6.26.0 (CU-1k5g91btrqk): internal knowledge-base access kinds
 dev/bluestep/global/dto/knowledgebase/Access$FleetSupers.class
 dev/bluestep/global/dto/knowledgebase/Access$Supers.class
+# 6.28.0 (CU-1k5g91btrnp): tenant users' platform tokens and the tenant-host scopes
+dev/bluestep/global/dto/accesstoken/TenantHostTokenResponse.class
+dev/bluestep/global/dto/accesstoken/TokenAudience.class
+dev/bluestep/global/dto/accesstoken/TokenOwner.class
+dev/bluestep/global/dto/accesstoken/TokenOwner$GlobalOwner.class
+dev/bluestep/global/dto/accesstoken/TokenOwner$TenantUserOwner.class
+dev/bluestep/global/dto/tenantusertoken/CreateTenantUserTokenRequest.class
+dev/bluestep/global/dto/tenantusertoken/CreatedTenantUserToken.class
+dev/bluestep/global/dto/tenantusertoken/TenantUserTokenRefusal.class
+dev/bluestep/global/dto/tenantusertoken/TenantUserTokenRefusal$Reason.class
+dev/bluestep/global/dto/tenantusertoken/TenantUserTokenResponse.class
+dev/bluestep/global/dto/tenantusertoken/TenantUserTokensResponse.class
+dev/bluestep/global/dto/tenantusertoken/TokenMinter.class
+dev/bluestep/global/dto/tenantusertoken/TokenMinter$GlobalAdmin.class
+dev/bluestep/global/dto/tenantusertoken/TokenMinter$OrgAdmin.class
+dev/bluestep/global/dto/tenantusertoken/TokenMinter$Self.class
+dev/bluestep/global/dto/tenantusertoken/package-info.class
