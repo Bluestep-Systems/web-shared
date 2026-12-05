@@ -134,3 +134,26 @@ dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteSummary.class
 dev/bluestep/global/dto/globaluserinvite/InvitationEmailProof.class
 dev/bluestep/global/dto/globaluserinvite/InvitationRequiredSignIn.class
 dev/bluestep/global/dto/globaluserinvite/InviteKindEmailDomain.class
+# 6.31.0 (CU-1k5g91btxr3): web-shared-tokens, the platform-token library (all new; TokenKind$1 is javac's switch map)
+dev/bluestep/tokens/IssuedToken.class
+dev/bluestep/tokens/MintedToken.class
+dev/bluestep/tokens/MintPolicy.class
+dev/bluestep/tokens/MintRequest.class
+dev/bluestep/tokens/MintSpec.class
+dev/bluestep/tokens/NewToken.class
+dev/bluestep/tokens/package-info.class
+dev/bluestep/tokens/PlatformTokens.class
+dev/bluestep/tokens/RawToken.class
+dev/bluestep/tokens/TenantTokenStore.class
+dev/bluestep/tokens/TokenAlias.class
+dev/bluestep/tokens/TokenEvent$Kind.class
+dev/bluestep/tokens/TokenEvent.class
+dev/bluestep/tokens/TokenGenerator.class
+dev/bluestep/tokens/TokenHash.class
+dev/bluestep/tokens/TokenKind$1.class
+dev/bluestep/tokens/TokenKind.class
+dev/bluestep/tokens/TokenLimits.class
+dev/bluestep/tokens/TokenPrefix.class
+dev/bluestep/tokens/TokenRefusal.class
+dev/bluestep/tokens/TokenRefusedException.class
+dev/bluestep/tokens/TokenStore.class

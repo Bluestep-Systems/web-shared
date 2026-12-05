@@ -1,0 +1,26 @@
+plugins {
+    // The repository's library conventions (build-logic/src/main/groovy/bluestep.library.gradle).
+    id 'bluestep.library'
+}
+
+// The code every platform-token store needs (from 6.31.0, CU-1k5g91btxr3): the generator and its prefixes, the hash,
+// the mint policy, the live caps, the event record, and the store interface with the mint and revoke flows over it.
+// web-global's global-user store and web's tenant-schema store both implement the interface, so both refuse the same
+// things for the same reasons. Not DTOs: a runtime library with NO Spring and NO persistence dependency.
+//
+// One of the artifacts released with the umbrella by the bare tag (see the root build file), so it shares the contract
+// line's version and has an empty tag prefix, as the four DTO groups do.
+bluestepLibrary {
+    tagPrefix = ''
+}
+version = rootProject.version
+
+dependencies {
+    // TokenScope, TokenAudience, TokenOwner, TokenMinter and the keys: part of this library's API. The jspecify
+    // annotations and the identity group's constraint on the class-carrying web-shared ride in with it.
+    api project(':web-shared-identity')
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

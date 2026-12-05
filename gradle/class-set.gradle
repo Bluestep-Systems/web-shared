@@ -16,7 +16,8 @@
 // is new.
 import java.util.zip.ZipFile
 
-def groupProjects = ['web-shared-identity', 'web-shared-ai', 'web-shared-usage', 'web-shared-lookup']
+// From 6.31.0 web-shared-tokens, released by the same bare tag, is counted with the four groups; its classes are all new.
+def groupProjects = ['web-shared-identity', 'web-shared-ai', 'web-shared-usage', 'web-shared-lookup', 'web-shared-tokens']
 def baselineVersion = '6.5.0'
 
 def baseline = configurations.detachedConfiguration(
@@ -85,13 +86,13 @@ tasks.register('checkClassSet') {
             }
         }
         def actual = owner.keySet()
-        (expected - actual).each { problems << "${it} is missing from the four groups" }
+        (expected - actual).each { problems << "${it} is missing from the groups" }
         (actual - expected).each { problems << "${it} is in ${owner[it]} but neither in web-shared ${baselineVersion} nor declared new" }
         if (!problems.isEmpty()) {
             throw new GradleException("The class set differs from web-shared ${baselineVersion} + the declared new classes:\n  "
                     + problems.join('\n  '))
         }
-        logger.lifecycle("checkClassSet: ${actual.size()} classes in the four groups = ${baselineVersion}'s ${baselineCount} + ${added.size()} declared new, none shared, umbrella empty")
+        logger.lifecycle("checkClassSet: ${actual.size()} classes in the ${groupProjects.size()} groups = ${baselineVersion}'s ${baselineCount} + ${added.size()} declared new, none shared, umbrella empty")
     }
 }
 
