@@ -286,6 +286,28 @@ class GlobalUserInviteWireTest {
 	}
 
 	@Test
+	@DisplayName("6.32.0: the options say per kind whether a phone is collected; an unknown requirement binds UNKNOWN")
+	void phoneKindsRoundTrip() {
+		GlobalUserInviteOptions options = new GlobalUserInviteOptions(List.of(GlobalUserKind.values()),
+				List.of(new InviteKindEmailDomain(GlobalUserKind.FLEET_SUPER, "bluestep.net")), List.of(),
+				List.of(new InviteKindPhone(GlobalUserKind.FLEET_SUPER, InvitePhoneRequirement.REFUSED),
+						new InviteKindPhone(GlobalUserKind.RESELLER_SUPER, InvitePhoneRequirement.NOT_COLLECTED),
+						new InviteKindPhone(GlobalUserKind.USER, InvitePhoneRequirement.NOT_COLLECTED)));
+		String written = JSON.writeValueAsString(options);
+		assertEquals(options, JSON.readValue(written, GlobalUserInviteOptions.class));
+		assertEquals("NOT_COLLECTED", JSON.readTree(written).get("phoneKinds").get(2).get("requirement").asString());
+		assertEquals(InvitePhoneRequirement.NOT_COLLECTED, options.phoneFor(GlobalUserKind.USER));
+		assertEquals(InvitePhoneRequirement.REFUSED, options.phoneFor(GlobalUserKind.FLEET_SUPER));
+		assertFalse(InvitePhoneRequirement.NOT_COLLECTED.collected());
+		assertTrue(InvitePhoneRequirement.REQUIRED.collected());
+		assertEquals(InvitePhoneRequirement.UNKNOWN, JSON.readValue("{\"kind\":\"USER\",\"requirement\":\"LATER\"}",
+				InviteKindPhone.class).requirement());
+		GlobalUserInviteOptions partial = new GlobalUserInviteOptions(List.of(GlobalUserKind.USER), List.of(), List.of(),
+				List.of(new InviteKindPhone(GlobalUserKind.USER, InvitePhoneRequirement.REQUIRED)));
+		assertEquals(InvitePhoneRequirement.UNKNOWN, partial.phoneFor(GlobalUserKind.RESELLER_SUPER));
+	}
+
+	@Test
 	@DisplayName("6.30.0: the Console's summary, options, awaiting answer and code-sent round-trip")
 	void consoleShapesRoundTrip() {
 		GlobalUserInviteSummary summary = new GlobalUserInviteSummary(3, 1);
@@ -294,6 +316,9 @@ class GlobalUserInviteWireTest {
 				List.of(new InviteKindEmailDomain(GlobalUserKind.FLEET_SUPER, "bluestep.net")),
 				List.of(new ResellerKey(1L, 2L)));
 		assertEquals(options, JSON.readValue(JSON.writeValueAsString(options), GlobalUserInviteOptions.class));
+		assertFalse(JSON.readTree(JSON.writeValueAsString(options)).has("phoneKinds"));
+		assertEquals(InvitePhoneRequirement.REFUSED, options.phoneFor(GlobalUserKind.FLEET_SUPER));
+		assertEquals(InvitePhoneRequirement.REQUIRED, options.phoneFor(GlobalUserKind.USER));
 		GlobalUserInviteAwaiting awaiting = new GlobalUserInviteAwaiting(true, "Sam Rivera");
 		assertEquals(awaiting, JSON.readValue(JSON.writeValueAsString(awaiting), GlobalUserInviteAwaiting.class));
 		GlobalUserInviteAwaitingRequest asked = new GlobalUserInviteAwaitingRequest(new GlobalUserKey(222_222L, 12L));
