@@ -79,13 +79,28 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("the switches answer is five booleans")
+	@DisplayName("the switches answer: six booleans, and the linked identity's provider only when one is linked")
 	void selfService() {
-		MySelfService options = new MySelfService(true, false, false, true, true);
+		MySelfService options = new MySelfService(true, false, false, true, true, true, null);
 		String json = JSON.writeValueAsString(options);
 		assertEquals("{\"passwordChange\":true,\"profile\":false,\"emailChange\":false,\"passwordReset\":true,"
-				+ "\"hasPassword\":true}", json);
+				+ "\"hasPassword\":true,\"passwordAllowed\":true}", json);
 		assertEquals(options, JSON.readValue(json, MySelfService.class));
+		MySelfService sso = new MySelfService(true, true, true, true, false, false, "microsoft");
+		String ssoJson = JSON.writeValueAsString(sso);
+		assertEquals(true, ssoJson.endsWith("\"passwordAllowed\":false,\"ssoProvider\":\"microsoft\"}"), ssoJson);
+		assertEquals(sso, JSON.readValue(ssoJson, MySelfService.class));
+		assertEquals(422, MyAccountWriteRefusal.Reason.SSO_REQUIRED.status());
+	}
+
+	@Test
+	@DisplayName("a linked identity's provider: microsoft for Microsoft's issuers, else the issuer's host, else sso")
+	void provider() {
+		assertEquals("microsoft", dev.bluestep.global.dto.globaluserrecord.LinkedAccount
+				.provider("https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0"));
+		assertEquals("accounts.example.com",
+				dev.bluestep.global.dto.globaluserrecord.LinkedAccount.provider("https://Accounts.Example.com"));
+		assertEquals("sso", dev.bluestep.global.dto.globaluserrecord.LinkedAccount.provider("not a uri"));
 	}
 
 	@Test

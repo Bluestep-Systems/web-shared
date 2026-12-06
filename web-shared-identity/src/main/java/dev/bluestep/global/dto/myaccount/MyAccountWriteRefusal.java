@@ -88,6 +88,11 @@ public record MyAccountWriteRefusal(Reason reason, String message,
 		/** 422: the new password is the current one. */
 		PASSWORD_UNCHANGED(422),
 		/**
+		 * 422: this account has a linked single sign-on identity, so it signs in through that and holds no password it
+		 * can change here (ruling 40). Unlinking the identity brings passwords back.
+		 */
+		SSO_REQUIRED(422),
+		/**
 		 * 422: this account signs in only through its required single sign-on (a fleet super: ruling 39), so it may not
 		 * set a first password. One it already holds can still be changed.
 		 */

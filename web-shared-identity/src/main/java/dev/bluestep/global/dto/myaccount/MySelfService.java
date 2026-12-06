@@ -1,5 +1,9 @@
 package dev.bluestep.global.dto.myaccount;
 
+import org.jspecify.annotations.Nullable;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /**
  * {@code GET /my-account/self-service} (6.33.0, CU-1k5g91btxz7): which of the self-service changes web-global takes now,
  * each its own switch (every one off unless an operator turns it on), so the Console offers only what will work.
@@ -14,7 +18,15 @@ package dev.bluestep.global.dto.myaccount;
  * @param hasPassword      whether the acting account holds a one-way password now: false for an account that signs in
  *                         only through single sign-on, or whose stored password is still the old reversible kind (it
  *                         resets instead)
+ * @param passwordAllowed  whether the acting account may set or change a password at all: false for one with a linked
+ *                         single sign-on identity (it signs in through that: ruling 40; unlinking it brings passwords
+ *                         back), and for one whose kind requires single sign-on and holds no password yet (a fleet
+ *                         super: ruling 39). The Console shows no Password card when false
+ * @param ssoProvider      the provider of the account's linked identity when it has one ({@code microsoft}, else the
+ *                         issuer's host: {@link dev.bluestep.global.dto.globaluserrecord.LinkedAccount#provider}),
+ *                         for the line that says how this account signs in; absent when none is linked
  */
 public record MySelfService(boolean passwordChange, boolean profile, boolean emailChange, boolean passwordReset,
-		boolean hasPassword) {
+		boolean hasPassword, boolean passwordAllowed,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String ssoProvider) {
 }
