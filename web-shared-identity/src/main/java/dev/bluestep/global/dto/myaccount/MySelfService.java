@@ -1,5 +1,7 @@
 package dev.bluestep.global.dto.myaccount;
 
+import java.util.Optional;
+
 import org.jspecify.annotations.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -29,4 +31,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 public record MySelfService(boolean passwordChange, boolean profile, boolean emailChange, boolean passwordReset,
 		boolean hasPassword, boolean passwordAllowed,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String ssoProvider) {
+
+	/** {@link #ssoProvider}, as an {@code Optional}. */
+	public Optional<String> optSsoProvider() {
+		return Optional.ofNullable(ssoProvider);
+	}
 }
