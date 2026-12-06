@@ -1012,7 +1012,25 @@ bluestepLibrary {
 //     NOT_COLLECTED, REFUSED; an unknown value binds UNKNOWN). Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global's app on it (V6_32_0; it answers phoneKinds under its unreleased
 // 6.30.0 tag too, where the gateway asks invitations), deployed with the gateway built on it.
-version = '6.32.0'
+// 6.33.0 carries the self-service routes (CU-1k5g91btxz7, campaign 2026-12-05-invite-two-factor, rulings 29 and 34): a
+// signed-in global user changes their own password, names, username and email through the gateway, a signed-out one
+// resets their password by a mailed code, a fleet super sends a reset (never types a password), and the gateway's sign-in
+// code is mailed by web-global's relay. ADDITIVE, source- and wire-compatible:
+//   * dto.myaccount, new: MyPasswordChangeRequest, MyCredentialChanged, MyProfileUpdateRequest, MyEmailChangeRequest,
+//     MyEmailChangeSent, MyEmailConfirmRequest, MySelfService and MyAccountWriteRefusal (one reason enum carrying its
+//     status; an unknown value binds UNKNOWN). GET /my-account answers its version as an ETag from 6.33.0: a header, no
+//     shape change.
+//   * dto.passwordreset, new package: PasswordResetRequest, PasswordResetCompletionRequest, PasswordResetCompleted and
+//     PasswordResetRefusal.
+//   * dto.signincode, new package: SignInCodeMailRequest and SignInCodeMailRefusal.
+//   * dto.consoleglobaluser: ConsoleGlobalUserPasswordResetSent, new; ConsoleGlobalUserWriteRefusal.Reason gains
+//     RESET_NOT_OFFERED, RESET_LIMIT and RESET_UNAVAILABLE (forward-bound: an older gateway reads them UNKNOWN, and
+//     only the new route answers them).
+//   * Requests carrying a password, a code, an address or a login print them redacted. Declared in
+//     config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_33_0, every new route switched off by default) with the
+// gateway built on it.
+version = '6.33.0'
 
 repositories {
     mavenLocal()

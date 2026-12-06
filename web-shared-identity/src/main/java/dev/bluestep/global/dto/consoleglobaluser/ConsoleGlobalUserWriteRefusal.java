@@ -8,7 +8,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
  * {@code DELETE /console-global-users/{classid}/{seqnum}/access-tokens/{id}} answer, and from 6.20.0 also the 403,
  * 409, 412, 422 or 503 of {@code PUT /console-global-users/{classid}/{seqnum}/endorsements}, and from 6.22.0 the 403,
  * 409, 412 or 503 of {@code POST /console-global-users/{classid}/{seqnum}/linked-accounts/{id}/unlink} (and
- * {@link Reason#CONSOLE_ACCESS_REQUIRED} on every Console write). Nothing was written. A plain 404 (no body) is an
+ * {@link Reason#CONSOLE_ACCESS_REQUIRED} on every Console write), and from 6.33.0 the refusals of
+ * {@code POST /console-global-users/{classid}/{seqnum}/password-reset}. Nothing was written. A plain 404 (no body) is an
  * account no global user carries.
  *
  * <p>Forward binding, as {@code MyAccountRefusal}'s: a reason a newer app adds binds as {@link Reason#UNKNOWN}, which
@@ -108,6 +109,21 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * turned on by confirming the invitation, never by the enable route.
 		 */
 		AWAITING_INVITE_CONFIRMATION,
+		/**
+		 * 409 (6.33.0, CU-1k5g91btxz7): a password reset cannot be sent to this account: it is turned off, has no
+		 * confirmed address, or signs in only through single sign-on. The message says which.
+		 */
+		RESET_NOT_OFFERED,
+		/**
+		 * 429 (6.33.0): this account's reset codes for now are used up (one a minute, five an hour); the answer carries
+		 * {@code Retry-After}.
+		 */
+		RESET_LIMIT,
+		/**
+		 * 503 (6.33.0): the reset is switched off ({@code global.self-service.password-reset.enabled}), or the mail relay
+		 * or the code key is not in place, or the relay did not take the code. Nothing is pending.
+		 */
+		RESET_UNAVAILABLE,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 

@@ -1,5 +1,8 @@
 package dev.bluestep.global.dto.globaluserrecord;
 
+import java.net.URI;
+import java.util.Locale;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -22,6 +25,30 @@ public record LinkedAccount(
 		@NotBlank @Size(max = 1000) String issuer,
 		@NotBlank @Size(max = 1000) String sub
 ) {
+
+	/** Microsoft's issuers: {@code https://login.microsoftonline.com/{tenant id}/v2.0}. */
+	private static final String MICROSOFT_ISSUER = "https://login.microsoftonline.com/";
+
+	/**
+	 * The provider an issuer names, for telling a person how their account signs in (6.33.0, ruling 40):
+	 * {@code microsoft} for Microsoft's issuers, else the issuer's host, lower case, else {@code sso}. A
+	 * label, never a check: which identity signs in is decided by the {@code (issuer, sub)} pair.
+	 */
+	public static String provider(String issuer) {
+		if (issuer.startsWith(MICROSOFT_ISSUER)) {
+			return "microsoft";
+		}
+		try {
+			String host = URI.create(issuer).getHost();
+			if (host != null && !host.isBlank()) {
+				return host.toLowerCase(Locale.ROOT);
+			}
+		}
+		catch (IllegalArgumentException _) {
+			// Not a URI: no host to name.
+		}
+		return "sso";
+	}
 
 	/** The canonical rendering used in log lines: {@code issuer#sub}. */
 	@Override

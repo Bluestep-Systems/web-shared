@@ -160,3 +160,25 @@ dev/bluestep/tokens/TokenStore.class
 # 6.32.0 (CU-1k5g91btxx4): the invitation options' per-kind phone requirement
 dev/bluestep/global/dto/globaluserinvite/InviteKindPhone.class
 dev/bluestep/global/dto/globaluserinvite/InvitePhoneRequirement.class
+# 6.33.0 (CU-1k5g91btxz7): self-service password change, password reset, profile and email change, the Console's
+# send-reset, and the gateway's sign-in code mail through web-global's relay
+dev/bluestep/global/dto/myaccount/MyPasswordChangeRequest.class
+dev/bluestep/global/dto/myaccount/MyCredentialChanged.class
+dev/bluestep/global/dto/myaccount/MyProfileUpdateRequest.class
+dev/bluestep/global/dto/myaccount/MyEmailChangeRequest.class
+dev/bluestep/global/dto/myaccount/MyEmailChangeSent.class
+dev/bluestep/global/dto/myaccount/MyEmailConfirmRequest.class
+dev/bluestep/global/dto/myaccount/MySelfService.class
+dev/bluestep/global/dto/myaccount/MyAccountWriteRefusal.class
+dev/bluestep/global/dto/myaccount/MyAccountWriteRefusal$Reason.class
+dev/bluestep/global/dto/passwordreset/package-info.class
+dev/bluestep/global/dto/passwordreset/PasswordResetRequest.class
+dev/bluestep/global/dto/passwordreset/PasswordResetCompletionRequest.class
+dev/bluestep/global/dto/passwordreset/PasswordResetCompleted.class
+dev/bluestep/global/dto/passwordreset/PasswordResetRefusal.class
+dev/bluestep/global/dto/passwordreset/PasswordResetRefusal$Reason.class
+dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserPasswordResetSent.class
+dev/bluestep/global/dto/signincode/package-info.class
+dev/bluestep/global/dto/signincode/SignInCodeMailRequest.class
+dev/bluestep/global/dto/signincode/SignInCodeMailRefusal.class
+dev/bluestep/global/dto/signincode/SignInCodeMailRefusal$Reason.class
