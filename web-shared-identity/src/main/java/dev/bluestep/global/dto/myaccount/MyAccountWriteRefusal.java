@@ -87,13 +87,23 @@ public record MyAccountWriteRefusal(Reason reason, String message,
 		PASSWORD_REJECTED(422),
 		/** 422: the new password is the current one. */
 		PASSWORD_UNCHANGED(422),
+		/**
+		 * 422: this account signs in only through its required single sign-on (a fleet super: ruling 39), so it may not
+		 * set a first password. One it already holds can still be changed.
+		 */
+		PASSWORD_NOT_ALLOWED(422),
+		/** 422: this account's address must stay in its required domain (a fleet super's: ruling 39). */
+		EMAIL_DOMAIN_REQUIRED(422),
 		/** 429: web-global's password hashing is saturated; nothing was written ({@link #retryAfterSeconds}). */
 		HASHING_BUSY(429),
 		/** 409: the account changed since it was read (its version or its credential counter moved). */
 		VERSION_MISMATCH(409),
 		/** 409: another account holds that username, case ignored. */
 		USERNAME_TAKEN(409),
-		/** 409: another account, or a live invitation, holds that address, case ignored. */
+		/**
+		 * 409: another account, or a live invitation, holds that address, case ignored. Answered at the confirmation
+		 * only, once the person has proven the mailbox, so starting a change says nothing about other accounts.
+		 */
 		EMAIL_TAKEN(409),
 		/** 422: a member does not read ({@link #field}). */
 		INVALID_REQUEST(422),

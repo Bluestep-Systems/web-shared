@@ -65,6 +65,8 @@ class PasswordResetWireTest {
 		assertEquals(2L, busy.optRetryAfterSeconds().getAsLong());
 		assertEquals(429, busy.reason().status());
 		assertEquals(503, PasswordResetRefusal.Reason.RESET_UNAVAILABLE.status());
+		// A locked code answers CODE_INVALID (security review, finding 4): no reason says a login is real.
+		assertEquals(PasswordResetRefusal.Reason.UNKNOWN, PasswordResetRefusal.Reason.fromWire("RESET_LOCKED"));
 		assertEquals(PasswordResetRefusal.Reason.UNKNOWN,
 				JSON.readValue("{\"reason\":\"LATER\",\"message\":\"\"}", PasswordResetRefusal.class).reason());
 	}

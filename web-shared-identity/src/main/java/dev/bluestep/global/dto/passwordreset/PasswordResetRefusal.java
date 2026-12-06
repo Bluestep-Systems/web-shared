@@ -48,12 +48,10 @@ public record PasswordResetRefusal(Reason reason, String message,
 	/** One thing that stands in the way, and its status. */
 	public enum Reason {
 		/**
-		 * 422: no such login, no code asked for, an expired or spent code, or a wrong one: all alike, so nothing says
-		 * whether the login names an account.
+		 * 422: no such login, no code asked for, an expired, spent or locked code, a wrong one, or an account past its
+		 * day's wrong codes: all alike, so nothing says whether the login names an account.
 		 */
 		CODE_INVALID(422),
-		/** 422: too many wrong codes; ask for a new one. */
-		RESET_LOCKED(422),
 		/** 422: shorter than {@link #minLength} characters; checked first, so it says nothing of the code. */
 		PASSWORD_TOO_SHORT(422),
 		/** 422: the new password is too easy to guess (checked once the code is right). The message names no breach. */

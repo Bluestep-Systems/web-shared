@@ -116,5 +116,9 @@ class MyAccountSelfServiceWireTest {
 		assertEquals(403, MyAccountWriteRefusal.Reason.STEP_UP_REQUIRED.status());
 		assertEquals(409, MyAccountWriteRefusal.Reason.VERSION_MISMATCH.status());
 		assertEquals(503, MyAccountWriteRefusal.Reason.SELF_SERVICE_OFF.status());
+		assertEquals(422, MyAccountWriteRefusal.Reason.PASSWORD_NOT_ALLOWED.status());
+		assertEquals(422, MyAccountWriteRefusal.Reason.EMAIL_DOMAIN_REQUIRED.status());
+		assertEquals(MyAccountWriteRefusal.Reason.EMAIL_DOMAIN_REQUIRED,
+			MyAccountWriteRefusal.Reason.fromWire("EMAIL_DOMAIN_REQUIRED"));
 	}
 }

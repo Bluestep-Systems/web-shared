@@ -12,8 +12,10 @@ import jakarta.validation.constraints.Size;
  * replaces the pending change and its code.
  *
  * @param expectedVersion the version the account was read with; another is {@code VERSION_MISMATCH}
- * @param newEmail        one plain address, at most {@value #MAX_EMAIL} characters; one another account (or a live
- *                        invitation) holds is {@code EMAIL_TAKEN}
+ * @param newEmail        one plain address, at most {@value #MAX_EMAIL} characters; one in another account's
+ *                        required domain rule is {@code EMAIL_DOMAIN_REQUIRED}; one another account (or a live
+ *                        invitation) holds is mailed a code all the same, and refused {@code EMAIL_TAKEN} at the
+ *                        confirmation
  */
 public record MyEmailChangeRequest(@NotNull @Size(max = MyProfileUpdateRequest.MAX_VERSION) String expectedVersion,
 		@NotNull @Size(max = MyProfileUpdateRequest.MAX_FIELD) String newEmail) {
