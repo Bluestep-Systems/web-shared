@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"REFUSED","commit":[],"refusals":[{"code":"MASTER_HEAD_MOVED","message":"Master moved since it was prepared."}]}
