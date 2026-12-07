@@ -1030,7 +1030,13 @@ bluestepLibrary {
 //     config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_33_0, every new route switched off by default) with the
 // gateway built on it.
-version = '6.33.0'
+// 6.34.0 names web-global's package-promotion contract surface (CU-1k5g91bu38w, campaign
+// 2026-12-05-schema-apply-bluesync-parity, ruling R-93): web-global's app serves the gateway's promotion calls (prepare,
+// assign altIds, test, commit, finish, status, relayed to the tenant over harness-contract 1.2.0) under the V6_34_0 tag,
+// and a contract tag is a released web-shared version. NO CLASS CHANGE on the 6.x line: the promotion wire records live
+// in harness-contract 1.2.0 (its own version line), so this release only gives the tag its version.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_34_0) with the gateway built on it.
+version = '6.34.0'
 
 repositories {
     mavenLocal()
