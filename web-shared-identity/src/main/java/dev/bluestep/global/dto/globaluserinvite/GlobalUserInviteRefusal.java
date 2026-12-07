@@ -168,7 +168,10 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		PHONE_NOT_NEEDED(409),
 		/** 409 (6.30.0): the mailed-code email proof needs the phone proven first. */
 		PHONE_UNPROVEN(409),
-		/** 429 (6.30.0): the last code for this invitation went less than a minute ago ({@link #retryAfterSeconds}). */
+		/**
+		 * 429 (6.30.0): the last code for this invitation went less than a minute ago ({@link #retryAfterSeconds}); from
+		 * 6.35.0 also the last mail of its link.
+		 */
 		RESEND_TOO_SOON(429),
 		/** 429 (6.30.0): this invitation's codes for the hour are used up ({@link #retryAfterSeconds}). */
 		CODE_LIMIT(429),
@@ -200,6 +203,11 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		SIGN_IN_REQUIRED(409),
 		/** 409 (6.30.0): a confirmation before every proof is done. */
 		NOT_AWAITING_CONFIRMATION(409),
+		/**
+		 * 429 (6.35.0): this invitation's link has been mailed as many times as it may be
+		 * ({@code POST /{id}/link-mails}). A link mailed again within a minute is {@code RESEND_TOO_SOON}.
+		 */
+		LINK_MAIL_LIMIT(429),
 		/** A reason this consumer's contract does not know. Never sent by web-global. */
 		UNKNOWN(503);
 

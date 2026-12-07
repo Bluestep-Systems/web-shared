@@ -1036,7 +1036,16 @@ bluestepLibrary {
 // and a contract tag is a released web-shared version. NO CLASS CHANGE on the 6.x line: the promotion wire records live
 // in harness-contract 1.2.0 (its own version line), so this release only gives the tag its version.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_34_0) with the gateway built on it.
-version = '6.34.0'
+// 6.35.0 mails a new invitation link from the Console (CU-1k5g91bu3c3, campaign 2026-12-05-invite-two-factor, ruling 47:
+// an optional "Also send it to this email" after the link is shown). ADDITIVE, source- and wire-compatible:
+//   * dto.globaluserinvite, new: GlobalUserInviteLinkMailRequest (the secret the Console was just given, and any
+//     address; both print redacted) and GlobalUserInviteLinkMailed (where it went, how many mails are left).
+//   * GlobalUserInviteRefusal.Reason gains LINK_MAIL_LIMIT (429; forward-bound: an older gateway reads it UNKNOWN, and
+//     only the new route answers it). RESEND_TOO_SOON also answers a link mailed again within a minute.
+//   * Declared in config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_35_0, POST /console-global-user-invites/{id}/link-mails)
+// with the gateway built on it.
+version = '6.35.0'
 
 repositories {
     mavenLocal()

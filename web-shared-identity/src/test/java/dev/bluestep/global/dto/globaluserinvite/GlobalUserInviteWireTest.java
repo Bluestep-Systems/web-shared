@@ -327,4 +327,28 @@ class GlobalUserInviteWireTest {
 				AT.plusMinutes(10));
 		assertEquals(sent, JSON.readValue(JSON.writeValueAsString(sent), GlobalUserInvitationCodeSent.class));
 	}
+
+	@Test
+	@DisplayName("6.35.0: the link mail's request and answer round-trip, redact, and LINK_MAIL_LIMIT binds")
+	void linkMailShapes() {
+		GlobalUserInviteLinkMailRequest asked = new GlobalUserInviteLinkMailRequest(SECRET, EMAIL);
+		String written = JSON.writeValueAsString(asked);
+		assertEquals(asked, JSON.readValue(written, GlobalUserInviteLinkMailRequest.class));
+		assertEquals(Set.of("secret", "email"), Set.copyOf(JSON.readTree(written).propertyNames()));
+		ToStringRedaction.assertRedacts(asked, "secret", SECRET);
+		assertFalse(asked.toString().contains(EMAIL));
+		assertTrue(VALIDATOR.validate(asked).isEmpty());
+		assertFalse(VALIDATOR.validate(new GlobalUserInviteLinkMailRequest(SECRET,
+				"a".repeat(GlobalUserInviteCreateRequest.MAX_EMAIL + 1))).isEmpty());
+		GlobalUserInviteLinkMailed mailed = new GlobalUserInviteLinkMailed(EMAIL, 4);
+		String answer = JSON.writeValueAsString(mailed);
+		assertEquals(mailed, JSON.readValue(answer, GlobalUserInviteLinkMailed.class));
+		assertEquals(Set.of("sentTo", "mailsLeft"), Set.copyOf(JSON.readTree(answer).propertyNames()));
+		assertFalse(mailed.toString().contains(EMAIL));
+		assertEquals(429, GlobalUserInviteRefusal.Reason.LINK_MAIL_LIMIT.status());
+		assertEquals(GlobalUserInviteRefusal.Reason.LINK_MAIL_LIMIT,
+				JSON.readValue("{\"reason\":\"LINK_MAIL_LIMIT\",\"message\":\"x\"}", GlobalUserInviteRefusal.class)
+						.reason());
+		assertFalse(GlobalUserInviteRefusal.Reason.LINK_MAIL_LIMIT.spendsTicket());
+	}
 }
