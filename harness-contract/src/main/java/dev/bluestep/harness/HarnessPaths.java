@@ -24,6 +24,30 @@ public final class HarnessPaths {
 	public static final String ORGANIZATION_ADMINISTRATORS = "organization-administrators";
 
 	/**
+	 * The segment of the package-promotion operations (1.2.0, CU-1k5g91bu38u): {@code /harness/package-promotion/{tenantId}/}
+	 * and an operation segment below. A web that offers 1.2.0 in its handshake serves them.
+	 */
+	public static final String PACKAGE_PROMOTION = "package-promotion";
+
+	/** {@code POST .../prepare}: the pre-flight; body {@code HarnessPrepareRequest}, answer {@code HarnessPrepareOutcome}. */
+	public static final String PROMOTION_PREPARE = "prepare";
+
+	/** {@code POST .../assign-alt-ids}: body {@code HarnessAssignAltIdsRequest}, answer {@code HarnessAssignAltIdsOutcome}. */
+	public static final String PROMOTION_ASSIGN_ALT_IDS = "assign-alt-ids";
+
+	/** {@code POST .../test}: body {@code HarnessTestRequest}, answer {@code HarnessTestOutcome}. */
+	public static final String PROMOTION_TEST = "test";
+
+	/** {@code POST .../commit}: body {@code HarnessCommitRequest}, answer {@code HarnessCommitOutcome}. */
+	public static final String PROMOTION_COMMIT = "commit";
+
+	/** {@code POST .../finish}: body {@code HarnessFinishRequest}, answer {@code HarnessFinishOutcome}. */
+	public static final String PROMOTION_FINISH = "finish";
+
+	/** {@code GET .../status?classid=&seqnum=}: answer {@code HarnessPromotionStatus}; reads, so no acting user. */
+	public static final String PROMOTION_STATUS = "status";
+
+	/**
 	 * A tenant id as the harness takes it: {@code U} and a positive number without leading zeros, as web names a
 	 * tenant's schema. Anything else is a {@code 400}.
 	 */

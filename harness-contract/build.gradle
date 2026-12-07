@@ -29,7 +29,13 @@ plugins {
 // HarnessOrganizationAdministratorGranted (tenant, state GRANTED / ALREADY_ADMINISTRATOR / TENANT_ABSENT; forward-binding
 // UNKNOWN). Idempotent. A web whose handshake offers 1.1.0 serves it, which is web-global's per-tenant capability probe.
 // HarnessPaths.ORGANIZATION_ADMINISTRATORS; four new HarnessWireSamples. ADDITIVE: 1.0.0's wire is unchanged.
-version = '1.1.0'
+//
+// 1.2.0 (CU-1k5g91bu38u, schema-apply BlueSync parity, Track 2a slice 1): the package-promotion operations under
+// /harness/package-promotion/{tenantId}/ with B6P-Contract: 1.2.0: prepare, assign-alt-ids, test, commit, finish (POST)
+// and status (GET). Every request carries a HarnessActingUser (the global user web-global authenticated, R-78); each
+// answer is a state enum plus a refusal list. Package dev.bluestep.harness.dto.packagepromotion; HarnessPaths
+// PACKAGE_PROMOTION and the PROMOTION_* segments; fixtures PACKAGE_PROMOTION_*. ADDITIVE: 1.1.0's wire is unchanged.
+version = '1.2.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.
