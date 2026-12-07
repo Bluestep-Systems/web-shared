@@ -5,8 +5,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 /** The pre-flight's verdict (1.2.0). */
 public enum HarnessPromotionPrepareState {
 
-	/** Nothing blocks promotion; the proposed package.yaml and name are set. Objects missing altIds may still be listed: assignAltIds writes them. */
+	/** Nothing blocks promotion; the proposed package.yaml, name and master head are set. Every object has an altId. */
 	READY,
+
+	/**
+	 * The script or objects of its closure (the list names them) have no altId yet. Nothing else is proposed: call
+	 * assign-alt-ids, then prepare again.
+	 */
+	ALT_IDS_MISSING,
 
 	/** Promotion is refused; the refusals say why and the proposals are empty. */
 	REFUSED,

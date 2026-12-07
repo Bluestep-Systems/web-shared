@@ -1,1 +1,1 @@
-{"tenant":"U9000000000001","assigned":[{"object":{"classid":530021,"seqnum":46480},"altId":"FID-EXAMPLE-1"}],"refusals":[]}
+{"tenant":"U9000000000001","state":"ASSIGNED","assigned":[{"object":{"classid":530021,"seqnum":46480},"altId":"Audit API/v2"}],"refusals":[]}

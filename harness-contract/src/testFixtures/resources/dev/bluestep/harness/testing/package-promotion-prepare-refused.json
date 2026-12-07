@@ -1,1 +1,1 @@
-{"tenant":"U9000000000001","state":"REFUSED","objectsMissingAltIds":[],"proposedPackageYaml":"","masterHead":[],"refusals":[{"code":"UNPUBLISHED","message":"The script has no published version."}]}
+{"tenant":"U9000000000001","state":"REFUSED","objectsMissingAltIds":[],"proposedPackageYaml":"","proposedName":[],"masterHead":[],"refusals":[{"code":"UNPUBLISHED","message":"The script has no published version."}]}

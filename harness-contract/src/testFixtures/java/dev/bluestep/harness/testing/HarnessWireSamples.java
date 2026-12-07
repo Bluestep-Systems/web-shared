@@ -79,7 +79,22 @@ public enum HarnessWireSamples {
 	PACKAGE_PROMOTION_STATUS_COMMITTED("package-promotion-status-committed.json"),
 
 	/** 1.2.0: status NOT_STARTED. */
-	PACKAGE_PROMOTION_STATUS_NOT_STARTED("package-promotion-status-not-started.json");
+	PACKAGE_PROMOTION_STATUS_NOT_STARTED("package-promotion-status-not-started.json"),
+
+	/** 1.2.0: prepare found objects (the script among them) with no altId; nothing proposed. */
+	PACKAGE_PROMOTION_PREPARE_ALT_IDS_MISSING("package-promotion-prepare-alt-ids-missing.json"),
+
+	/** 1.2.0: every object already had an altId. */
+	PACKAGE_PROMOTION_ASSIGN_ALT_IDS_NOTHING_MISSING("package-promotion-assign-alt-ids-nothing-missing.json"),
+
+	/** 1.2.0: status ADOPTED. */
+	PACKAGE_PROMOTION_STATUS_ADOPTED("package-promotion-status-adopted.json"),
+
+	/** 1.2.0: the tenant's schema is not in this namespace. */
+	PACKAGE_PROMOTION_STATUS_TENANT_ABSENT("package-promotion-status-tenant-absent.json"),
+
+	/** 1.2.0: the tenant has no script of that reference. */
+	PACKAGE_PROMOTION_STATUS_SCRIPT_ABSENT("package-promotion-status-script-absent.json");
 
 	private final String resource;
 

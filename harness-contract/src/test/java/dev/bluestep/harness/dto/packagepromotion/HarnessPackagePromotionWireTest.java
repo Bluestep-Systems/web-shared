@@ -42,7 +42,12 @@ class HarnessPackagePromotionWireTest {
 		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_FINISH_REQUEST, HarnessFinishRequest.class),
 		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_FINISH_FINISHED, HarnessFinishOutcome.class),
 		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_STATUS_COMMITTED, HarnessPromotionStatus.class),
-		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_STATUS_NOT_STARTED, HarnessPromotionStatus.class));
+		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_STATUS_NOT_STARTED, HarnessPromotionStatus.class),
+		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_PREPARE_ALT_IDS_MISSING, HarnessPrepareOutcome.class),
+		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_ASSIGN_ALT_IDS_NOTHING_MISSING, HarnessAssignAltIdsOutcome.class),
+		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_STATUS_ADOPTED, HarnessPromotionStatus.class),
+		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_STATUS_TENANT_ABSENT, HarnessPromotionStatus.class),
+		new Sample(HarnessWireSamples.PACKAGE_PROMOTION_STATUS_SCRIPT_ABSENT, HarnessPromotionStatus.class));
 
 	@Test
 	void everySampleBindsRoundTripsAndValidates() {
@@ -64,7 +69,7 @@ class HarnessPackagePromotionWireTest {
 		assertThat(commit.expectedMasterHead().value()).isEqualTo("a".repeat(40));
 		HarnessFinishRequest finish = MAPPER.readValue(HarnessWireSamples.PACKAGE_PROMOTION_FINISH_REQUEST.json(),
 			HarnessFinishRequest.class);
-		assertThat(finish.repoName().value()).isEqualTo("b6p-FID-EXAMPLE-1");
+		assertThat(finish.repoName().value()).isEqualTo("b6p-audit-api-v2");
 	}
 
 	@Test
@@ -74,15 +79,13 @@ class HarnessPackagePromotionWireTest {
 		assertThatThrownBy(() -> new HarnessRepoName("marketplace-x")).isInstanceOf(IllegalArgumentException.class);
 		assertThatThrownBy(() -> new HarnessRepoName("b6p-")).isInstanceOf(IllegalArgumentException.class);
 		assertThatThrownBy(() -> new HarnessAltId(" ")).isInstanceOf(IllegalArgumentException.class);
-		assertThatThrownBy(() -> MAPPER.readValue("{\"commit\":\"zz\"}", HarnessCommitRequest.class)).isNotNull();
 	}
 
 	@Test
 	void anActingUserMustBeAKeyWithAPositiveSeqnum() {
 		assertThat(VALIDATOR.validate(new HarnessActingUser(222_222L, 0L))).isNotEmpty();
 		assertThat(VALIDATOR.validate(new HarnessActingUser(222_222L, 7L))).isEmpty();
-		assertThat(VALIDATOR.validate(new HarnessPrepareOutcome("u1", HarnessPromotionPrepareState.READY, List.of(), "",
-			List.of(), List.of()))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessFinishOutcome("u1", HarnessPromotionFinishState.FINISHED, List.of()))).isNotEmpty();
 	}
 
 	@Test
@@ -98,5 +101,106 @@ class HarnessPackagePromotionWireTest {
 		}
 		assertThat(MAPPER.readValue("{\"code\":\"NEWER\",\"message\":\"m\"}", HarnessPromotionRefusal.class).code())
 			.isEqualTo(HarnessPromotionRefusalCode.UNKNOWN);
+	}
+
+	@Test
+	void aMalformedExpectedMasterHeadFailsBindingOfOtherwiseValidRequest() {
+		String valid = HarnessWireSamples.PACKAGE_PROMOTION_COMMIT_REQUEST.json();
+		assertThat(MAPPER.readValue(valid, HarnessCommitRequest.class)).isNotNull();
+		String bad = valid.replace("a".repeat(40), "zz");
+		assertThat(bad).isNotEqualTo(valid);
+		assertThatThrownBy(() -> MAPPER.readValue(bad, HarnessCommitRequest.class)).hasMessageContaining("commit sha");
+	}
+
+	@Test
+	void aRepoNameMirrorsTheGatewayRule() {
+		for (String good : List.of("b6p-a", "b6p-audit-api-v2", "b6p-a.b_c-d", "b6p-" + "a".repeat(96))) {
+			assertThat(new HarnessRepoName(good).value()).isEqualTo(good);
+		}
+		for (String bad : List.of("b6p-", "b6p-A", "b6p-FID-EXAMPLE-1", "b6p-a-", "b6p-a.", "b6p-a..b", "b6p-a.git",
+				"b6p-a.wiki", "b6p-a.rss", "b6p-a.atom", "b6p-" + "a".repeat(97), "x6p-a", "b6p-a b")) {
+			assertThatThrownBy(() -> new HarnessRepoName(bad)).as(bad).isInstanceOf(IllegalArgumentException.class);
+			assertThat(bad.matches(HarnessRepoName.PATTERN)).as(bad).isFalse();
+		}
+	}
+
+	@Test
+	void anAltIdIsHeldToStorageAndControlCharacters() {
+		assertThat(new HarnessAltId("a".repeat(500)).value()).hasSize(500);
+		assertThatThrownBy(() -> new HarnessAltId("a".repeat(501))).isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> new HarnessAltId("a\nb")).isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> new HarnessAltId("a\u0000b")).isInstanceOf(IllegalArgumentException.class);
+		assertThat(VALIDATOR.validate(MAPPER.readValue("\"x\"", HarnessAltId.class))).isEmpty();
+	}
+
+	@Test
+	void theProposedNameNormalizesTheAltId() {
+		assertThat(HarnessRepoName.proposedFor(new HarnessAltId("Audit API/v2")).value()).isEqualTo("b6p-audit-api-v2");
+		assertThat(HarnessRepoName.proposedFor(new HarnessAltId("  --Foo__Bar..git--")).value())
+			.isEqualTo("b6p-foo-bar-git");
+		String capped = HarnessRepoName.proposedFor(new HarnessAltId("ab-".repeat(100))).value();
+		assertThat(capped).hasSizeLessThanOrEqualTo(100).startsWith("b6p-").doesNotEndWith("-");
+		assertThat(new HarnessRepoName(capped)).isNotNull();
+		assertThatThrownBy(() -> HarnessRepoName.proposedFor(new HarnessAltId("///")))
+			.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void statusReportsAbsence() {
+		var absent = MAPPER.readValue(HarnessWireSamples.PACKAGE_PROMOTION_STATUS_TENANT_ABSENT.json(),
+			HarnessPromotionStatus.class);
+		assertThat(absent.stage()).isEqualTo(HarnessPromotionStage.TENANT_ABSENT);
+		assertThat(MAPPER.readValue(HarnessWireSamples.PACKAGE_PROMOTION_STATUS_SCRIPT_ABSENT.json(),
+			HarnessPromotionStatus.class).stage()).isEqualTo(HarnessPromotionStage.SCRIPT_ABSENT);
+		assertThat(VALIDATOR.validate(new HarnessPromotionStatus("U1", HarnessPromotionStage.SCRIPT_ABSENT, List.of(),
+			List.of(), true))).isNotEmpty();
+	}
+
+	@Test
+	void outcomesRefuseImpossibleStatesAndNullElements() {
+		HarnessCommitSha sha = new HarnessCommitSha("c".repeat(40));
+		HarnessPromotionRefusal why = new HarnessPromotionRefusal(HarnessPromotionRefusalCode.UNPUBLISHED, "m");
+		assertThat(VALIDATOR.validate(new HarnessCommitOutcome("U1", HarnessPromotionCommitState.COMMITTED, List.of(),
+			List.of()))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessCommitOutcome("U1", HarnessPromotionCommitState.COMMITTED,
+			List.of(sha, sha), List.of()))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessCommitOutcome("U1", HarnessPromotionCommitState.COMMITTED, List.of(sha),
+			List.of()))).isEmpty();
+		assertThat(VALIDATOR.validate(new HarnessCommitOutcome("U1", HarnessPromotionCommitState.REFUSED, List.of(),
+			List.of()))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessPrepareOutcome("U1", HarnessPromotionPrepareState.READY, List.of(), "",
+			List.of(), List.of(), List.of()))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessAssignAltIdsOutcome("U1", HarnessAssignAltIdsState.ASSIGNED, List.of(),
+			List.of()))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessAssignAltIdsOutcome("U1", HarnessAssignAltIdsState.REFUSED,
+			List.of(new HarnessAssignedAltId(new HarnessObjectRef(1, 1), new HarnessAltId("x"))), List.of(why))))
+			.isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessTestOutcome("U1", HarnessPromotionTestState.PASSED, List.of(why))))
+			.isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessFinishOutcome("U1", HarnessPromotionFinishState.REFUSED, List.of())))
+			.isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessPromotionStatus("U1", HarnessPromotionStage.COMMITTED, List.of(),
+			List.of(), true))).isNotEmpty();
+		assertThatThrownBy(() -> new HarnessCommitOutcome("U1", HarnessPromotionCommitState.COMMITTED,
+			java.util.Arrays.asList((HarnessCommitSha) null), List.of())).isInstanceOf(NullPointerException.class);
+	}
+
+	@Test
+	void anOutcomeCopiesItsListsDefensively() {
+		java.util.ArrayList<HarnessCommitSha> shas = new java.util.ArrayList<>(List.of(new HarnessCommitSha("c".repeat(40))));
+		HarnessCommitOutcome outcome = new HarnessCommitOutcome("U1", HarnessPromotionCommitState.COMMITTED, shas,
+			List.of());
+		shas.clear();
+		assertThat(outcome.commit()).hasSize(1);
+		assertThatThrownBy(() -> outcome.commit().clear()).isInstanceOf(UnsupportedOperationException.class);
+	}
+
+	@Test
+	void theFixtureYamlIsRealYamlWithProvidesRequiresAndOrigin() {
+		HarnessPrepareOutcome ready = MAPPER.readValue(HarnessWireSamples.PACKAGE_PROMOTION_PREPARE_READY.json(),
+			HarnessPrepareOutcome.class);
+		assertThat(ready.proposedPackageYaml()).contains("\n").doesNotContain("\\n").contains("role: provides")
+			.contains("role: requires").contains("origin:").contains("version: 0.1.0");
+		assertThat(ready.proposedName().get(0).value()).isEqualTo("b6p-audit-api-v2");
 	}
 }

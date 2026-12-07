@@ -5,6 +5,12 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 /** Where a promotion stands, worked out from stored state (1.2.0). */
 public enum HarnessPromotionStage {
 
+	/** No such tenant schema in this namespace: the wrong namespace, or a tenant mid-move. */
+	TENANT_ABSENT,
+
+	/** The tenant is here and holds no script of that reference. */
+	SCRIPT_ABSENT,
+
 	/** Nothing of the promotion is stored. */
 	NOT_STARTED,
 

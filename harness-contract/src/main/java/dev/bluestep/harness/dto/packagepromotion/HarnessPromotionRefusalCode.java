@@ -2,7 +2,7 @@ package dev.bluestep.harness.dto.packagepromotion;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
-/** Why web refused a package-promotion operation (1.2.0). Nothing was written for a refused operation. */
+/** Why web refused a package-promotion operation (1.2.0). A refused or failed operation writes nothing (assigning altIds is atomic). */
 public enum HarnessPromotionRefusalCode {
 
 	/** No such tenant schema in this namespace. */
