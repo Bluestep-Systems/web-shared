@@ -2,6 +2,7 @@ package dev.bluestep.harness.dto.packagepromotion;
 
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -49,19 +50,19 @@ public record HarnessRepoName(
 	 * the proposal. Distinct altIds can normalize alike; the gateway's {@code NAME_TAKEN} is the arbiter.
 	 *
 	 * @param altId the altId
-	 * @return the proposed name
-	 * @throws IllegalArgumentException if the altId has no letter or digit a-z, A-Z or 0-9 to build a name from
+	 * @return the proposed name; empty when the altId has no letter or digit a-z, A-Z or 0-9 to build one from (the
+	 *         promoter types a name)
 	 */
-	public static HarnessRepoName proposedFor(HarnessAltId altId) {
+	public static Optional<HarnessRepoName> proposedFor(HarnessAltId altId) {
 		String body = OTHER_RUN.matcher(altId.value().toLowerCase(Locale.ROOT)).replaceAll("-");
 		body = trimDashes(body);
 		if (body.length() > MAX_LENGTH - PREFIX.length()) {
 			body = trimDashes(body.substring(0, MAX_LENGTH - PREFIX.length()));
 		}
 		if (body.isEmpty()) {
-			throw new IllegalArgumentException("altId has no letter or digit to name a repository from");
+			return Optional.empty();
 		}
-		return new HarnessRepoName(PREFIX + body);
+		return Optional.of(new HarnessRepoName(PREFIX + body));
 	}
 
 	private static String trimDashes(String text) {

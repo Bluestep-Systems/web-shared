@@ -135,14 +135,14 @@ class HarnessPackagePromotionWireTest {
 
 	@Test
 	void theProposedNameNormalizesTheAltId() {
-		assertThat(HarnessRepoName.proposedFor(new HarnessAltId("Audit API/v2")).value()).isEqualTo("b6p-audit-api-v2");
-		assertThat(HarnessRepoName.proposedFor(new HarnessAltId("  --Foo__Bar..git--")).value())
+		assertThat(HarnessRepoName.proposedFor(new HarnessAltId("Audit API/v2")).orElseThrow().value()).isEqualTo("b6p-audit-api-v2");
+		assertThat(HarnessRepoName.proposedFor(new HarnessAltId("  --Foo__Bar..git--")).orElseThrow().value())
 			.isEqualTo("b6p-foo-bar-git");
-		String capped = HarnessRepoName.proposedFor(new HarnessAltId("ab-".repeat(100))).value();
+		String capped = HarnessRepoName.proposedFor(new HarnessAltId("ab-".repeat(100))).orElseThrow().value();
 		assertThat(capped).hasSizeLessThanOrEqualTo(100).startsWith("b6p-").doesNotEndWith("-");
 		assertThat(new HarnessRepoName(capped)).isNotNull();
-		assertThatThrownBy(() -> HarnessRepoName.proposedFor(new HarnessAltId("///")))
-			.isInstanceOf(IllegalArgumentException.class);
+		assertThat(HarnessRepoName.proposedFor(new HarnessAltId("///"))).isEmpty();
+		assertThat(HarnessRepoName.proposedFor(new HarnessAltId("\u00e9\u00e8"))).isEmpty();
 	}
 
 	@Test
@@ -200,7 +200,8 @@ class HarnessPackagePromotionWireTest {
 		HarnessPrepareOutcome ready = MAPPER.readValue(HarnessWireSamples.PACKAGE_PROMOTION_PREPARE_READY.json(),
 			HarnessPrepareOutcome.class);
 		assertThat(ready.proposedPackageYaml()).contains("\n").doesNotContain("\\n").contains("role: provides")
-			.contains("role: requires").contains("origin:").contains("version: 0.1.0");
+			.contains("kind: ManifestSet").contains("package:").contains("dependencies:").contains("origin: {tenant").contains("version: 0.1.0");
+		assertThat(VALIDATOR.validate(new HarnessPrepareOutcome("U1", HarnessPromotionPrepareState.READY, List.of(), "name: x\n", List.of(), List.of(new HarnessCommitSha("c".repeat(40))), List.of()))).isEmpty();
 		assertThat(ready.proposedName().get(0).value()).isEqualTo("b6p-audit-api-v2");
 	}
 }
