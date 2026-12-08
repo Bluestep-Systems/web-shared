@@ -182,3 +182,6 @@ dev/bluestep/global/dto/signincode/package-info.class
 dev/bluestep/global/dto/signincode/SignInCodeMailRequest.class
 dev/bluestep/global/dto/signincode/SignInCodeMailRefusal.class
 dev/bluestep/global/dto/signincode/SignInCodeMailRefusal$Reason.class
+# 6.35.0 (CU-1k5g91bu3c3): the Console mails an invitation's link
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteLinkMailRequest.class
+dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteLinkMailed.class
