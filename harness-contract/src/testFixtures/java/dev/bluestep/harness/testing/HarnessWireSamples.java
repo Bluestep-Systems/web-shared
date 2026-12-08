@@ -94,7 +94,64 @@ public enum HarnessWireSamples {
 	PACKAGE_PROMOTION_STATUS_TENANT_ABSENT("package-promotion-status-tenant-absent.json"),
 
 	/** 1.2.0: the tenant has no script of that reference. */
-	PACKAGE_PROMOTION_STATUS_SCRIPT_ABSENT("package-promotion-status-script-absent.json");
+	PACKAGE_PROMOTION_STATUS_SCRIPT_ABSENT("package-promotion-status-script-absent.json"),
+
+	/** 1.3.0: b6p-07's facts: suffix bluestep.net, template available, PostgreSQL 17. */
+	TENANT_PROVISIONING_NAMESPACE("tenant-provisioning-namespace.json"),
+
+	/** 1.3.0: U9000000000001's profile and three units, one nested. */
+	TENANT_PROVISIONING_SOURCE_FOUND("tenant-provisioning-source-found.json"),
+
+	/** 1.3.0: U9000000000002 lives in another namespace. */
+	TENANT_PROVISIONING_SOURCE_NOT_HERE("tenant-provisioning-source-not-here.json"),
+
+	/** 1.3.0: administrator for the template: web's rule only. */
+	TENANT_PROVISIONING_USERNAME_AVAILABLE("tenant-provisioning-username-available.json"),
+
+	/** 1.3.0: administrator is taken in U9000000000001. */
+	TENANT_PROVISIONING_USERNAME_TAKEN("tenant-provisioning-username-taken.json"),
+
+	/** 1.3.0: a username that breaks web's rule. */
+	TENANT_PROVISIONING_USERNAME_INVALID("tenant-provisioning-username-invalid.json"),
+
+	/** 1.3.0: a cross-namespace copy of U9000000000001: clear, with two warnings and large files listed. */
+	TENANT_PROVISIONING_PREFLIGHT_CLEAR("tenant-provisioning-preflight-clear.json"),
+
+	/** 1.3.0: the template, blocked on disk space. */
+	TENANT_PROVISIONING_PREFLIGHT_BLOCKED("tenant-provisioning-preflight-blocked.json"),
+
+	/** 1.3.0: a selective copy of two units of U9000000000001 into U9000000000003. */
+	TENANT_PROVISIONING_SUBMIT_REQUEST("tenant-provisioning-submit-request.json"),
+
+	/** 1.3.0: U9000000000004 from the template, a typed username. */
+	TENANT_PROVISIONING_SUBMIT_TEMPLATE_REQUEST("tenant-provisioning-submit-template-request.json"),
+
+	/** 1.3.0: the selective copy queued. */
+	TENANT_PROVISIONING_SUBMIT_ACCEPTED("tenant-provisioning-submit-accepted.json"),
+
+	/** 1.3.0: the same body again: the same job, nothing new queued. */
+	TENANT_PROVISIONING_SUBMIT_ALREADY_ACCEPTED("tenant-provisioning-submit-already-accepted.json"),
+
+	/** 1.3.0: refused: reserved prefix and a taken username; nothing written. */
+	TENANT_PROVISIONING_SUBMIT_REFUSED("tenant-provisioning-submit-refused.json"),
+
+	/** 1.3.0: a running selective copy with its step, a failed template build, and an absent id. */
+	TENANT_PROVISIONING_JOBS("tenant-provisioning-jobs.json"),
+
+	/** 1.3.0: a finalized whole copy that left forge forks undone. */
+	TENANT_PROVISIONING_JOBS_FINALIZED("tenant-provisioning-jobs-finalized.json"),
+
+	/** 1.3.0: what a newer web might answer: a kind, state, failure code and field 1.3.0 does not know. Binds as UNKNOWN. */
+	TENANT_PROVISIONING_JOBS_NEWER_STATE("tenant-provisioning-jobs-newer-state.json"),
+
+	/** 1.3.0: trash's body, global user (222222, 4242). */
+	TENANT_PROVISIONING_TRASH_REQUEST("tenant-provisioning-trash-request.json"),
+
+	/** 1.3.0: the failed template build trashed, its schema dropped. */
+	TENANT_PROVISIONING_TRASH_TRASHED("tenant-provisioning-trash-trashed.json"),
+
+	/** 1.3.0: refused: the job is running. */
+	TENANT_PROVISIONING_TRASH_REFUSED("tenant-provisioning-trash-refused.json");
 
 	private final String resource;
 

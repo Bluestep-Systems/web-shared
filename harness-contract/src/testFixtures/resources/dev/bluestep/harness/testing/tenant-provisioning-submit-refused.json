@@ -1,0 +1,1 @@
+{"requestId":"7c3e9a14-2b5d-4f80-9e61-0a4d8c2f5b39","state":"REFUSED","job":[],"refusals":[{"code":"DOMAIN_RESERVED","message":"riverbend-west is a reserved prefix."},{"code":"USERNAME_TAKEN","message":"An account of U9000000000001 already has the username administrator."}]}
