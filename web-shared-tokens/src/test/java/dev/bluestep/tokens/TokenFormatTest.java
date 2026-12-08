@@ -3,6 +3,7 @@ package dev.bluestep.tokens;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.security.SecureRandom;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -13,7 +14,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import dev.bluestep.global.dto.accesstoken.TokenHasher;
 
 /** The minted format, the prefix routing and the hash's compatibility with what web-global has always stored. */
-@SuppressWarnings("deprecation")
 class TokenFormatTest {
 
 	/** A raw token from web-global's ContractV6130IntegrationTest, and its SHA-512 as computed by sha512sum. */
@@ -63,6 +63,46 @@ class TokenFormatTest {
 		assertThat(raw.kind()).isEqualTo(TokenKind.TENANT_USER);
 	}
 
+	@Test
+	void legacyMintHasWebGlobalsPre631Shape() {
+		RawToken raw = generator.generate(TokenKind.GLOBAL_USER, TokenPrefix.LEGACY_GLOBAL_USER);
+		// web-global's TokenGenerator before 6.31.0: "b6pt_" (5) + 24 random bytes as lowercase hex (48) = 53.
+		assertThat(raw.reveal()).hasSize(53).matches("b6pt_[0-9a-f]{48}");
+		assertThat(raw.prefix()).isEqualTo(TokenPrefix.LEGACY_GLOBAL_USER);
+		assertThat(raw.kind()).isEqualTo(TokenKind.GLOBAL_USER);
+		assertThat(raw.hash().hex()).isEqualTo(TokenHasher.sha512Hex(raw.reveal()));
+		RawToken parsed = RawToken.parse(raw.reveal()).orElseThrow();
+		assertThat(parsed.kind()).isEqualTo(TokenKind.GLOBAL_USER);
+		assertThat(parsed.prefix()).isEqualTo(TokenPrefix.LEGACY_GLOBAL_USER);
+		assertThat(parsed.hash()).isEqualTo(raw.hash());
+	}
+
+	@Test
+	void legacyMintOfKnownBytesIsThePinnedLegacyTokenAndHash() {
+		TokenGenerator counting = new TokenGenerator(new SecureRandom() {
+			@Override
+			public void nextBytes(byte[] bytes) {
+				for (int i = 0; i < bytes.length; i++) {
+					bytes[i] = (byte) i;
+				}
+			}
+		});
+		RawToken raw = counting.generate(TokenKind.GLOBAL_USER, TokenPrefix.LEGACY_GLOBAL_USER);
+		assertThat(raw.reveal()).isEqualTo(MINTED_RAW);
+		assertThat(raw.hash().hex()).isEqualTo(MINTED_HASH);
+	}
+
+	@Test
+	void aPrefixThatRoutesElsewhereIsNeverMinted() {
+		assertThatThrownBy(() -> generator.generate(TokenKind.TENANT_USER, TokenPrefix.LEGACY_GLOBAL_USER))
+				.isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> generator.generate(TokenKind.GLOBAL_USER, TokenPrefix.TENANT_USER))
+				.isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> generator.generate(TokenKind.GLOBAL_USER, TokenPrefix.OAUTH_RESERVED))
+				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	/** By default, that is: global flows mint the legacy prefix only when built to (see PlatformTokensTest). */
 	@ParameterizedTest
 	@EnumSource(TokenKind.class)
 	void nothingMintsTheLegacyOrReservedPrefix(TokenKind kind) {

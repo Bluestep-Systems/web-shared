@@ -35,21 +35,24 @@ public final class PlatformTokens<O extends TokenOwner> {
 
 	private final TokenStore<O> store;
 	private final TokenKind kind;
+	private final TokenPrefix mintPrefix;
 	private final BiConsumer<O, Instant> extraCaps;
 	private final TokenGenerator generator;
 	private final Clock clock;
 
-	private PlatformTokens(TokenStore<O> store, TokenKind kind, BiConsumer<O, Instant> extraCaps,
-			TokenGenerator generator, Clock clock) {
+	private PlatformTokens(TokenStore<O> store, TokenKind kind, TokenPrefix mintPrefix,
+			BiConsumer<O, Instant> extraCaps, TokenGenerator generator, Clock clock) {
 		this.store = store;
 		this.kind = kind;
+		this.mintPrefix = mintPrefix;
 		this.extraCaps = extraCaps;
 		this.generator = generator;
 		this.clock = clock;
 	}
 
 	/**
-	 * The flows over web-global's store of global users' tokens: minted {@code b6p_g_}, the owner cap only.
+	 * The flows over web-global's store of global users' tokens: minted {@code b6p_g_}, the owner cap only. The same as
+	 * {@link #forGlobalUsers(TokenStore, TokenGenerator, Clock, TokenPrefix)} with {@link TokenPrefix#GLOBAL_USER}.
 	 *
 	 * @param store     the store
 	 * @param generator the token source
@@ -58,7 +61,28 @@ public final class PlatformTokens<O extends TokenOwner> {
 	 */
 	public static PlatformTokens<TokenOwner.GlobalOwner> forGlobalUsers(TokenStore<TokenOwner.GlobalOwner> store,
 			TokenGenerator generator, Clock clock) {
-		return new PlatformTokens<>(store, TokenKind.GLOBAL_USER, (owner, now) -> { }, generator, clock);
+		return forGlobalUsers(store, generator, clock, TokenPrefix.GLOBAL_USER);
+	}
+
+	/**
+	 * The flows over web-global's store of global users' tokens, minting with {@code mintPrefix}: the owner cap only.
+	 * From 6.36.0, so web-global can mint the legacy {@code b6pt_} again until every web deployment ring forwards
+	 * {@code b6p_g_} tokens to it. Lookup is the same either way: {@link #findLive} answers a token of either prefix.
+	 *
+	 * @param store      the store
+	 * @param generator  the token source
+	 * @param clock      the time a mint, revoke or use is recorded at
+	 * @param mintPrefix {@link TokenPrefix#GLOBAL_USER} or {@link TokenPrefix#LEGACY_GLOBAL_USER}
+	 * @return the flows
+	 * @throws IllegalArgumentException for any other prefix
+	 */
+	public static PlatformTokens<TokenOwner.GlobalOwner> forGlobalUsers(TokenStore<TokenOwner.GlobalOwner> store,
+			TokenGenerator generator, Clock clock, TokenPrefix mintPrefix) {
+		if (mintPrefix != TokenPrefix.GLOBAL_USER && mintPrefix != TokenPrefix.LEGACY_GLOBAL_USER) {
+			throw new IllegalArgumentException("A global user's token is minted b6p_g_ or b6pt_, not "
+					+ mintPrefix.text() + ".");
+		}
+		return new PlatformTokens<>(store, TokenKind.GLOBAL_USER, mintPrefix, (owner, now) -> { }, generator, clock);
 	}
 
 	/**
@@ -72,13 +96,23 @@ public final class PlatformTokens<O extends TokenOwner> {
 	 */
 	public static PlatformTokens<TokenOwner.TenantUserOwner> forTenantUsers(TenantTokenStore store,
 			TokenGenerator generator, Clock clock) {
-		return new PlatformTokens<>(store, TokenKind.TENANT_USER, (owner, now) -> TokenLimits.checkTenant(store, now),
-				generator, clock);
+		return new PlatformTokens<>(store, TokenKind.TENANT_USER, TokenKind.TENANT_USER.mintPrefix(),
+				(owner, now) -> TokenLimits.checkTenant(store, now), generator, clock);
 	}
 
 	/** The kind of token these flows mint and look up. */
 	public TokenKind kind() {
 		return kind;
+	}
+
+	/**
+	 * The prefix these flows mint with (from 6.36.0).
+	 *
+	 * @return the kind's {@linkplain TokenKind#mintPrefix() own prefix}, or {@link TokenPrefix#LEGACY_GLOBAL_USER} for
+	 *         global flows built to mint it
+	 */
+	public TokenPrefix mintPrefix() {
+		return mintPrefix;
 	}
 
 	/**
@@ -99,7 +133,7 @@ public final class PlatformTokens<O extends TokenOwner> {
 		}
 		TokenLimits.checkOwner(store, owner, now);
 		extraCaps.accept(owner, now);
-		RawToken raw = generator.generate(kind);
+		RawToken raw = generator.generate(kind, mintPrefix);
 		TokenHash hash = raw.hash();
 		if (store.findByHash(hash).isPresent()) {
 			throw new TokenRefusedException(TokenRefusal.COLLISION,
