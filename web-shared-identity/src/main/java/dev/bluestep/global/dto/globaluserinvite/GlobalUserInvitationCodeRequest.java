@@ -7,7 +7,9 @@ import jakarta.validation.constraints.Size;
 
 /**
  * {@code POST /global-user-invitations/text-checks} (6.30.0, CU-1k5g91btxjk): the invitee types back the code texted to
- * the bound phone. Any string binds; one that is not six digits is simply wrong.
+ * the bound phone. Any string binds; one that is not six digits is simply wrong. From 6.37.0 (CU-1k5g91bubbb) also
+ * {@code POST /global-user-invitations/sso-code-acceptances}: the code mailed to the bound address, which proves it for
+ * the sign-in the invitation holds and makes the account with that identity linked.
  *
  * @param secret the link's secret
  * @param code   the code as typed

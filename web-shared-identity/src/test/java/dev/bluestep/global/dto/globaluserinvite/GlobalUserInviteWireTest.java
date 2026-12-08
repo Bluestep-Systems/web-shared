@@ -210,6 +210,21 @@ class GlobalUserInviteWireTest {
 	}
 
 	@Test
+	@DisplayName("6.37.0: a held sign-in is named by its provider, and left off the wire when none is held")
+	void signedInWith() {
+		GlobalUserInvitation held = new GlobalUserInvitation(GlobalUserKind.USER, null, List.of("Acme"), List.of(),
+				"Sam Rivera", AT, "n***@example.com", "(\u2022\u2022\u2022) \u2022\u2022\u2022-0147", true, null,
+				true, false, true, GlobalUserInviteStatus.PHONE_PROVEN, "google");
+		String written = JSON.writeValueAsString(held);
+		assertEquals(held, JSON.readValue(written, GlobalUserInvitation.class));
+		assertEquals("google", JSON.readTree(written).get("signedInWith").asString());
+		GlobalUserInvitation none = new GlobalUserInvitation(GlobalUserKind.USER, null, List.of(), List.of(), "Sam",
+				AT, "n***@example.com", null, false, null, true, false, false, GlobalUserInviteStatus.PENDING);
+		assertFalse(JSON.readTree(JSON.writeValueAsString(none)).has("signedInWith"));
+		assertFalse(none.optSignedInWith().isPresent());
+	}
+
+	@Test
 	@DisplayName("6.30.0: a create request binds email and phone, a 6.23.0 one has neither, and toString hides both")
 	void createRequestBindsAddressAndPhone() {
 		GlobalUserInviteCreateRequest bound = JSON.readValue("{\"kind\":\"USER\",\"expiresInSeconds\":3600,"

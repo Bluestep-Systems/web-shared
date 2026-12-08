@@ -185,3 +185,10 @@ dev/bluestep/global/dto/signincode/SignInCodeMailRefusal$Reason.class
 # 6.35.0 (CU-1k5g91bu3c3): the Console mails an invitation's link
 dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteLinkMailRequest.class
 dev/bluestep/global/dto/globaluserinvite/GlobalUserInviteLinkMailed.class
+# 6.37.0 (CU-1k5g91bubbb): confirming an address after a single sign-on
+dev/bluestep/global/dto/emailconfirmation/package-info.class
+dev/bluestep/global/dto/emailconfirmation/EmailConfirmationRequest.class
+dev/bluestep/global/dto/emailconfirmation/EmailConfirmationSent.class
+dev/bluestep/global/dto/emailconfirmation/EmailConfirmationCheckRequest.class
+dev/bluestep/global/dto/emailconfirmation/EmailConfirmationRefusal.class
+dev/bluestep/global/dto/emailconfirmation/EmailConfirmationRefusal$Reason.class
