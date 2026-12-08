@@ -59,6 +59,35 @@ class PlatformTokensTest {
 	void globalFlowsMintB6pG() {
 		assertThat(globalTokens.mint(mint(GLOBAL, "cli", SELF)).raw().reveal()).startsWith("b6p_g_");
 		assertThat(globalTokens.kind()).isEqualTo(TokenKind.GLOBAL_USER);
+		assertThat(globalTokens.mintPrefix()).isEqualTo(TokenPrefix.GLOBAL_USER);
+		assertThat(tenantTokens.mintPrefix()).isEqualTo(TokenPrefix.TENANT_USER);
+	}
+
+	@Test
+	void globalFlowsBuiltForTheLegacyPrefixMintB6ptAndFindIt() {
+		PlatformTokens<TokenOwner.GlobalOwner> legacyTokens = PlatformTokens.forGlobalUsers(globalStore,
+				new TokenGenerator(), clock, TokenPrefix.LEGACY_GLOBAL_USER);
+		assertThat(legacyTokens.mintPrefix()).isEqualTo(TokenPrefix.LEGACY_GLOBAL_USER);
+		assertThat(legacyTokens.kind()).isEqualTo(TokenKind.GLOBAL_USER);
+		MintedToken<TokenOwner.GlobalOwner> minted = legacyTokens.mint(mint(GLOBAL, "cli", SELF));
+		assertThat(minted.raw().reveal()).hasSize(53).matches("b6pt_[0-9a-f]{48}");
+		assertThat(globalStore.findByHash(minted.raw().hash())).contains(minted.token());
+		assertThat(globalStore.events).containsExactly(new TokenEvent(TokenEvent.Kind.MINT, minted.token().id(), SELF,
+				minted.token().scopes(), NOW_MICROS));
+		RawToken presented = RawToken.parse(minted.raw().reveal()).orElseThrow();
+		assertThat(legacyTokens.findLive(presented)).map(IssuedToken::id).contains(minted.token().id());
+		// Lookup does not depend on the mint prefix: the b6p_g_ flows find it too, and it finds theirs.
+		assertThat(globalTokens.findLive(presented)).map(IssuedToken::id).contains(minted.token().id());
+		MintedToken<TokenOwner.GlobalOwner> current = globalTokens.mint(mint(GLOBAL, "ci", SELF));
+		assertThat(legacyTokens.findLive(current.raw())).map(IssuedToken::id).contains(current.token().id());
+	}
+
+	@Test
+	void globalFlowsMintNoPrefixButTheirTwo() {
+		assertThatThrownBy(() -> PlatformTokens.forGlobalUsers(globalStore, new TokenGenerator(), clock,
+				TokenPrefix.TENANT_USER)).isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> PlatformTokens.forGlobalUsers(globalStore, new TokenGenerator(), clock,
+				TokenPrefix.OAUTH_RESERVED)).isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test

@@ -7,14 +7,18 @@ import dev.bluestep.global.dto.accesstoken.TokenScope;
  * Whose token it is, which decides the store that keeps it, the prefix it is minted with and the scopes it may hold.
  */
 public enum TokenKind {
-	/** A global user's (a BlueStep account's) token, kept by web-global. Minted {@code b6p_g_}. */
+	/**
+	 * A global user's (a BlueStep account's) token, kept by web-global. Minted {@code b6p_g_}, or the legacy
+	 * {@code b6pt_} by global flows built to mint it (6.36.0).
+	 */
 	GLOBAL_USER,
 	/** A tenant's own user's (an org user's) token, kept in that tenant's schema by web. Minted {@code b6p_t_}. */
 	TENANT_USER;
 
 	/**
-	 * The prefix a token of this kind is minted with. Never {@link TokenPrefix#LEGACY_GLOBAL_USER}: that prefix is
-	 * only recognised, no longer minted.
+	 * The prefix a token of this kind is minted with by default. Never {@link TokenPrefix#LEGACY_GLOBAL_USER}: global
+	 * flows mint that one only when built to with
+	 * {@link PlatformTokens#forGlobalUsers(TokenStore, TokenGenerator, java.time.Clock, TokenPrefix)}.
 	 *
 	 * @return the minting prefix
 	 */

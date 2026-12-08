@@ -1045,7 +1045,20 @@ bluestepLibrary {
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_35_0, POST /console-global-user-invites/{id}/link-mails)
 // with the gateway built on it.
-version = '6.35.0'
+// 6.36.0 lets web-global mint global users' tokens with the legacy b6pt_ prefix again (CU-1k5g91bub8n, campaign
+// 2026-12-05-invite-two-factor, Ruling 50). web-global 26.12.08.00 minted b6p_g_ through 6.31.0's flows, but the web
+// monolith in every deployment ring forwards a token to web-global only when it starts b6pt_, so the new tokens failed
+// on tenant sites. ADDITIVE, source- and wire-compatible:
+//   * PlatformTokens.forGlobalUsers(store, generator, clock, mintPrefix): GLOBAL_USER (b6p_g_) or LEGACY_GLOBAL_USER
+//     (b6pt_), any other prefix refused. The three-argument factory still mints b6p_g_. PlatformTokens.mintPrefix(), new.
+//   * A legacy mint is web-global's pre-6.31.0 shape exactly: b6pt_ + 24 random bytes as 48 lowercase hex, 53
+//     characters; hashed, parsed, capped, recorded and looked up exactly as before (lookup accepts both prefixes).
+//   * TokenPrefix.LEGACY_GLOBAL_USER is no longer @Deprecated: new tokens bear it, so it is not going away.
+//   * No new class.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_36_0, no shape change) minting b6pt_ by default
+// (global.access-tokens.global-mint-prefix), with the gateway built on it. b6p_g_
+// minting returns as a later, deliberate flip of that setting, once every web ring forwards b6p_g_ tokens.
+version = '6.36.0'
 
 repositories {
     mavenLocal()

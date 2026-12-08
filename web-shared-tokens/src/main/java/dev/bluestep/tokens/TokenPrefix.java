@@ -16,12 +16,10 @@ public enum TokenPrefix {
 	/** A global user's token: routes to web-global. Minted from 6.31.0. */
 	GLOBAL_USER("b6p_g_"),
 	/**
-	 * A global user's token minted before 6.31.0: routes to web-global exactly as {@link #GLOBAL_USER} does. Never
-	 * minted any more.
-	 *
-	 * @deprecated recognised only until every legacy token has been replaced; to be removed then.
+	 * A global user's token as web-global minted it before 6.31.0, and mints it again from 6.36.0 while any web
+	 * deployment ring forwards only {@code b6pt_} tokens to it: routes to web-global exactly as {@link #GLOBAL_USER}
+	 * does. No longer deprecated from 6.36.0, since new tokens bear it.
 	 */
-	@Deprecated
 	LEGACY_GLOBAL_USER("b6pt_"),
 	/** Reserved for OAuth tokens: routes to no platform-token store, so a token bearing it is treated as unknown. Never
 	 *  minted here. */
@@ -47,7 +45,6 @@ public enum TokenPrefix {
 	 *
 	 * @return the kind; empty for {@link #OAUTH_RESERVED}, which no platform-token store answers
 	 */
-	@SuppressWarnings("deprecation")
 	public Optional<TokenKind> route() {
 		return switch (this) {
 			case TENANT_USER -> Optional.of(TokenKind.TENANT_USER);
