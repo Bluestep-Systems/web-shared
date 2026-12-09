@@ -29,14 +29,21 @@ public record LinkedAccount(
 	/** Microsoft's issuers: {@code https://login.microsoftonline.com/{tenant id}/v2.0}. */
 	private static final String MICROSOFT_ISSUER = "https://login.microsoftonline.com/";
 
+	/** Google's issuer (6.37.0). */
+	private static final String GOOGLE_ISSUER = "https://accounts.google.com";
+
 	/**
 	 * The provider an issuer names, for telling a person how their account signs in (6.33.0, ruling 40):
-	 * {@code microsoft} for Microsoft's issuers, else the issuer's host, lower case, else {@code sso}. A
-	 * label, never a check: which identity signs in is decided by the {@code (issuer, sub)} pair.
+	 * {@code microsoft} for Microsoft's issuers, {@code google} for Google's (6.37.0), else the issuer's host, lower
+	 * case, else {@code sso}. A label, never a check: which identity signs in is decided by the {@code (issuer, sub)}
+	 * pair.
 	 */
 	public static String provider(String issuer) {
 		if (issuer.startsWith(MICROSOFT_ISSUER)) {
 			return "microsoft";
+		}
+		if (issuer.equals(GOOGLE_ISSUER) || issuer.equals("accounts.google.com")) {
+			return "google";
 		}
 		try {
 			String host = URI.create(issuer).getHost();

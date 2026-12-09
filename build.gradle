@@ -1058,7 +1058,25 @@ bluestepLibrary {
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_36_0, no shape change) minting b6pt_ by default
 // (global.access-tokens.global-mint-prefix), with the gateway built on it. b6p_g_
 // minting returns as a later, deliberate flip of that setting, once every web ring forwards b6p_g_ tokens.
-version = '6.36.0'
+// 6.37.0 confirms an account's address by BlueStep's own code after a single sign-on (CU-1k5g91bubbb, ruling
+// 2026-12-08: a provider's email_verified never counts). When a sign-on through Microsoft or Google matches an account
+// whose address is unconfirmed, the gateway has web-global mail a code to the address it holds and signs the person in
+// once it is typed. ADDITIVE, source- and wire-compatible:
+//   * dto.emailconfirmation, new: EmailConfirmationRequest (POST /email-confirmations: the account and the identity the
+//     sign-on matched; the subject prints redacted), EmailConfirmationSent (the masked address, the expiry),
+//     EmailConfirmationCheckRequest (POST /email-confirmations/checks: the same, and the six-digit code, redacted) and
+//     EmailConfirmationRefusal (NOT_LINKED, NO_ADDRESS, ALREADY_CONFIRMED, RESEND_TOO_SOON, CODE_LIMIT, CODE_INVALID
+//     with the tries left, CODE_LOCKED, MAIL_UNAVAILABLE; forward-bound UNKNOWN).
+//   * New classes declared in config/class-set/new-in-6.6.0.txt. Existing classes gain only optional members, absent
+//     from an older peer and left off the wire when absent: MySelfService.emailConfirmation and
+//     GlobalUserInvitation.signedInWith (each with the old canonical constructor kept).
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_37_0, both routes the gateway key's alone) with the gateway
+// built on it.
+// 6.37.0 also (same campaign, user ruling 2026-12-08): an invitation's single sign-on proves only the identity;
+// GlobalUserInvitation.signedInWith says one is held, and /global-user-invitations/sso-code-acceptances (a
+// GlobalUserInvitationCodeRequest) proves the bound address by the mailed code. MySelfService.emailConfirmation: My
+// Account confirms its own current address (/my-account/email-confirmation[/check]).
+version = '6.37.0'
 
 repositories {
     mavenLocal()

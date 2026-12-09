@@ -33,6 +33,9 @@ import dev.bluestep.global.dto.consoleglobaluser.GlobalUserKind;
  * @param emailProven               6.30.0: whether the email is proven
  * @param phoneProven               6.30.0: whether the phone is proven
  * @param status                    6.30.0: where the invitation stands
+ * @param signedInWith              6.37.0 (CU-1k5g91bubbb): the provider whose sign-in the invitation holds, waiting for
+ *                                  the mailed code to prove the address ({@code microsoft}, {@code google}, else the
+ *                                  issuer's host); absent when no sign-in is held
  *
  * <p>6.30.0 (CU-1k5g91btxjk) adds the members after {@code expiresAt}, each left off the wire when absent, so a 6.23.0
  * answer is the bytes it always was. Never the full address or number: whoever holds a stray link learns only
@@ -52,7 +55,8 @@ public record GlobalUserInvitation(
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean mailedCodeOffered,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean emailProven,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean phoneProven,
-		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable GlobalUserInviteStatus status) {
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable GlobalUserInviteStatus status,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String signedInWith) {
 
 	/** Requires the always-present members and copies the names. */
 	public GlobalUserInvitation {
@@ -62,11 +66,26 @@ public record GlobalUserInvitation(
 		Objects.requireNonNull(invitedBy, "invitedBy");
 	}
 
+	/** The 6.30.0 view: no sign-in held. */
+	public GlobalUserInvitation(GlobalUserKind kind, @Nullable String resellerName, List<String> organizationNames,
+			List<String> administratorOrganizationNames, String invitedBy, @Nullable OffsetDateTime expiresAt,
+			@Nullable String emailHint, @Nullable String phoneHint, @Nullable Boolean needsPhone,
+			@Nullable InvitationRequiredSignIn requiredSignIn, @Nullable Boolean mailedCodeOffered,
+			@Nullable Boolean emailProven, @Nullable Boolean phoneProven, @Nullable GlobalUserInviteStatus status) {
+		this(kind, resellerName, organizationNames, administratorOrganizationNames, invitedBy, expiresAt, emailHint,
+				phoneHint, needsPhone, requiredSignIn, mailedCodeOffered, emailProven, phoneProven, status, null);
+	}
+
 	/** The 6.23.0 view: none of 6.30.0's members. */
 	public GlobalUserInvitation(GlobalUserKind kind, @Nullable String resellerName, List<String> organizationNames,
 			List<String> administratorOrganizationNames, String invitedBy, @Nullable OffsetDateTime expiresAt) {
 		this(kind, resellerName, organizationNames, administratorOrganizationNames, invitedBy, expiresAt, null, null,
-				null, null, null, null, null, null);
+				null, null, null, null, null, null, null);
+	}
+
+	/** {@link #signedInWith}, as an {@code Optional}. */
+	public Optional<String> optSignedInWith() {
+		return Optional.ofNullable(signedInWith);
 	}
 
 	/** {@link #emailHint}, as an {@code Optional}. */

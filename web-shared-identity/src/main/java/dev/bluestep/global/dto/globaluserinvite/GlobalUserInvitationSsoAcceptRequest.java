@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
  * linked and that address, all or nothing, and spends the link.
  *
  * <p>The ticket is spent (deleted) on success and on every refusal that a retry with the same ticket could not
- * change: {@code EMAIL_UNVERIFIED}, {@code EMAIL_TAKEN}, {@code IDENTITY_LINKED}, {@code USERNAME_TAKEN} and every
+ * change: {@code EMAIL_UNVERIFIED} (before 6.37.0), {@code EMAIL_TAKEN}, {@code IDENTITY_LINKED}, {@code USERNAME_TAKEN} and every
  * {@code INVITE_*}. It is kept on {@code TENANT_UNAVAILABLE} and {@code ENDORSEMENTS_UNAVAILABLE}, so a retry within
  * its 10 minutes can finish, and on {@code TICKET_EXPIRED} and {@code INVALID_REQUEST}, which name no live ticket of
  * this provider.</p>
@@ -25,8 +25,9 @@ import jakarta.validation.constraints.Size;
  * @param provider the provider whose callback this is; a ticket for another is refused
  * @param issuer   the ID token's {@code iss}, as the gateway's provider accepted it
  * @param subject  the ID token's {@code sub}
- * @param email    the address the provider verified for the identity; empty when the provider verified none, which
- *                 spends the ticket and is refused {@code EMAIL_UNVERIFIED}
+ * @param email    from 6.37.0, ignored: send it empty (a provider's address is never proof of the bound one). Before
+ *                 6.37.0, the address the provider verified, and an empty one spends the ticket and is refused
+ *                 {@code EMAIL_UNVERIFIED}
  * @param tenantId 6.30.0: the ID token's tenant ({@code tid}) when the provider has one (Microsoft), which the gateway
  *                 has already checked against the issuer's; absent for a provider without tenants. An invitation that
  *                 requires a tenant refuses an acceptance without it {@code WRONG_TENANT}
@@ -35,6 +36,11 @@ import jakarta.validation.constraints.Size;
  * address must be the bound one, case ignored, else {@code EMAIL_MISMATCH}), and makes the switched-off account only
  * when the phone is proven too. Its answer is then the {@link GlobalUserInvitation} as it now stands, not
  * {@link GlobalUserInvitationAccepted}, and nobody is signed in. {@code tenantId} is left off the wire when absent.</p>
+ *
+ * <p>6.37.0 (CU-1k5g91bubbb): an acceptance proves only the identity. web-global reads no {@code email} (the gateway
+ * sends it empty: a provider's address is never proof), holds the issuer and subject on the invitation, and answers the
+ * invitation with {@code signedInWith}; the mailed code to the bound address then proves it and makes the account
+ * ({@code /sso-code-acceptances}, a {@link GlobalUserInvitationCodeRequest}). The tenant check stays.</p>
  */
 public record GlobalUserInvitationSsoAcceptRequest(
 		@NotNull @Size(max = GlobalUserInvitationRequest.MAX_SECRET) String ticket,

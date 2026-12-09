@@ -79,13 +79,20 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("the switches answer: six booleans, and the linked identity's provider only when one is linked")
+	@DisplayName("the switches answer: six booleans (a seventh from 6.37.0), and the linked identity's provider only when one is linked")
 	void selfService() {
 		MySelfService options = new MySelfService(true, false, false, true, true, true, null);
 		String json = JSON.writeValueAsString(options);
 		assertEquals("{\"passwordChange\":true,\"profile\":false,\"emailChange\":false,\"passwordReset\":true,"
 				+ "\"hasPassword\":true,\"passwordAllowed\":true}", json);
 		assertEquals(options, JSON.readValue(json, MySelfService.class));
+		// 6.37.0's switch: written when known, and read as false from an older web-global that sends none.
+		MySelfService confirming = new MySelfService(true, false, false, true, true, true, null, true);
+		String confirmingJson = JSON.writeValueAsString(confirming);
+		assertEquals(true, confirmingJson.endsWith(",\"emailConfirmation\":true}"), confirmingJson);
+		assertEquals(confirming, JSON.readValue(confirmingJson, MySelfService.class));
+		assertEquals(true, confirming.confirmsEmail());
+		assertEquals(false, options.confirmsEmail());
 		MySelfService sso = new MySelfService(true, true, true, true, false, false, "microsoft");
 		String ssoJson = JSON.writeValueAsString(sso);
 		assertEquals(true, ssoJson.endsWith("\"passwordAllowed\":false,\"ssoProvider\":\"microsoft\"}"), ssoJson);
@@ -101,6 +108,9 @@ class MyAccountSelfServiceWireTest {
 		assertEquals("accounts.example.com",
 				dev.bluestep.global.dto.globaluserrecord.LinkedAccount.provider("https://Accounts.Example.com"));
 		assertEquals("sso", dev.bluestep.global.dto.globaluserrecord.LinkedAccount.provider("not a uri"));
+		// 6.37.0: Google is named as the invitation's signedInWith names it, one label everywhere.
+		assertEquals("google", dev.bluestep.global.dto.globaluserrecord.LinkedAccount.provider("https://accounts.google.com"));
+		assertEquals("google", dev.bluestep.global.dto.globaluserrecord.LinkedAccount.provider("accounts.google.com"));
 	}
 
 	@Test
