@@ -35,7 +35,22 @@ plugins {
 // and status (GET). Every request carries a HarnessActingUser (the global user web-global authenticated, R-78); each
 // answer is a state enum plus a refusal list. Package dev.bluestep.harness.dto.packagepromotion; HarnessPaths
 // PACKAGE_PROMOTION and the PROMOTION_* segments; fixtures PACKAGE_PROMOTION_*. ADDITIVE: 1.1.0's wire is unchanged.
-version = '1.2.0'
+//
+// 1.3.0 (CU-1k5g91bucgw, tenant create/copy umbrella CU-1k5g91bucgv): tenant provisioning, web-global creating a tenant
+// from web's template or copying one whole or by units, under /harness/tenant-provisioning/ with B6P-Contract: 1.3.0.
+// Namespace-scoped, seven operations: namespace facts (GET namespace), a
+// source's profile and units (GET sources/{tenantId}), the bootstrap administrator's username (GET usernames, source
+// optional: the template is web's username rule only), the preflight (GET preflight: disk space, source versions,
+// cross-namespace and large files, at most 50 named), submit (POST jobs, idempotent on web-global's request id:
+// ALREADY_ACCEPTED / REQUEST_ID_CONFLICT), job status (GET jobs?id=, up to 50, with queuedAt and a one-line failure code
+// and sentence) and trash (POST jobs/{requestId}/trash). No password anywhere: the bootstrap administrator is a locked
+// account web makes with a password it discards. Each answer is a state enum plus a refusal list; an optional value is a
+// list of at most one; every enum binds a newer value as UNKNOWN; messages are one line of plain text. A provisioned
+// tenant's domain prefix is at most 20 characters (the legacy global.association.domainprefix column). Package
+// dev.bluestep.harness.dto.tenantprovisioning (it reuses 1.2.0's HarnessActingUser); HarnessPaths TENANT_PROVISIONING,
+// the PROVISIONING_* segments and params, MAX_JOB_IDS and REQUEST_ID_PATTERN; fixtures TENANT_PROVISIONING_*.
+// ADDITIVE: every earlier wire is unchanged.
+version = '1.3.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.

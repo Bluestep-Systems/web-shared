@@ -48,6 +48,59 @@ public final class HarnessPaths {
 	public static final String PROMOTION_STATUS = "status";
 
 	/**
+	 * The segment of the tenant-provisioning operations (1.3.0, CU-1k5g91bucgw): {@code /harness/tenant-provisioning/}
+	 * and an operation segment below. Namespace-scoped: most operations name no tenant, since the tenant they make does
+	 * not exist yet. A web that offers 1.3.0 in its handshake serves them. Shapes in
+	 * {@code dev.bluestep.harness.dto.tenantprovisioning}.
+	 */
+	public static final String TENANT_PROVISIONING = "tenant-provisioning";
+
+	/** {@code GET .../namespace}: answer {@code HarnessProvisioningNamespace}. */
+	public static final String PROVISIONING_NAMESPACE = "namespace";
+
+	/** {@code GET .../sources/{tenantId}}: answer {@code HarnessProvisioningSource}. */
+	public static final String PROVISIONING_SOURCES = "sources";
+
+	/**
+	 * {@code GET .../usernames?name=<username>[&source=<tenantId>]} ({@link #PROVISIONING_NAME_PARAM},
+	 * {@link #PROVISIONING_SOURCE_PARAM}): answer {@code HarnessUsernameCheck}.
+	 */
+	public static final String PROVISIONING_USERNAMES = "usernames";
+
+	/** {@code GET .../preflight[?source=<tenantId>]} ({@link #PROVISIONING_SOURCE_PARAM}): answer {@code HarnessPreflight}. */
+	public static final String PROVISIONING_PREFLIGHT = "preflight";
+
+	/**
+	 * {@code POST .../jobs}: body {@code HarnessProvisioningRequest}, answer {@code HarnessProvisioningAccepted}.
+	 * {@code GET .../jobs?id=<requestId>&id=…} ({@link #PROVISIONING_ID_PARAM}, 1 to {@link #MAX_JOB_IDS}): answer
+	 * {@code HarnessProvisioningJobs}.
+	 */
+	public static final String PROVISIONING_JOBS = "jobs";
+
+	/**
+	 * {@code POST .../jobs/{requestId}/trash}: body {@code HarnessTrashRequest}, answer {@code HarnessTrashOutcome}.
+	 */
+	public static final String PROVISIONING_TRASH = "trash";
+
+	/** The query parameter naming a source tenant, {@code U<number>}: absent for the template. */
+	public static final String PROVISIONING_SOURCE_PARAM = "source";
+
+	/** The query parameter of {@link #PROVISIONING_USERNAMES}: the username asked about. */
+	public static final String PROVISIONING_NAME_PARAM = "name";
+
+	/** The query parameter of the jobs status, repeated: a request id. */
+	public static final String PROVISIONING_ID_PARAM = "id";
+
+	/** The most request ids one jobs status call asks about. */
+	public static final int MAX_JOB_IDS = 50;
+
+	/**
+	 * A request id as the harness takes it (1.3.0): a lowercase UUID, web-global's id for a provisioning request and
+	 * the id web gives its job. Anything else is a {@code 400}.
+	 */
+	public static final String REQUEST_ID_PATTERN = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+
+	/**
 	 * A tenant id as the harness takes it: {@code U} and a positive number without leading zeros, as web names a
 	 * tenant's schema. Anything else is a {@code 400}.
 	 */
