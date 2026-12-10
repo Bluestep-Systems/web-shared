@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"PASSED","refusals":[],"sets":[{"set":"audit","verdict":"PASSED","digest":["1111111111111111111111111111111111111111111111111111111111111111"],"changes":[{"created":0,"updated":3,"adopted":0}],"refusals":[]},{"set":"reports","verdict":"UNCHANGED","digest":[],"changes":[],"refusals":[]}]}

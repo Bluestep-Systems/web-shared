@@ -1,5 +1,5 @@
 /**
- * The harness's package-rollout operations (1.4.0, CU-1k5g91buutk): what web-global's gateway asks of web when a push
+ * The harness's package-rollout operations (1.5.0, CU-1k5g91buutk): what web-global's gateway asks of web when a push
  * to a marketplace package repository could change the tenants that take the package. A tenant-free check of the pushed
  * tree; a per-namespace answer to who takes the package; and, per tenant and as the pushing global user, a test and an
  * apply of the manifest sets that run it with the package moved to the pushed commit.

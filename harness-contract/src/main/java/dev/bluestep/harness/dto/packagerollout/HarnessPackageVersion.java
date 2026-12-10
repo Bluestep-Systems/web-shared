@@ -17,7 +17,7 @@ public record HarnessPackageVersion(@Pattern(regexp = HarnessPackageVersion.PATT
 
 	/** Semantic versioning's grammar, without the {@code v}. */
 	public static final String PATTERN = "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
-		+ "(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$";
+		+ "(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$";
 
 	/** Requires a semantic version. */
 	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)

@@ -2,7 +2,7 @@ package dev.bluestep.harness.dto.packagerollout;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
-/** Why web could not read what a tenant or one of its sets runs (1.4.0). A gateway that cannot read a consumer fails closed. */
+/** Why web could not read what a tenant or one of its sets runs (1.5.0). A gateway that cannot read a consumer fails closed. */
 public enum HarnessUnreadableReason {
 
 	/** The tenant's schema or database could not be read at all. */
@@ -17,8 +17,11 @@ public enum HarnessUnreadableReason {
 	/** The set's recorded manifest did not parse, so what it takes is not known. */
 	MANIFEST_UNREADABLE,
 
+	/** Its latest apply took a package but recorded no lock, so its closure is unknown; re-applying the set writes one. */
+	PRE_LOCK,
+
 	/**
-	 * A value this reader's contract does not know: what one added after 1.4.0 binds as. Never sent by web; a reader
+	 * A value this reader's contract does not know: what one added after 1.5.0 binds as. Never sent by web; a reader
 	 * treats it as the consumer being unreadable.
 	 */
 	UNKNOWN;

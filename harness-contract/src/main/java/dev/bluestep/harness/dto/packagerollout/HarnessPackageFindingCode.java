@@ -2,7 +2,7 @@ package dev.bluestep.harness.dto.packagerollout;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
-/** Why a pushed package tree fails its tenant-free check (1.4.0): the checks the pre-flight can make without any tenant. */
+/** Why a pushed package tree fails its tenant-free check (1.5.0): the checks the pre-flight can make without any tenant. */
 public enum HarnessPackageFindingCode {
 
 	/** The commit is not in the repository. */
@@ -33,7 +33,7 @@ public enum HarnessPackageFindingCode {
 	RUN_AS_SUPER_NOT_ALLOWED,
 
 	/**
-	 * A value this reader's contract does not know: what one added after 1.4.0 binds as. Never sent by web; a reader
+	 * A value this reader's contract does not know: what one added after 1.5.0 binds as. Never sent by web; a reader
 	 * treats it as the outcome not being known.
 	 */
 	UNKNOWN;

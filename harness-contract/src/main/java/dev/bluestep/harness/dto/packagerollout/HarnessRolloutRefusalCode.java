@@ -2,7 +2,7 @@ package dev.bluestep.harness.dto.packagerollout;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
-/** Why web refused a package rollout test or apply for a tenant or one of its sets (1.4.0). A refusal writes nothing. */
+/** Why web refused a package rollout test or apply for a tenant or one of its sets (1.5.0). A refusal writes nothing. */
 public enum HarnessRolloutRefusalCode {
 
 	/** No such tenant schema in this namespace. */
@@ -36,7 +36,7 @@ public enum HarnessRolloutRefusalCode {
 	STALE,
 
 	/**
-	 * A value this reader's contract does not know: what one added after 1.4.0 binds as. Never sent by web; a reader
+	 * A value this reader's contract does not know: what one added after 1.5.0 binds as. Never sent by web; a reader
 	 * treats it as the outcome not being known.
 	 */
 	UNKNOWN;

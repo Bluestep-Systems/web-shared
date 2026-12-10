@@ -3,13 +3,16 @@ package dev.bluestep.harness.dto.packagerollout;
 import java.util.List;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import dev.bluestep.harness.dto.packagepromotion.HarnessActingUser;
 import dev.bluestep.harness.dto.packagepromotion.HarnessCommitSha;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * The body of {@code POST /harness/package-rollout/{tenantId}/test} and of {@code .../apply} (1.4.0): move one package
+ * The body of {@code POST /harness/package-rollout/{tenantId}/test} and of {@code .../apply} (1.5.0): move one package
  * to a pushed commit in the tenant's manifest sets that run it. The tenant is the path's, never the body's. The test
  * writes nothing; the apply writes each set as the acting user's account, so tenant rights and the schema history's
  * author line belong to the person who pushed.
@@ -44,5 +47,18 @@ public record HarnessRolloutRequest(
 		extraTags = List.copyOf(extraTags);
 		Objects.requireNonNull(rolloutId, "rolloutId");
 		sets = List.copyOf(sets);
+	}
+
+	/**
+	 * Whether no tag is named twice: one tag cannot point at two commits.
+	 *
+	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
+	 *
+	 * @return whether every tag name appears once
+	 */
+	@JsonIgnore
+	@AssertTrue(message = "an extra tag is named at most once")
+	public boolean isEveryTagOnce() {
+		return extraTags.stream().map(HarnessPackageTagAt::tag).distinct().count() == extraTags.size();
 	}
 }

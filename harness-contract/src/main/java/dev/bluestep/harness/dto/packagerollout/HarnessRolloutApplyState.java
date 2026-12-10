@@ -2,7 +2,7 @@ package dev.bluestep.harness.dto.packagerollout;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
-/** What applying the rollout in one tenant came to (1.4.0). The sets are applied one after another. */
+/** What applying the rollout in one tenant came to (1.5.0). The sets are applied one after another. */
 public enum HarnessRolloutApplyState {
 
 	/** Every set that runs the package was applied. */
@@ -15,7 +15,7 @@ public enum HarnessRolloutApplyState {
 	REFUSED,
 
 	/**
-	 * A value this reader's contract does not know: what one added after 1.4.0 binds as. Never sent by web; a reader
+	 * A value this reader's contract does not know: what one added after 1.5.0 binds as. Never sent by web; a reader
 	 * treats it as the outcome not being known.
 	 */
 	UNKNOWN;

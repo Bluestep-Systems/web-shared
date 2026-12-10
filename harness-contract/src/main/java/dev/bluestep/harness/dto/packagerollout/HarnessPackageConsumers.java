@@ -7,7 +7,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * web's answer to {@code GET /harness/package-consumers?package=<repo>} (1.4.0): who in this namespace runs the
+ * web's answer to {@code GET /harness/package-consumers?package=<repo>} (1.5.0): who in this namespace runs the
  * package, from what each tenant's latest applies recorded. Answered per namespace, with no acting user; it reads and
  * writes nothing. {@code 200}; {@code Cache-Control: no-store}. A package nobody runs is an empty list, not an error; a tenant or set web could not read is listed in {@code unreadable}, never skipped.
  *

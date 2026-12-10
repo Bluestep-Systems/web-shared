@@ -10,7 +10,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * web's answer to {@code POST /harness/package-check} (1.4.0). {@code 200}; {@code Cache-Control: no-store}.
+ * web's answer to {@code POST /harness/package-check} (1.5.0). {@code 200}; {@code Cache-Control: no-store}.
  * {@code PASSED} has no findings; {@code FAILED} has them. A malformed push is thereby refused before any consumer is
  * tested.
  *

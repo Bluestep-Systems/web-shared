@@ -20,11 +20,10 @@ import jakarta.validation.constraints.Pattern;
  * @param requirement    the requirement the package was resolved from, as stated
  * @param also           every other requirement the closure made of the package, as stated, which the set is held to
  *                       as well; empty when it has none, or when its lock was recorded before they were kept
- * @param lockedCommit   at most one element: the commit the package resolved to; empty when the set's manifest was
- *                       recorded before locks existed, so it states a requirement but has no lock (a gateway then
- *                       tests the set against any push its requirement could follow)
+ * @param lockedCommit   the commit the package resolved to; a set with no lock is not a consumer but is listed as
+ *                       unreadable (a lock-less manifest)
  * @param lockedVersion  at most one element: the version that commit is, when it carries a version tag; empty when it
- *                       carries none, and always empty when there is no locked commit
+ *                       carries none
  * @param taken          how the set takes the package: itself, through another package, or by a script's source
  * @param basis          the set's latest recorded apply, by its history commit: the state a rollout's test is made
  *                       against, so a later apply by anyone is told from this one
@@ -34,7 +33,7 @@ public record HarnessConsumerSet(
 		@NotNull @Valid HarnessSetName set,
 		@NotNull @Valid HarnessRequirement requirement,
 		@NotNull List<@Valid @NotNull HarnessRequirement> also,
-		@NotNull List<@Valid @NotNull HarnessCommitSha> lockedCommit,
+		@NotNull @Valid HarnessCommitSha lockedCommit,
 		@NotNull List<@Valid @NotNull HarnessPackageVersion> lockedVersion,
 		@NotNull HarnessTaken taken,
 		@NotNull @Valid HarnessCommitSha basis,
@@ -44,24 +43,24 @@ public record HarnessConsumerSet(
 	public HarnessConsumerSet {
 		Objects.requireNonNull(set, "set");
 		Objects.requireNonNull(requirement, "requirement");
+		Objects.requireNonNull(lockedCommit, "lockedCommit");
 		Objects.requireNonNull(taken, "taken");
 		Objects.requireNonNull(basis, "basis");
 		Objects.requireNonNull(appliedAt, "appliedAt");
-		lockedCommit = List.copyOf(lockedCommit);
 		also = List.copyOf(also);
 		lockedVersion = List.copyOf(lockedVersion);
 	}
 
 	/**
-	 * Whether the locked commit and version are each at most one element, and a version comes only with a commit.
+	 * Whether the locked version is at most one element.
 	 *
 	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
 	 *
 	 * @return whether it is
 	 */
 	@JsonIgnore
-	@AssertTrue(message = "a set has at most one locked commit and one locked version, and a version only with a commit")
-	public boolean isLockIsConsistent() {
-		return lockedCommit.size() <= 1 && lockedVersion.size() <= 1 && (lockedVersion.isEmpty() || !lockedCommit.isEmpty());
+	@AssertTrue(message = "a set has at most one locked version")
+	public boolean isLockedVersionAtMostOne() {
+		return lockedVersion.size() <= 1;
 	}
 }

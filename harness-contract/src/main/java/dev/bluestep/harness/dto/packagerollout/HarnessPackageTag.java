@@ -17,7 +17,7 @@ public record HarnessPackageTag(@Pattern(regexp = HarnessPackageTag.PATTERN) @Js
 
 	/** {@code v} and {@link HarnessPackageVersion#PATTERN}'s grammar. */
 	public static final String PATTERN = "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
-		+ "(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$";
+		+ "(?:-(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$";
 
 	/** Requires {@code v<semver>}. */
 	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)

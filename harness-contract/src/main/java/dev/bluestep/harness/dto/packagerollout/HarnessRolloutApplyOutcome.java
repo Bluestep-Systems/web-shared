@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 /**
- * web's answer to {@code POST /harness/package-rollout/{tenantId}/apply} (1.4.0). {@code 200}; {@code Cache-Control:
+ * web's answer to {@code POST /harness/package-rollout/{tenantId}/apply} (1.5.0). {@code 200}; {@code Cache-Control:
  * no-store}. Each set is tested and then applied back to back, as the acting user, in the order of their latest
  * applies; a set that was applied by someone else meanwhile is {@code STALE}, and the caller tries again. Applying is
  * idempotent: a set already locked at the commit is {@code APPLIED} again with nothing written.
@@ -50,10 +50,24 @@ public record HarnessRolloutApplyOutcome(
 	public boolean isContentConsistentWithState() {
 		long applied = sets.stream().filter(set -> set.verdict() == HarnessRolloutApplyVerdict.APPLIED).count();
 		return switch (state) {
-			case APPLIED -> refusals.isEmpty() && !sets.isEmpty() && applied == sets.size();
+			case APPLIED -> refusals.isEmpty() && !sets.isEmpty() && sets.stream().noneMatch(set -> set.verdict() == HarnessRolloutApplyVerdict.STALE
+				|| set.verdict() == HarnessRolloutApplyVerdict.REFUSED);
 			case INCOMPLETE -> refusals.isEmpty() && applied > 0 && applied < sets.size();
 			case REFUSED -> applied == 0 && (refusals.isEmpty() ? !sets.isEmpty() : sets.isEmpty());
 			case UNKNOWN -> true;
 		};
+	}
+
+	/**
+	 * Whether no set has two entries.
+	 *
+	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
+	 *
+	 * @return whether every set appears once
+	 */
+	@JsonIgnore
+	@AssertTrue(message = "a set has at most one entry in the apply")
+	public boolean isEverySetOnce() {
+		return sets.stream().map(HarnessRolloutSetApply::set).distinct().count() == sets.size();
 	}
 }

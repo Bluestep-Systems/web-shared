@@ -2,7 +2,7 @@ package dev.bluestep.harness.dto.packagerollout;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
-/** What applying the moved package to one manifest set came to (1.4.0). */
+/** What applying the moved package to one manifest set came to (1.5.0). */
 public enum HarnessRolloutApplyVerdict {
 
 	/** The set was applied at the new commit. */
@@ -15,7 +15,7 @@ public enum HarnessRolloutApplyVerdict {
 	REFUSED,
 
 	/**
-	 * A value this reader's contract does not know: what one added after 1.4.0 binds as. Never sent by web; a reader
+	 * A value this reader's contract does not know: what one added after 1.5.0 binds as. Never sent by web; a reader
 	 * treats it as the outcome not being known.
 	 */
 	UNKNOWN;

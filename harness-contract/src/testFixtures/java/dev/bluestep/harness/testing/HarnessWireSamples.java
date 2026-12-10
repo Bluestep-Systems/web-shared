@@ -235,7 +235,13 @@ public enum HarnessWireSamples {
 	PACKAGE_ROLLOUT_APPLY_INCOMPLETE("package-rollout-apply-incomplete.json"),
 
 	/** 1.5.0: the acting user may not apply schema in the tenant. */
-	PACKAGE_ROLLOUT_APPLY_REFUSED("package-rollout-apply-refused.json");
+	PACKAGE_ROLLOUT_APPLY_REFUSED("package-rollout-apply-refused.json"),
+
+	/** 1.5.0: a test answer where only a set's verdict is newer than this reader: the tenant state is PASSED. */
+	PACKAGE_ROLLOUT_TEST_NEWER_VERDICT("package-rollout-test-newer-verdict.json"),
+
+	/** 1.5.0: an apply answer where only a set's verdict is newer than this reader: the tenant state is APPLIED. */
+	PACKAGE_ROLLOUT_APPLY_NEWER_VERDICT("package-rollout-apply-newer-verdict.json");
 
 	private final String resource;
 

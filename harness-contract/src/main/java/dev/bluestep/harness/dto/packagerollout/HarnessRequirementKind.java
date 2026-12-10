@@ -2,7 +2,7 @@ package dev.bluestep.harness.dto.packagerollout;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
-/** How a consumer states the version of a package it takes (1.4.0). */
+/** How a consumer states the version of a package it takes (1.5.0). */
 public enum HarnessRequirementKind {
 
 	/** Follows a branch's head. */
@@ -15,7 +15,7 @@ public enum HarnessRequirementKind {
 	COMMIT,
 
 	/**
-	 * A value this reader's contract does not know: what one added after 1.4.0 binds as. Never sent by web; a reader
+	 * A value this reader's contract does not know: what one added after 1.5.0 binds as. Never sent by web; a reader
 	 * treats it as the outcome not being known.
 	 */
 	UNKNOWN;
