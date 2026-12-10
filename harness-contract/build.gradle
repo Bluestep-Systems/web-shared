@@ -50,7 +50,16 @@ plugins {
 // dev.bluestep.harness.dto.tenantprovisioning (it reuses 1.2.0's HarnessActingUser); HarnessPaths TENANT_PROVISIONING,
 // the PROVISIONING_* segments and params, MAX_JOB_IDS and REQUEST_ID_PATTERN; fixtures TENANT_PROVISIONING_*.
 // ADDITIVE: every earlier wire is unchanged.
-version = '1.3.0'
+//
+// 1.4.0 (CU-1k5g91bucbb, save-flow umbrella CU-1k5g91bu38p): save flow on Console, for BlueStep super users, under
+// /harness/save-flow/{tenantId}/ with B6P-Contract: 1.4.0: list histories (POST histories, filters and a cursor),
+// one history with its events (GET history?id=), a unit's own and effective saveFlow with each part's source unit
+// (GET settings?unit=), and setting or clearing a unit's saveFlow with an expected version (POST set-settings, with
+// the 1.2.0 HarnessActingUser). Shapes mirror web's save flow views (myassn.relate.saveflow.read); events by the same
+// type names as web's GraphQL and MCP. Package dev.bluestep.harness.dto.saveflow; HarnessPaths SAVE_FLOW and the
+// SAVE_FLOW_* segments and params; fixtures SAVE_FLOW_*. ADDITIVE: every earlier wire is unchanged (HarnessActingUser's
+// javadoc only).
+version = '1.4.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.

@@ -101,6 +101,45 @@ public final class HarnessPaths {
 	public static final String REQUEST_ID_PATTERN = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
 
 	/**
+	 * The segment of the save flow operations (1.4.0, CU-1k5g91bucbb): {@code /harness/save-flow/{tenantId}/} and an
+	 * operation segment below. For BlueStep super users in Console: a tenant's save histories, unredacted, and a unit's
+	 * {@code saveFlow} settings. A web that offers 1.4.0 in its handshake serves them. Shapes in
+	 * {@code dev.bluestep.harness.dto.saveflow}.
+	 */
+	public static final String SAVE_FLOW = "save-flow";
+
+	/**
+	 * {@code POST .../histories}: one page of the tenant's save histories, newest first; body
+	 * {@code HarnessSaveFlowListRequest}, answer {@code HarnessSaveFlowPage}. A read (POST for its typed filter), so no
+	 * acting user.
+	 */
+	public static final String SAVE_FLOW_HISTORIES = "histories";
+
+	/**
+	 * {@code GET .../history?id=<uuid>} ({@link #SAVE_FLOW_ID_PARAM}): one save history, events included; answer
+	 * {@code HarnessSaveFlowLookup}.
+	 */
+	public static final String SAVE_FLOW_HISTORY = "history";
+
+	/**
+	 * {@code GET .../settings[?unit=<unitId>]} ({@link #SAVE_FLOW_UNIT_PARAM}, the root unit when absent): a unit's own
+	 * and effective {@code saveFlow}; answer {@code HarnessSaveFlowSettings}.
+	 */
+	public static final String SAVE_FLOW_SETTINGS = "settings";
+
+	/**
+	 * {@code POST .../set-settings}: replace or clear a unit's own {@code saveFlow}, refused when stale; body
+	 * {@code HarnessSetSaveFlowRequest}, answer {@code HarnessSetSaveFlowOutcome}.
+	 */
+	public static final String SAVE_FLOW_SET_SETTINGS = "set-settings";
+
+	/** The query parameter of {@link #SAVE_FLOW_HISTORY}: the history's id, a uuid. */
+	public static final String SAVE_FLOW_ID_PARAM = "id";
+
+	/** The optional query parameter of {@link #SAVE_FLOW_SETTINGS}: the unit's id, web's key text. */
+	public static final String SAVE_FLOW_UNIT_PARAM = "unit";
+
+	/**
 	 * A tenant id as the harness takes it: {@code U} and a positive number without leading zeros, as web names a
 	 * tenant's schema. Anything else is a {@code 400}.
 	 */

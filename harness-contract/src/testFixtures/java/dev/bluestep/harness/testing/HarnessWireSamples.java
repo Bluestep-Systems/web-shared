@@ -151,7 +151,49 @@ public enum HarnessWireSamples {
 	TENANT_PROVISIONING_TRASH_TRASHED("tenant-provisioning-trash-trashed.json"),
 
 	/** 1.3.0: refused: the job is running. */
-	TENANT_PROVISIONING_TRASH_REFUSED("tenant-provisioning-trash-refused.json");
+	TENANT_PROVISIONING_TRASH_REFUSED("tenant-provisioning-trash-refused.json"),
+
+	/** 1.4.0: the list's body: one unit and the units below it, refused saves in a week, at least 250 ms, 20 a page. */
+	SAVE_FLOW_LIST_REQUEST("save-flow-list-request.json"),
+
+	/** 1.4.0: a page of U9000000000001's histories: one history, every event kind, more to follow. */
+	SAVE_FLOW_PAGE_FOUND("save-flow-page-found.json"),
+
+	/** 1.4.0: the list for U9000000000002, absent from this namespace. */
+	SAVE_FLOW_PAGE_TENANT_ABSENT("save-flow-page-tenant-absent.json"),
+
+	/** 1.4.0: one history found, the same as the page's, every event kind. */
+	SAVE_FLOW_HISTORY_FOUND("save-flow-history-found.json"),
+
+	/** 1.4.0: no such history in U9000000000001. */
+	SAVE_FLOW_HISTORY_NOT_FOUND("save-flow-history-not-found.json"),
+
+	/**
+	 * What a newer web might answer: a trigger and an event kind 1.4.0 does not know. The trigger binds as UNRECOGNIZED,
+	 * the event as {@code HarnessSaveFlowEvent.Unknown}. Not written back as is.
+	 */
+	SAVE_FLOW_HISTORY_NEWER_EVENT("save-flow-history-newer-event.json"),
+
+	/** 1.4.0: a unit's settings: it sets scope and one limit, and inherits the rest from the root unit or defaults. */
+	SAVE_FLOW_SETTINGS_FOUND("save-flow-settings-found.json"),
+
+	/** 1.4.0: settings for U9000000000002, absent from this namespace. */
+	SAVE_FLOW_SETTINGS_TENANT_ABSENT("save-flow-settings-tenant-absent.json"),
+
+	/** 1.4.0: the set's body, global user (222222, 4242), the settings sample's own saveFlow, version 12. */
+	SAVE_FLOW_SET_REQUEST("save-flow-set-request.json"),
+
+	/** 1.4.0: the set's body clearing the unit's saveFlow. */
+	SAVE_FLOW_SET_CLEAR_REQUEST("save-flow-set-clear-request.json"),
+
+	/** 1.4.0: saved; the unit now at version 13. */
+	SAVE_FLOW_SET_SAVED("save-flow-set-saved.json"),
+
+	/** 1.4.0: refused as stale; the unit's current settings, at version 14. */
+	SAVE_FLOW_SET_STALE("save-flow-set-stale.json"),
+
+	/** 1.4.0: refused value; nothing written. */
+	SAVE_FLOW_SET_REFUSED("save-flow-set-refused.json");
 
 	private final String resource;
 

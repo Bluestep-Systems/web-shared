@@ -5,7 +5,8 @@ import jakarta.validation.constraints.Positive;
 /**
  * The global user a package operation runs as (R-78), by the key web-global holds for it. web resolves that user's
  * account in the tenant (a {@code User} key with the negated seqnum, as for the organization-administrator grant)
- * and runs the operation as it, so tenant rights and the schema history audit belong to the real person.
+ * and runs the operation as it, so tenant rights and the schema history audit belong to the real person. Since 1.4.0
+ * also the actor of the save flow settings write ({@code dev.bluestep.harness.dto.saveflow.HarnessSetSaveFlowRequest}).
  *
  * @param userClassid the global user's class id, 222222
  * @param userSeqnum  the global user's sequence number, positive, as web-global allocates it
