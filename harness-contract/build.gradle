@@ -70,7 +70,9 @@ plugins {
 // tenant). Refusal codes include DRIFTED, VERSION_CONFLICT, ACTING_USER_UNKNOWN, NOT_PERMITTED, UNAVAILABLE, STALE.
 // Package dev.bluestep.harness.dto.packagerollout (it reuses 1.2.0's HarnessActingUser, HarnessRepoName and
 // HarnessCommitSha); HarnessPaths PACKAGE_ROLLOUT, ROLLOUT_*, PACKAGE_CHECK, PACKAGE_CONSUMERS, PACKAGE_PARAM; fixtures
-// PACKAGE_ROLLOUT_*. The gateway's signing of its requests is not on this wire. ADDITIVE: every earlier wire is unchanged.
+// PACKAGE_ROLLOUT_*. The consumers answer also lists what web could not read (unreadable: tenant, optional set, reason code and
+// message, a set recorded before locks existed among them) so a gateway fails closed, and each set carries appliedAt. The
+// gateway's signing of its requests is not on this wire. ADDITIVE: every earlier wire is unchanged.
 version = '1.5.0'
 
 dependencies {

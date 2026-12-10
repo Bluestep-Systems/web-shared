@@ -89,7 +89,17 @@ class HarnessPackageRolloutWireTest {
 		assertThat(reports.requirement().kind()).isEqualTo(HarnessRequirementKind.COMMIT);
 		assertThat(reports.lockedVersion()).isEmpty();
 		assertThat(reports.taken()).isEqualTo(HarnessTaken.TRANSITIVE);
-		assertThat(consumers.tenants().get(1).sets().get(0).taken()).isEqualTo(HarnessTaken.SOURCE);
+		assertThat(audit.lockedCommit()).containsExactly(new HarnessCommitSha("a".repeat(40)));
+		assertThat(audit.appliedAt()).isEqualTo("2026-12-01T09:30:00Z");
+		HarnessConsumerSet legacy = consumers.tenants().get(1).sets().get(0);
+		assertThat(legacy.lockedCommit()).isEmpty();
+		assertThat(legacy.lockedVersion()).isEmpty();
+		assertThat(legacy.requirement().kind()).isEqualTo(HarnessRequirementKind.BRANCH);
+		assertThat(consumers.tenants().get(1).sets().get(1).taken()).isEqualTo(HarnessTaken.SOURCE);
+		assertThat(consumers.unreadable()).hasSize(2);
+		assertThat(consumers.unreadable().get(0).set()).isEmpty();
+		assertThat(consumers.unreadable().get(0).reason()).isEqualTo(HarnessUnreadableReason.SCHEMA_UPDATE_UNREADABLE);
+		assertThat(consumers.unreadable().get(1).set()).containsExactly(new HarnessSetName("broken"));
 	}
 
 	@Test
@@ -133,6 +143,7 @@ class HarnessPackageRolloutWireTest {
 			assertThat(HarnessPackageCheckState.fromWire(bad)).as(bad).isEqualTo(HarnessPackageCheckState.UNKNOWN);
 			assertThat(HarnessPackageFindingCode.fromWire(bad)).isEqualTo(HarnessPackageFindingCode.UNKNOWN);
 			assertThat(HarnessRequirementKind.fromWire(bad)).isEqualTo(HarnessRequirementKind.UNKNOWN);
+			assertThat(HarnessUnreadableReason.fromWire(bad)).isEqualTo(HarnessUnreadableReason.UNKNOWN);
 			assertThat(HarnessTaken.fromWire(bad)).isEqualTo(HarnessTaken.UNKNOWN);
 			assertThat(HarnessRolloutRefusalCode.fromWire(bad)).isEqualTo(HarnessRolloutRefusalCode.UNKNOWN);
 			assertThat(HarnessRolloutVerdict.fromWire(bad)).isEqualTo(HarnessRolloutVerdict.UNKNOWN);
@@ -205,8 +216,19 @@ class HarnessPackageRolloutWireTest {
 
 		HarnessConsumerSet set = MAPPER.readValue(HarnessWireSamples.PACKAGE_ROLLOUT_CONSUMERS.json(),
 			HarnessPackageConsumers.class).tenants().get(0).sets().get(0);
-		assertThat(VALIDATOR.validate(new HarnessConsumerSet(audit, set.requirement(), List.of(), sha,
-			List.of(new HarnessPackageVersion("1.0.0"), new HarnessPackageVersion("1.0.1")), HarnessTaken.DIRECT, sha))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessConsumerSet(audit, set.requirement(), List.of(), List.of(sha),
+			List.of(new HarnessPackageVersion("1.0.0"), new HarnessPackageVersion("1.0.1")), HarnessTaken.DIRECT, sha,
+			"2026-12-01T09:30:00Z"))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessConsumerSet(audit, set.requirement(), List.of(), List.of(sha, sha), List.of(),
+			HarnessTaken.DIRECT, sha, "2026-12-01T09:30:00Z"))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessConsumerSet(audit, set.requirement(), List.of(), List.of(),
+			List.of(new HarnessPackageVersion("1.0.0")), HarnessTaken.DIRECT, sha, "2026-12-01T09:30:00Z"))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessConsumerSet(audit, set.requirement(), List.of(), List.of(), List.of(),
+			HarnessTaken.DIRECT, sha, "2026-12-01T09:30:00Z"))).isEmpty();
+		assertThat(VALIDATOR.validate(new HarnessConsumerSet(audit, set.requirement(), List.of(), List.of(sha), List.of(),
+			HarnessTaken.DIRECT, sha, "yesterday"))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessUnreadableConsumer("U1", List.of(audit, audit), HarnessUnreadableReason.UNKNOWN, "m"))).isNotEmpty();
+		assertThat(VALIDATOR.validate(new HarnessUnreadableConsumer("U1", List.of(), HarnessUnreadableReason.TENANT_UNREADABLE, "m"))).isEmpty();
 		assertThat(VALIDATOR.validate(new HarnessConsumerTenant("U1", List.of()))).isNotEmpty();
 		assertThatThrownBy(() -> new HarnessRolloutRequest(new HarnessActingUser(222_222L, 1L), new HarnessPackageName("a"),
 			sha, java.util.Arrays.asList((HarnessPackageTagAt) null), List.of(), new HarnessRolloutId("r"))).isInstanceOf(NullPointerException.class);
