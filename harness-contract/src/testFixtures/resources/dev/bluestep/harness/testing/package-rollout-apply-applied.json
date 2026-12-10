@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"APPLIED","refusals":[],"sets":[{"set":"audit","verdict":"APPLIED","newLocked":["cccccccccccccccccccccccccccccccccccccccc"],"refusals":[]},{"set":"reports","verdict":"APPLIED","newLocked":["cccccccccccccccccccccccccccccccccccccccc"],"refusals":[]}]}

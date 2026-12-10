@@ -1,0 +1,1 @@
+{"state":"FAILED","findings":[{"code":"TAG_VERSION_MISMATCH","message":"Tag v0.2.0 does not match the package.yaml version 0.1.1.","path":["package.yaml"]},{"code":"DEPENDENCY_UNRESOLVABLE","message":"Dependency b6p-audit-core has no commit that satisfies it.","path":[]}]}

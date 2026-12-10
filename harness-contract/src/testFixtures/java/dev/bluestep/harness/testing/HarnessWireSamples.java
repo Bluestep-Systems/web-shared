@@ -193,7 +193,49 @@ public enum HarnessWireSamples {
 	SAVE_FLOW_SET_STALE("save-flow-set-stale.json"),
 
 	/** 1.4.0: refused value; nothing written. */
-	SAVE_FLOW_SET_REFUSED("save-flow-set-refused.json");
+	SAVE_FLOW_SET_REFUSED("save-flow-set-refused.json"),
+
+	/** 1.4.0: check of b6p-audit-api-v2 at a pushed commit with one new tag. */
+	PACKAGE_ROLLOUT_CHECK_REQUEST("package-rollout-check-request.json"),
+
+	/** 1.5.0: the tree passed. */
+	PACKAGE_ROLLOUT_CHECK_PASSED("package-rollout-check-passed.json"),
+
+	/** 1.5.0: a tag that does not match the version, and an unresolvable dependency. */
+	PACKAGE_ROLLOUT_CHECK_FAILED("package-rollout-check-failed.json"),
+
+	/** 1.5.0: two tenants: one with two sets (branch plus a range, commit pin taken transitively), one taking it by a script's source. */
+	PACKAGE_ROLLOUT_CONSUMERS("package-rollout-consumers.json"),
+
+	/** 1.5.0: nobody in the namespace runs the package. */
+	PACKAGE_ROLLOUT_CONSUMERS_NONE("package-rollout-consumers-none.json"),
+
+	/** 1.5.0: the test and apply body for every set (sets empty). */
+	PACKAGE_ROLLOUT_REQUEST("package-rollout-request.json"),
+
+	/** 1.5.0: the test and apply body naming two sets, with no extra tags. */
+	PACKAGE_ROLLOUT_REQUEST_SETS("package-rollout-request-sets.json"),
+
+	/** 1.5.0: both sets pass, each with its plan digest and change counts. */
+	PACKAGE_ROLLOUT_TEST_PASSED("package-rollout-test-passed.json"),
+
+	/** 1.5.0: one set drifted, one in version conflict; nothing passes. */
+	PACKAGE_ROLLOUT_TEST_REFUSED("package-rollout-test-refused.json"),
+
+	/** 1.5.0: the acting user has no account in the tenant. */
+	PACKAGE_ROLLOUT_TEST_TENANT_REFUSED("package-rollout-test-tenant-refused.json"),
+
+	/** 1.5.0: what a newer web might answer: a state, refusal code and verdict 1.4.0 does not know, and extra fields. Binds as UNKNOWN. */
+	PACKAGE_ROLLOUT_TEST_NEWER_STATE("package-rollout-test-newer-state.json"),
+
+	/** 1.5.0: both sets applied at the pushed commit. */
+	PACKAGE_ROLLOUT_APPLY_APPLIED("package-rollout-apply-applied.json"),
+
+	/** 1.5.0: one set applied, one stale, one refused as unavailable. */
+	PACKAGE_ROLLOUT_APPLY_INCOMPLETE("package-rollout-apply-incomplete.json"),
+
+	/** 1.5.0: the acting user may not apply schema in the tenant. */
+	PACKAGE_ROLLOUT_APPLY_REFUSED("package-rollout-apply-refused.json");
 
 	private final String resource;
 

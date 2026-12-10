@@ -95,6 +95,35 @@ public final class HarnessPaths {
 	public static final int MAX_JOB_IDS = 50;
 
 	/**
+	 * The segment of the package-rollout operations (1.4.0, CU-1k5g91buutk) that name a tenant: {@code /harness/package-rollout/{tenantId}/}
+	 * and an operation segment below. A web that offers 1.4.0 in its handshake serves them, with the two namespace-scoped
+	 * operations {@link #PACKAGE_CHECK} and {@link #PACKAGE_CONSUMERS}. Shapes in
+	 * {@code dev.bluestep.harness.dto.packagerollout}.
+	 */
+	public static final String PACKAGE_ROLLOUT = "package-rollout";
+
+	/** {@code POST .../test}: body {@code HarnessRolloutRequest}, answer {@code HarnessRolloutTestOutcome}; writes nothing. */
+	public static final String ROLLOUT_TEST = "test";
+
+	/** {@code POST .../apply}: body {@code HarnessRolloutRequest}, answer {@code HarnessRolloutApplyOutcome}. */
+	public static final String ROLLOUT_APPLY = "apply";
+
+	/**
+	 * The segment of {@code POST /harness/package-check} (1.4.0): tenant-free and without an acting user, so any web of the
+	 * namespace answers; body {@code HarnessPackageCheckRequest}, answer {@code HarnessPackageCheckOutcome}. Writes nothing.
+	 */
+	public static final String PACKAGE_CHECK = "package-check";
+
+	/**
+	 * The segment of {@code GET /harness/package-consumers?package=<repo>} ({@link #PACKAGE_PARAM}, 1.4.0): per namespace,
+	 * no tenant and no acting user; answer {@code HarnessPackageConsumers}.
+	 */
+	public static final String PACKAGE_CONSUMERS = "package-consumers";
+
+	/** The query parameter of {@link #PACKAGE_CONSUMERS}: the package repository's name. */
+	public static final String PACKAGE_PARAM = "package";
+
+	/**
 	 * A request id as the harness takes it (1.3.0): a lowercase UUID, web-global's id for a provisioning request and
 	 * the id web gives its job. Anything else is a {@code 400}.
 	 */
