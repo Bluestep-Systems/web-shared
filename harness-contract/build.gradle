@@ -59,7 +59,21 @@ plugins {
 // type names as web's GraphQL and MCP. Package dev.bluestep.harness.dto.saveflow; HarnessPaths SAVE_FLOW and the
 // SAVE_FLOW_* segments and params; fixtures SAVE_FLOW_*. ADDITIVE: every earlier wire is unchanged (HarnessActingUser's
 // javadoc only).
-version = '1.4.0'
+// 1.5.0 (CU-1k5g91buutk, schema-apply BlueSync parity, Track 2b slice 1): package rollout, what the gateway asks web when a
+// push to a marketplace package repository could change the tenants that take it. Four operations with
+// B6P-Contract: 1.5.0: the tenant-free package check (POST /harness/package-check: repo, commit, extra tags; state
+// PASSED / FAILED and findings), the consumers (GET /harness/package-consumers?package=, per namespace: each tenant's
+// sets with the requirement as stated, locked commit and version, how it is taken, and the basis apply), and the rollout
+// test and apply (POST /harness/package-rollout/{tenantId}/test and .../apply, as the acting global user: the package
+// (HarnessPackageName: the marketplace name rule without the b6p- prefix), the gateway's rolloutId, extra tags as (tag, commit) pairs,
+// the pending commit, and the sets, absent meaning every set that runs it; a verdict per set, a state per
+// tenant). Refusal codes include DRIFTED, VERSION_CONFLICT, ACTING_USER_UNKNOWN, NOT_PERMITTED, UNAVAILABLE, STALE.
+// Package dev.bluestep.harness.dto.packagerollout (it reuses 1.2.0's HarnessActingUser, HarnessRepoName and
+// HarnessCommitSha); HarnessPaths PACKAGE_ROLLOUT, ROLLOUT_*, PACKAGE_CHECK, PACKAGE_CONSUMERS, PACKAGE_PARAM; fixtures
+// PACKAGE_ROLLOUT_*. The consumers answer also lists what web could not read (unreadable: tenant, optional set, reason code and
+// message, a set recorded before locks existed among them) so a gateway fails closed, and each set carries appliedAt. The
+// gateway's signing of its requests is not on this wire. ADDITIVE: every earlier wire is unchanged.
+version = '1.5.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.

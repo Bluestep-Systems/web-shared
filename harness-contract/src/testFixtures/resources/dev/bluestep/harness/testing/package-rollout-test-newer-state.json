@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"DEFERRED","refusals":[{"code":"RATE_LIMITED","message":"m"}],"sets":[{"set":"audit","verdict":"SKIPPED","digest":[],"changes":[],"refusals":[],"retryAfter":30}],"note":"x"}
