@@ -64,8 +64,9 @@ plugins {
 // B6P-Contract: 1.5.0: the tenant-free package check (POST /harness/package-check: repo, commit, extra tags; state
 // PASSED / FAILED and findings), the consumers (GET /harness/package-consumers?package=, per namespace: each tenant's
 // sets with the requirement as stated, locked commit and version, how it is taken, and the basis apply), and the rollout
-// test and apply (POST /harness/package-rollout/{tenantId}/test and .../apply, as the acting global user: the package,
-// the pending commit, extra tags, and the sets, absent meaning every set that runs it; a verdict per set, a state per
+// test and apply (POST /harness/package-rollout/{tenantId}/test and .../apply, as the acting global user: the package
+// (HarnessPackageName: the marketplace name rule without the b6p- prefix), the gateway's rolloutId, extra tags as (tag, commit) pairs,
+// the pending commit, and the sets, absent meaning every set that runs it; a verdict per set, a state per
 // tenant). Refusal codes include DRIFTED, VERSION_CONFLICT, ACTING_USER_UNKNOWN, NOT_PERMITTED, UNAVAILABLE, STALE.
 // Package dev.bluestep.harness.dto.packagerollout (it reuses 1.2.0's HarnessActingUser, HarnessRepoName and
 // HarnessCommitSha); HarnessPaths PACKAGE_ROLLOUT, ROLLOUT_*, PACKAGE_CHECK, PACKAGE_CONSUMERS, PACKAGE_PARAM; fixtures

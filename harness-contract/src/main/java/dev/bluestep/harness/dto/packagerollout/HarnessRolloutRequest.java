@@ -5,7 +5,6 @@ import java.util.Objects;
 
 import dev.bluestep.harness.dto.packagepromotion.HarnessActingUser;
 import dev.bluestep.harness.dto.packagepromotion.HarnessCommitSha;
-import dev.bluestep.harness.dto.packagepromotion.HarnessRepoName;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -20,18 +19,22 @@ import jakarta.validation.constraints.NotNull;
  * and tags given, not on the repository's refs, which have not moved yet.</p>
  *
  * @param actingUser the global user the operation runs as
- * @param pkg        the package repository
+ * @param pkg        the package repository, by the marketplace's own name rule
  * @param commit     the pending commit the package moves to
- * @param extraTags  the version tags the push adds, each pointing at the commit, which a range requirement may take;
- *                   empty when it adds none
+ * @param extraTags  the version tags the push adds, each with the commit it points at (not necessarily the pending
+ *                   one), which a range requirement may take; empty when it adds none
  * @param sets       the sets to move; empty means every set of the tenant that runs the package
+ * @param rolloutId  the gateway's id of the push (its pending id), opaque to web, which logs it and writes it in the
+ *                  commit message of each schema history entry the apply makes, so a set's history says which push
+ *                  moved it
  */
 public record HarnessRolloutRequest(
 		@NotNull @Valid HarnessActingUser actingUser,
-		@NotNull @Valid HarnessRepoName pkg,
+		@NotNull @Valid HarnessPackageName pkg,
 		@NotNull @Valid HarnessCommitSha commit,
-		@NotNull List<@Valid @NotNull HarnessPackageTag> extraTags,
-		@NotNull List<@Valid @NotNull HarnessSetName> sets) {
+		@NotNull List<@Valid @NotNull HarnessPackageTagAt> extraTags,
+		@NotNull List<@Valid @NotNull HarnessSetName> sets,
+		@NotNull @Valid HarnessRolloutId rolloutId) {
 
 	/** Requires every component, and copies the lists. */
 	public HarnessRolloutRequest {
@@ -39,6 +42,7 @@ public record HarnessRolloutRequest(
 		Objects.requireNonNull(pkg, "pkg");
 		Objects.requireNonNull(commit, "commit");
 		extraTags = List.copyOf(extraTags);
+		Objects.requireNonNull(rolloutId, "rolloutId");
 		sets = List.copyOf(sets);
 	}
 }

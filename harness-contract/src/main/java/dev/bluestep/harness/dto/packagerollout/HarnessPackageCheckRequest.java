@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Objects;
 
 import dev.bluestep.harness.dto.packagepromotion.HarnessCommitSha;
-import dev.bluestep.harness.dto.packagepromotion.HarnessRepoName;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,14 +12,14 @@ import jakarta.validation.constraints.NotNull;
  * repository, as it would be if pushed. Tenant-free and without an acting user: any web in the namespace can answer,
  * and nothing is written.
  *
- * @param repo      the package repository
+ * @param repo      the package repository, by the marketplace's own name rule
  * @param commit    the commit to check, which web reads from the repository
- * @param extraTags the version tags the push would add, each pointing at the commit; empty when it adds none
+ * @param extraTags the version tags the push would add, each with the commit it points at (not necessarily the one checked); empty when it adds none
  */
 public record HarnessPackageCheckRequest(
-		@NotNull @Valid HarnessRepoName repo,
+		@NotNull @Valid HarnessPackageName repo,
 		@NotNull @Valid HarnessCommitSha commit,
-		@NotNull List<@Valid @NotNull HarnessPackageTag> extraTags) {
+		@NotNull List<@Valid @NotNull HarnessPackageTagAt> extraTags) {
 
 	/** Requires every component, and copies the list. */
 	public HarnessPackageCheckRequest {

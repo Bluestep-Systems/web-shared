@@ -3,7 +3,6 @@ package dev.bluestep.harness.dto.packagerollout;
 import java.util.List;
 import java.util.Objects;
 
-import dev.bluestep.harness.dto.packagepromotion.HarnessRepoName;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -16,7 +15,7 @@ import jakarta.validation.constraints.NotNull;
  * @param tenants every tenant of the namespace that runs it, each with its sets
  */
 public record HarnessPackageConsumers(
-		@NotNull @Valid HarnessRepoName pkg,
+		@NotNull @Valid HarnessPackageName pkg,
 		@NotNull List<@Valid @NotNull HarnessConsumerTenant> tenants) {
 
 	/** Requires the package, and copies the list so an answer cannot change once built. */

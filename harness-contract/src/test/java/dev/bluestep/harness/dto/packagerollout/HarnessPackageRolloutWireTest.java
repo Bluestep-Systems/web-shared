@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import dev.bluestep.harness.HarnessPaths;
 import dev.bluestep.harness.dto.packagepromotion.HarnessActingUser;
 import dev.bluestep.harness.dto.packagepromotion.HarnessCommitSha;
-import dev.bluestep.harness.dto.packagepromotion.HarnessRepoName;
 import dev.bluestep.harness.testing.HarnessWireSamples;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -65,10 +64,11 @@ class HarnessPackageRolloutWireTest {
 		HarnessRolloutRequest request = MAPPER.readValue(HarnessWireSamples.PACKAGE_ROLLOUT_REQUEST.json(),
 			HarnessRolloutRequest.class);
 		assertThat(request.actingUser()).isEqualTo(new HarnessActingUser(222_222L, 4242L));
-		assertThat(request.pkg()).isEqualTo(new HarnessRepoName("b6p-audit-api-v2"));
+		assertThat(request.pkg()).isEqualTo(new HarnessPackageName("b6p-audit-api-v2"));
 		assertThat(request.commit().value()).isEqualTo("c".repeat(40));
-		assertThat(request.extraTags()).containsExactly(new HarnessPackageTag("v0.2.0"));
-		assertThat(request.extraTags().get(0).version()).isEqualTo(new HarnessPackageVersion("0.2.0"));
+		assertThat(request.extraTags()).containsExactly(new HarnessPackageTagAt(new HarnessPackageTag("v0.2.0"), new HarnessCommitSha("c".repeat(40))));
+		assertThat(request.rolloutId()).isEqualTo(new HarnessRolloutId("push-7f3a9c"));
+		assertThat(request.extraTags().get(0).tag().version()).isEqualTo(new HarnessPackageVersion("0.2.0"));
 		assertThat(request.sets()).isEmpty();
 		HarnessRolloutRequest named = MAPPER.readValue(HarnessWireSamples.PACKAGE_ROLLOUT_REQUEST_SETS.json(),
 			HarnessRolloutRequest.class);
@@ -108,6 +108,15 @@ class HarnessPackageRolloutWireTest {
 		assertThat(new HarnessSetName("a".repeat(200)).value()).hasSize(200);
 		String bad = HarnessWireSamples.PACKAGE_ROLLOUT_REQUEST.json().replace("v0.2.0", "latest");
 		assertThatThrownBy(() -> MAPPER.readValue(bad, HarnessRolloutRequest.class)).hasMessageContaining("version tag");
+		for (String badName : List.of("B6p-a", "-a", "a-", "a..b", "a.git", "a.wiki", "", "a b", "a".repeat(101))) {
+			assertThatThrownBy(() -> new HarnessPackageName(badName)).as(badName).isInstanceOf(IllegalArgumentException.class);
+		}
+		for (String good : List.of("a", "b6p-x", "audit.v2_x", "a".repeat(100))) {
+			assertThat(new HarnessPackageName(good).value()).isEqualTo(good);
+		}
+		for (String badId : List.of("", " ", "a/b", "a".repeat(65))) {
+			assertThatThrownBy(() -> new HarnessRolloutId(badId)).as(badId).isInstanceOf(IllegalArgumentException.class);
+		}
 	}
 
 	@Test
@@ -199,8 +208,8 @@ class HarnessPackageRolloutWireTest {
 		assertThat(VALIDATOR.validate(new HarnessConsumerSet(audit, set.requirement(), List.of(), sha,
 			List.of(new HarnessPackageVersion("1.0.0"), new HarnessPackageVersion("1.0.1")), HarnessTaken.DIRECT, sha))).isNotEmpty();
 		assertThat(VALIDATOR.validate(new HarnessConsumerTenant("U1", List.of()))).isNotEmpty();
-		assertThatThrownBy(() -> new HarnessRolloutRequest(new HarnessActingUser(222_222L, 1L), new HarnessRepoName("b6p-a"),
-			sha, java.util.Arrays.asList((HarnessPackageTag) null), List.of())).isInstanceOf(NullPointerException.class);
+		assertThatThrownBy(() -> new HarnessRolloutRequest(new HarnessActingUser(222_222L, 1L), new HarnessPackageName("a"),
+			sha, java.util.Arrays.asList((HarnessPackageTagAt) null), List.of(), new HarnessRolloutId("r"))).isInstanceOf(NullPointerException.class);
 	}
 
 	@Test
