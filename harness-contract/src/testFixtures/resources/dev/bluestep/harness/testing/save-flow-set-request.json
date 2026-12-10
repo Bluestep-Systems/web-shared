@@ -1,0 +1,1 @@
+{"actingUser":{"userClassid":222222,"userSeqnum":4242},"unitId":"111000___7","expectedVersion":12,"saveFlow":[{"inheritsTrack":true,"track":[],"scope":[{"allOutcomes":false,"outcomes":["refused","failed","slow"],"slowMs":[1500],"allForms":true,"forms":[]}],"control":{"maxNewEntries":[1],"maxChainDepth":[],"formulaTimeoutMs":[]},"retentionDays":[]}]}
