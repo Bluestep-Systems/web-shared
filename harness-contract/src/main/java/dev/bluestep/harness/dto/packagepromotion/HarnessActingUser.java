@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Positive;
  * account in the tenant (a {@code User} key with the negated seqnum, as for the organization-administrator grant)
  * and runs the operation as it, so tenant rights and the schema history audit belong to the real person. Since 1.4.0
  * also the actor of the save flow settings write ({@code dev.bluestep.harness.dto.saveflow.HarnessSetSaveFlowRequest}).
+ * Also the user of the repositories writes' actor ({@code dev.bluestep.harness.dto.repositories.HarnessRepositoryActor}),
+ * which adds the role and reseller the gateway held them to.
  *
  * @param userClassid the global user's class id, 222222
  * @param userSeqnum  the global user's sequence number, positive, as web-global allocates it

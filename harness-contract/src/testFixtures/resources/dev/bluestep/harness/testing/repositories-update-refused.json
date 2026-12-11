@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"REFUSED","repository":[],"refusal":[{"code":"GITSITE_REFERENCES","field":[],"message":"A Custom App deploys from this repository, so it can't be renamed."}]}

@@ -169,6 +169,49 @@ public final class HarnessPaths {
 	public static final String SAVE_FLOW_UNIT_PARAM = "unit";
 
 	/**
+	 * The segment of the repositories operations (CU-1k5g91bv3nv, Console Repositories): {@code /harness/repositories/{tenantId}/}
+	 * and an operation segment below. For BlueStep super users and reseller users in Console, whose scope web-global
+	 * re-derives from the organization id on every call: a tenant's forge repositories joined to its records, their
+	 * trees and files, and its general repositories' management. A web that offers the version introducing them in its
+	 * handshake serves them. Shapes in {@code dev.bluestep.harness.dto.repositories}.
+	 */
+	public static final String REPOSITORIES = "repositories";
+
+	/** {@code GET .../segments}: each kind's counts; answer {@code HarnessRepositorySegments}. */
+	public static final String REPOSITORIES_SEGMENTS = "segments";
+
+	/**
+	 * {@code POST .../list}: one page of one kind's repositories; body {@code HarnessRepositoryListRequest}, answer
+	 * {@code HarnessRepositoryPage}. A read (POST for its typed body), so no acting user.
+	 */
+	public static final String REPOSITORIES_LIST = "list";
+
+	/** {@code POST .../tree}: body {@code HarnessRepositoryTreeRequest}, answer {@code HarnessRepositoryTree}. */
+	public static final String REPOSITORIES_TREE = "tree";
+
+	/** {@code POST .../file}: body {@code HarnessRepositoryFileRequest}, answer {@code HarnessRepositoryFileLookup}. */
+	public static final String REPOSITORIES_FILE = "file";
+
+	/**
+	 * {@code POST .../blob}: body {@code HarnessRepositoryFileRequest}, answer the blob's raw bytes, streamed as
+	 * {@code application/octet-stream} with {@code nosniff} (never JSON); the status codes are on
+	 * {@code HarnessRepositoryFileLookup}.
+	 */
+	public static final String REPOSITORIES_BLOB = "blob";
+
+	/** {@code POST .../create}: body {@code HarnessCreateGeneralRepositoryRequest}, answer {@code HarnessRepositoryWriteOutcome}. */
+	public static final String REPOSITORIES_CREATE = "create";
+
+	/** {@code POST .../update}: body {@code HarnessUpdateGeneralRepositoryRequest}, answer {@code HarnessRepositoryWriteOutcome}. */
+	public static final String REPOSITORIES_UPDATE = "update";
+
+	/** {@code POST .../delete}: body {@code HarnessDeleteGeneralRepositoryRequest}, answer {@code HarnessRepositoryWriteOutcome}. */
+	public static final String REPOSITORIES_DELETE = "delete";
+
+	/** {@code POST .../deploy-gitsite}: body {@code HarnessDeployGitSiteRequest}, answer {@code HarnessDeployGitSiteOutcome}. */
+	public static final String REPOSITORIES_DEPLOY_GITSITE = "deploy-gitsite";
+
+	/**
 	 * A tenant id as the harness takes it: {@code U} and a positive number without leading zeros, as web names a
 	 * tenant's schema. Anything else is a {@code 400}.
 	 */

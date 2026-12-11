@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"FOUND","segments":[{"kind":"GENERAL","total":3,"needsAttention":1},{"kind":"SCRIPT","total":4,"needsAttention":2},{"kind":"KNOWLEDGE_BASE","total":2,"needsAttention":0},{"kind":"COMPONENT","total":1,"needsAttention":0},{"kind":"SCHEMA_HISTORY","total":1,"needsAttention":0}]}
