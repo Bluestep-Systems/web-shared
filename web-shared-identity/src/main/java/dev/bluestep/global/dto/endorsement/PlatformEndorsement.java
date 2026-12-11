@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 /**
  * The platform endorsements web's code knows (from 6.16.0): one constant per constant of the monolith's
- * {@code myassn.security.Endorsement} (web {@code fcc0ad68f3}, 23 ids), which a web test pins to this list; and from
+ * {@code myassn.security.Endorsement} (web {@code c5db0392dc}, 26 ids), which a web test pins to this list; and from
  * 6.22.0 the ids web-shared adds that the monolith does not know ({@link #WEB_SHARED_ONLY}: {@link #CONSOLE_ACCESS}).
  * The monolith stores and signs in with any token as free text ({@code User.delimitedStringToSet}, no enum parse), so
  * an id of web-shared's own survives its edit form and sign-in unchanged and opens no gate there.
@@ -27,6 +27,10 @@ import java.util.stream.Stream;
  * <p><b>Implications are hints.</b> {@link #impliedBy()} names the endorsements that also open this one's gate in the
  * monolith ({@code EndorsementGate}: {@code CUSTOM_TECH} grants to ENGINEER, UBERTECH or TECH). Each id is still
  * stored, and granted, on its own.</p>
+ *
+ * <p><b>The {@code GRANT_} ids are grant rights</b> (from 6.43.0): each lets its holder, a global user, give one other
+ * endorsement to a tenant's users and take it away, and nothing else. No grant right grants another, so a holder
+ * cannot pass theirs on.</p>
  *
  * <p>Labels and groups: U-PLAN §2.2 as Brendan approved it (2026-11-19); a marker with no drafted label is labelled
  * with its id. Descriptions follow the monolith's javadoc where it has one.</p>
@@ -54,6 +58,15 @@ public enum PlatformEndorsement {
 	 */
 	CONSOLE_ACCESS("Console access", EndorsementGroup.ADMINISTRATION,
 			"Temporary gate on the Console: a fleet super reaches it only holding this, while the gateway requires it."),
+	GRANT_ENDPOINT("Grant Endpoints to tenant users", EndorsementGroup.ADMINISTRATION,
+			"Adding the Endpoints endorsement to a tenant user, or removing it, and no other endorsement. Honoured on"
+					+ " global identities only."),
+	GRANT_GIT_GENERAL("Grant git repos to tenant users", EndorsementGroup.ADMINISTRATION,
+			"Adding the Tenant git repos endorsement to a tenant user, or removing it, and no other endorsement."
+					+ " Honoured on global identities only."),
+	GRANT_KNOWLEDGE_BASE("Grant knowledge bases to tenant users", EndorsementGroup.ADMINISTRATION,
+			"Adding the Tenant knowledge bases endorsement to a tenant user, or removing it, and no other endorsement."
+					+ " Honoured on global identities only."),
 
 	AITOOLS("AI tools", EndorsementGroup.CAPABILITIES,
 			"The MCP transport, AI chat and the surfaces that advertise them. Honoured on global identities only."),

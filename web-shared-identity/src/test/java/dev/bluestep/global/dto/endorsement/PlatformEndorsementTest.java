@@ -16,13 +16,14 @@ import org.junit.jupiter.api.Test;
 class PlatformEndorsementTest {
 
 	/**
-	 * web's {@code myassn.security.Endorsement} at fcc0ad68f3, in its own (alphabetical) order. A web test pins the
+	 * web's {@code myassn.security.Endorsement} at c5db0392dc, in its own (alphabetical) order. A web test pins the
 	 * monolith's enum to this catalog; this pins the catalog to what was read there.
 	 */
 	static final List<String> WEB_ENUM = List.of("AITOOLS", "AI_PRICING", "AL_TECH", "ALLOW_SCRIPT_INJECTION",
 			"BLUESTEP_CORP", "CLIENT_ENDORSE", "COMMUNITYCC", "ENGINEER", "ENDPOINT", "ENDORSE", "FEEDBACK_TRIAGE",
-			"FORMHISTORY", "GIT_FULL", "GIT_GENERAL", "GLOBALUSERS", "KNOWLEDGE_BASE", "LOG_VIEWER",
-			"NOTBLUESTEPEMPLOYEE", "ONE_SITE_ENGINEER", "ORG_LOGS", "TABLE_PARTITIONING", "TECH", "UBERTECH");
+			"FORMHISTORY", "GIT_FULL", "GIT_GENERAL", "GLOBALUSERS", "GRANT_ENDPOINT", "GRANT_GIT_GENERAL",
+			"GRANT_KNOWLEDGE_BASE", "KNOWLEDGE_BASE", "LOG_VIEWER", "NOTBLUESTEPEMPLOYEE", "ONE_SITE_ENGINEER",
+			"ORG_LOGS", "TABLE_PARTITIONING", "TECH", "UBERTECH");
 
 	@Test
 	@DisplayName("one constant per monolith constant, in a stable catalog order grouped as the groups are ordered")
@@ -35,7 +36,7 @@ class PlatformEndorsementTest {
 		assertFalse(PlatformEndorsement.monolithCatalog().contains(PlatformEndorsement.CONSOLE_ACCESS));
 		assertTrue(PlatformEndorsement.catalog().contains(PlatformEndorsement.CONSOLE_ACCESS));
 		assertEquals(List.of("ENGINEER", "UBERTECH", "TECH", "ENDORSE", "GLOBALUSERS", "CLIENT_ENDORSE",
-				"CONSOLE_ACCESS", "AITOOLS",
+				"CONSOLE_ACCESS", "GRANT_ENDPOINT", "GRANT_GIT_GENERAL", "GRANT_KNOWLEDGE_BASE", "AITOOLS",
 				"AI_PRICING", "ORG_LOGS", "LOG_VIEWER", "FEEDBACK_TRIAGE", "KNOWLEDGE_BASE", "GIT_GENERAL", "GIT_FULL",
 				"ENDPOINT", "TABLE_PARTITIONING", "FORMHISTORY", "ONE_SITE_ENGINEER", "ALLOW_SCRIPT_INJECTION",
 				"NOTBLUESTEPEMPLOYEE", "BLUESTEP_CORP", "AL_TECH", "COMMUNITYCC"),

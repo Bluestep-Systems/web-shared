@@ -1105,7 +1105,17 @@ bluestepLibrary {
 // One TIGHTENING, in web-global and under every tag, bodyless older calls included: a password reset sent to another
 // fleet super needs ENDORSE.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_42_0) with the gateway built on it, then bluestep-net.
-version = '6.42.0'
+// 6.43.0 catalogs the grant rights (CU-1k5g91bv18n, umbrella CU-1k5g91bv18h): an endorsement whose holder may give one
+// other endorsement to a tenant's users, and no more. ADDITIVE, source- and wire-compatible:
+//   * PlatformEndorsement gains GRANT_ENDPOINT, GRANT_GIT_GENERAL and GRANT_KNOWLEDGE_BASE (ADMINISTRATION, after
+//     CONSOLE_ACCESS). web's enum carries all three, so they are in monolithCatalog().
+//   * No new class and no new wire member: an endorsement is a string on the wire. An older reader that meets one as a
+//     held id shows that account's endorsements as unavailable; an older web-global keeps a stored one as an
+//     unrecognized token and refuses to grant it.
+// A MINOR. RELEASE ORDER: this artifact, then web-global with the gateway built on it (its vectors fixture's all-ids
+// case and the gateway's EndorsementId enum both list the catalog), then bluestep-net. web needs no release of it: the
+// rights are web's own constants, and a web without them keeps a stored one as free text that opens no gate.
+version = '6.43.0'
 
 repositories {
     mavenLocal()
