@@ -51,7 +51,8 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		WRITES_DISABLED,
 		/**
 		 * 403 (6.20.0): the acting account's own endorsements, read fresh, do not include ENDORSE. Changing another
-		 * account's endorsements needs it, as in the monolith.
+		 * account's endorsements needs it, as in the monolith. From web-global's 6.42.0 release, under every
+		 * tag, also a password reset sent to another fleet super (CU-1k5g91buy2y).
 		 */
 		ENDORSE_REQUIRED,
 		/** 422 (6.20.0): an id the change asks the account to hold is not a catalog endorsement. */
@@ -71,7 +72,8 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * acting account's stored endorsements do not decrypt to text, or the new value did not read back as written.
 		 * Also a disable of an enabled fleet super with stored endorsements when no other enabled fleet super's
 		 * endorsements read as holding ENDORSE: without that proof of a remaining holder (and of the key), it might be
-		 * the last holder, whatever its own value reads as. Nothing was written.
+		 * the last holder, whatever its own value reads as. Nothing was written. From web-global's 6.42.0 release also a
+		 * password reset to another fleet super, when the acting account's endorsements cannot be read.
 		 */
 		ENDORSEMENTS_UNAVAILABLE,
 		/**
@@ -111,7 +113,10 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		AWAITING_INVITE_CONFIRMATION,
 		/**
 		 * 409 (6.33.0, CU-1k5g91btxz7): a password reset cannot be sent to this account: it is turned off, has no
-		 * confirmed address, or signs in only through single sign-on. The message says which.
+		 * confirmed address, or signs in only through single sign-on. From 6.42.0 an unconfirmed address is not refused
+		 * when the acting super confirms it ({@link ConsoleGlobalUserPasswordResetRequest#confirmsEmail}), unless the
+		 * account has no username to complete the reset with. An account with no address is always refused: a caller tells
+		 * the two apart by {@link ConsoleGlobalUser#email} and {@link ConsoleGlobalUser#emailValidated}.
 		 */
 		RESET_NOT_OFFERED,
 		/**

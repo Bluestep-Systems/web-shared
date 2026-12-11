@@ -21,6 +21,9 @@
  *   <li>{@link ConsoleLinkedAccountUnlinkRequest} (from 6.22.0) unlinks one linked sign-in identity, named by its
  *       opaque {@link ConsoleLinkedAccount#id} in the path; {@link ConsoleLinkedAccountUnlinked} answers the account as
  *       it now stands and the {@link SignInMethod}s that remain.</li>
+ *   <li>{@link ConsoleGlobalUserPasswordResetRequest} (from 6.42.0) sends one account a password reset code, and says
+ *       whether the acting super confirms an address the account holder has not;
+ *       {@link ConsoleGlobalUserPasswordResetSent} (from 6.33.0) answers where it went.</li>
  * </ul>
  *
  * <h2>What never travels here</h2>
