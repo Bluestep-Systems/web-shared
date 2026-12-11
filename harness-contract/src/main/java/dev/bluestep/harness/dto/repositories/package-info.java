@@ -27,9 +27,13 @@
  * that tenant and kind would not carry, so an id copied from another tenant addresses at most a repository of the same
  * name in the path's tenant, which the caller's scope already holds.</p>
  *
+ * <p>No row, id or read reaches the fleet-wide marketplace org: a {@code MARKETPLACE}-mode script's row is about its
+ * tenant's own {@code -system} repository, never the package repository it runs from.</p>
+ *
  * <p><b>Validation</b> is shared code: {@link dev.bluestep.harness.dto.repositories.HarnessRepositoryRules} holds web's
  * rules for shas, refs, paths, general repository names and ids, which the request records apply as Bean Validation
- * constraints and both sides may call directly.</p>
+ * constraints and both sides may call directly. Answers carry what the forge and git hold under looser display rules
+ * (a path with a CR in it, a branch named {@code fix#12}): such a value lists, but a request may not name it.</p>
  *
  * <p>Null-marked: every type in this package is non-null unless explicitly annotated
  * {@link org.jspecify.annotations.Nullable}. Nothing on this wire is absent: a value that may be missing is a list of

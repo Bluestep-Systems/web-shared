@@ -22,10 +22,12 @@ import jakarta.validation.constraints.Size;
  *
  * @param kind   the kind to list; never UNKNOWN in a request
  * @param search at most one element, plain text matched case-insensitively against the name, the record's name and
- *               its context ({@link HarnessRepositoryRules#SEARCH_PATTERN}); empty for every row
+ *               its context ({@link HarnessRepositoryRules#SEARCH_PATTERN}; web escapes {@code %} and {@code _}
+ *               before any SQL {@code LIKE}); empty for every row
  * @param first  at most one element, the page size from 1 to {@value #MAX_FIRST}; empty for {@value #DEFAULT_FIRST}
- * @param after  at most one element, a cursor web issued for the same kind and search, to resume after; empty to
- *               start at the first row
+ * @param after  at most one element, a cursor web issued for the same tenant, kind and search, to resume after;
+ *               empty to start at the first row. Untrusted: web honours it only for what it was issued for
+ *               ({@code CURSOR_INVALID} otherwise)
  */
 public record HarnessRepositoryListRequest(
 		@NotNull HarnessRepositoryKind kind,

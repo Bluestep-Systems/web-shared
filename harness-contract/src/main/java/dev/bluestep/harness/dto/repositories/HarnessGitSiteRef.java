@@ -1,5 +1,6 @@
 package dev.bluestep.harness.dto.repositories;
 
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.validation.constraints.NotBlank;
@@ -12,20 +13,21 @@ import jakarta.validation.constraints.Size;
  *
  * @param id   web's key text of the site, {@code <classid>___<seqnum>} ({@link HarnessRepositoryRules#SITE_ID_PATTERN})
  * @param name the site's name
- * @param host the host it serves on, lower case, no scheme or port
+ * @param host at most one element, the host it serves on, lower case, no scheme or port; empty for a site with no
+ *             domain (web lets a site have none), which still lists and still takes a deploy
  */
 public record HarnessGitSiteRef(
 		@NotNull @Pattern(regexp = HarnessRepositoryRules.SITE_ID_PATTERN) String id,
 		@NotBlank @Size(max = 200) String name,
-		@NotNull @Size(max = 253) @Pattern(regexp = HOST_PATTERN) String host) {
+		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HOST_PATTERN) String> host) {
 
-	/** A DNS host name: dot-separated labels of lowercase letters, digits and inner {@code -}. */
-	public static final String HOST_PATTERN = "^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$";
+	/** A DNS host name ({@link HarnessRepositoryRules#HOST}), the whole value. */
+	public static final String HOST_PATTERN = "^" + HarnessRepositoryRules.HOST + "$";
 
-	/** Requires every component; the constraints are Bean Validation's to check. */
+	/** Requires every component, and copies the list so a site cannot change once built. */
 	public HarnessGitSiteRef {
 		Objects.requireNonNull(id, "id");
 		Objects.requireNonNull(name, "name");
-		Objects.requireNonNull(host, "host");
+		host = List.copyOf(Objects.requireNonNull(host, "host"));
 	}
 }

@@ -30,16 +30,21 @@ import jakarta.validation.constraints.Size;
  * @param recordContext  at most one element, where the record lives: for a script, its unit and form or report
  * @param knowledgeBaseId at most one element, web's id of the registered knowledge base, for a
  *                       {@link HarnessRepositoryKind#KNOWLEDGE_BASE} row with a record
- * @param publishMode    at most one element, the script's publish mode; empty for every other kind
- * @param cloneUrl       at most one element, the {@code https} clone URL on the tenant's primary domain; empty for
+ * @param publishMode    at most one element, the script's publish mode; empty for every other kind. A
+ *                       {@code MARKETPLACE} script's row is its tenant's {@code -system} repository (normally
+ *                       absent, so ORPHAN or simply no row), never the marketplace package's repository: no row, id or
+ *                       read reaches the fleet-wide marketplace org
+ * @param cloneUrl       at most one element, the {@code https} clone URL on the tenant's primary domain
+ *                       ({@link HarnessRepositoryRules#CLONE_URL_PATTERN}: no userinfo, query or fragment); empty for
  *                       schema history (no git route serves it) and a row with no repository
  * @param defaultBranch  at most one element, the branch {@code HEAD} names (on an empty repository, one with no commits
- *                       yet)
+ *                       yet), as the forge holds it ({@link HarnessRepositoryRules#DISPLAY_REF_PATTERN})
  * @param empty          at most one element, whether the repository has no commits; empty when the forge said nothing
  * @param updatedAt      at most one element, the forge's last-update time
  * @param commitCount    at most one element, commits on the default branch; for schema history, the number of applies
  * @param health         how it and the tenant's records agree; UNKNOWN only as a reader's binding of a newer one
- * @param gitSites       the GitSites deploying from it ({@code forge:<name>}); empty for every kind but general
+ * @param gitSites       the GitSites deploying from it ({@code forge:<name>}), at most {@value #MAX_GIT_SITES}; empty
+ *                       for every kind but general
  */
 public record HarnessRepository(
 		@NotNull @Valid HarnessRepositoryId id,
@@ -50,13 +55,16 @@ public record HarnessRepository(
 		@NotNull @Size(max = 1) List<@NotBlank @Size(max = MAX_TEXT) String> recordContext,
 		@NotNull @Size(max = 1) List<@NotNull UUID> knowledgeBaseId,
 		@NotNull @Size(max = 1) List<@NotNull HarnessScriptPublishMode> publishMode,
-		@NotNull @Size(max = 1) List<@NotNull @Size(max = 2048) @Pattern(regexp = "^https://\\S+$") String> cloneUrl,
-		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.REF_PATTERN) String> defaultBranch,
+		@NotNull @Size(max = 1) List<@NotNull @Size(max = 2048) @Pattern(regexp = HarnessRepositoryRules.CLONE_URL_PATTERN) String> cloneUrl,
+		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.DISPLAY_REF_PATTERN) String> defaultBranch,
 		@NotNull @Size(max = 1) List<@NotNull Boolean> empty,
 		@NotNull @Size(max = 1) List<@NotNull Instant> updatedAt,
 		@NotNull @Size(max = 1) List<@NotNull @PositiveOrZero Long> commitCount,
 		@NotNull HarnessRepositoryHealth health,
-		@NotNull List<@Valid @NotNull HarnessGitSiteRef> gitSites) {
+		@NotNull @Size(max = MAX_GIT_SITES) List<@Valid @NotNull HarnessGitSiteRef> gitSites) {
+
+	/** The most GitSites one row names. */
+	public static final int MAX_GIT_SITES = 100;
 
 	/** The longest record name or context. */
 	public static final int MAX_TEXT = 500;

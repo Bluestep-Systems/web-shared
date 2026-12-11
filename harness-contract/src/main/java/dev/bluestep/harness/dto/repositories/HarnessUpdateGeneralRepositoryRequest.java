@@ -10,8 +10,11 @@ import jakarta.validation.constraints.Size;
 
 /**
  * The body of {@code POST /harness/repositories/{tenantId}/update}: rename a general repository and/or move its default
- * branch, in that order, as web's {@code GitController.update} does (a rename that succeeds and a branch move that then
- * fails leaves the repository renamed, and the answer says so by carrying it as it ended up).
+ * branch, all or nothing. web checks every part before writing anything: the new name is valid and free, the branch
+ * exists (in the repository as it is now, under its current name), and no GitSite blocks a rename. Only when every
+ * check passes does it rename and/or move the branch. So {@code REFUSED} always means nothing was written, and
+ * {@code CHANGED} carries no refusal. (web's own {@code GitController.update} renames first and may leave a rename
+ * behind a failed branch move; this operation does not.)
  *
  * <p>A rename is refused {@code GITSITE_REFERENCES} while a GitSite deploys from the repository, and
  * {@code NAME_TAKEN} when the new name is occupied or another repository's redirect; a default-branch move is never

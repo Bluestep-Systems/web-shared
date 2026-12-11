@@ -25,7 +25,8 @@ import jakarta.validation.constraints.Size;
  *
  * @param tenant    the tenant asked about, {@code U<number>}
  * @param state     what web found; UNKNOWN only as a reader's binding of a newer one
- * @param ref       one element with {@code FOUND}, the ref read (the default branch's name when the request named none)
+ * @param ref       one element with {@code FOUND}, the ref read (the default branch's name, as the forge holds it, when
+ *                  the request named none; {@link HarnessRepositoryRules#DISPLAY_REF_PATTERN})
  * @param commit    one element with {@code FOUND}, the commit the ref named, so a later read can pin it
  * @param entries   the files, sorted by path, at most {@value #MAX_ENTRIES}
  * @param truncated whether files were cut
@@ -33,7 +34,7 @@ import jakarta.validation.constraints.Size;
 public record HarnessRepositoryTree(
 		@NotNull @Pattern(regexp = HarnessPaths.TENANT_ID_PATTERN) String tenant,
 		@NotNull HarnessRepositoryReadState state,
-		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.REF_PATTERN) String> ref,
+		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.DISPLAY_REF_PATTERN) String> ref,
 		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.SHA_PATTERN) String> commit,
 		@NotNull @Size(max = MAX_ENTRIES) List<@Valid @NotNull HarnessRepositoryTreeEntry> entries,
 		boolean truncated) {

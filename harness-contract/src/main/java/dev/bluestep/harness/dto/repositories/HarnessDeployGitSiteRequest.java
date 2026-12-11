@@ -18,7 +18,11 @@ import jakarta.validation.constraints.Size;
  *
  * <p>Exactly one of {@code siteId} and {@code siteName}. A site id web resolves only in the path's tenant: one of
  * another tenant, or no GitSite, is {@code NOT_FOUND}. An empty repository is refused {@code REPOSITORY_EMPTY}; a ref
- * naming no branch, tag or commit of it is refused {@code INVALID_REQUEST} on {@code ref}.</p>
+ * naming no branch, tag or commit of it is refused {@code INVALID_REQUEST} on {@code ref}. A site with no domain takes
+ * a deploy like any other.</p>
+ *
+ * <p>web takes {@code indexPath} exactly as sent: it never URL-decodes, case-folds or normalises it (no {@code %2e},
+ * no {@code \} as a separator), so what passes {@link HarnessRepositoryRules#PATH_PATTERN} is what the site serves.</p>
  *
  * @param actor     who it runs for
  * @param name      the general repository's name ({@link HarnessRepositoryRules#GENERAL_NAME_PATTERN})

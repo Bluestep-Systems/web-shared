@@ -29,12 +29,47 @@ public final class HarnessRepositoryRules {
 	public static final int MAX_PATH_LENGTH = 4096;
 
 	/**
-	 * A path inside a repository: relative (no leading {@code /}), no empty segment ({@code //} or a trailing
-	 * {@code /}), no {@code .} or {@code ..} segment, and no NUL, C0 or C1 control character, DEL, or line or paragraph
-	 * separator; 1 to {@value #MAX_PATH_LENGTH} characters. Git itself never stores a path this refuses.
+	 * A path inside a repository, as a request names one: relative (no leading {@code /}), no empty segment ({@code //}
+	 * or a trailing {@code /}), no {@code .} or {@code ..} segment, and no NUL, C0 or C1 control character, DEL, or line
+	 * or paragraph separator; 1 to {@value #MAX_PATH_LENGTH} characters.
+	 *
+	 * <p>Stricter than git: git stores paths with tab, CR, LF, C1 characters or U+2028 (a macOS {@code Icon\r} file,
+	 * for one). Answers carry such paths as git holds them ({@link #DISPLAY_PATH_PATTERN}); a request may not name
+	 * them, so such a file shows in a tree but cannot be opened or downloaded through Console.</p>
 	 */
 	public static final String PATH_PATTERN = "(?s)^(?!/)(?!.*//)(?!.*/$)(?!(?:.*/)?\\.{1,2}(?:/|$))"
 		+ "[^\\x00-\\x1F\\x7F-\\x9F\\u2028\\u2029]{1,4096}$";
+
+	/**
+	 * A path as an answer carries it, whatever git holds: 1 to {@value #MAX_PATH_LENGTH} characters with no NUL (git
+	 * cannot store one). Shown to people, never fed back into a request without passing {@link #PATH_PATTERN}.
+	 */
+	public static final String DISPLAY_PATH_PATTERN = "(?s)^[^\\x00]{1,4096}$";
+
+	/** The longest ref an answer carries, in characters. */
+	public static final int MAX_DISPLAY_REF_LENGTH = 1024;
+
+	/**
+	 * A branch or tag name as an answer carries it, whatever the forge holds ({@code fix#12} and {@code mäin} are git
+	 * branches {@link #REF_PATTERN} refuses): 1 to {@value #MAX_DISPLAY_REF_LENGTH} characters with no NUL. A request
+	 * may name only what {@link #REF_PATTERN} takes.
+	 */
+	public static final String DISPLAY_REF_PATTERN = "(?s)^[^\\x00]{1,1024}$";
+
+	/**
+	 * A DNS host name, without anchors, for composing: dot-separated labels of lowercase letters, digits and inner
+	 * {@code -}, at most 253 characters.
+	 */
+	public static final String HOST = "(?=[a-z0-9.-]{1,253}(?![a-z0-9.-]))[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+		+ "(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*";
+
+	/**
+	 * A clone URL as an answer carries it: {@code https://}, a host by {@link #HOST}, an optional port, then a path with
+	 * no white space, control character, {@code @}, {@code ?} or {@code #}. So no userinfo (no
+	 * {@code https://user:TOKEN@host/...}), no query and no fragment can travel, and nothing secret is in a clone URL.
+	 */
+	public static final String CLONE_URL_PATTERN = "(?s)^https://" + HOST + "(?::[1-9][0-9]{0,4})?"
+		+ "(?:/[^\\s\\x00-\\x1F\\x7F-\\x9F@?#]*)?$";
 
 	/**
 	 * A general repository's name (web's {@code GitRoute.General.isValidName}): lowercase letters, digits, {@code .},
@@ -44,11 +79,16 @@ public final class HarnessRepositoryRules {
 	public static final String GENERAL_NAME_PATTERN = "(?s)^(?!.*\\.git$)(?![0-9]+___[0-9]+$)[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$";
 
 	/**
-	 * Any repository's name as the forge holds it (web's {@code ForgeRepo} baseline): one segment of 1 to 100 letters,
-	 * digits, {@code .}, {@code _} or {@code -}, never {@code .} or {@code ..}, never ending in {@code .git}. A name that
-	 * passes is one path segment and cannot address a resource outside its org.
+	 * Any repository's name as the forge holds it (web's {@code ForgeRepo} baseline, tightened): one segment of 1 to 100
+	 * letters, digits, {@code .}, {@code _} or {@code -}, never {@code .} or {@code ..}, never starting with {@code -},
+	 * never ending in {@code .git}, {@code .wiki}, {@code .rss} or {@code .atom}. A name that passes is one path segment
+	 * and cannot address a resource outside its org, nor read as an option.
+	 *
+	 * <p>Every name BlueStep makes passes (each namespace's own rule starts with a letter or digit); web leaves out of a
+	 * list, and of the counts, a repository someone made on the forge by hand whose name this refuses, since no id could
+	 * address it safely.</p>
 	 */
-	public static final String FORGE_NAME_PATTERN = "(?s)^(?!\\.{1,2}$)(?!.*\\.git$)[A-Za-z0-9._-]{1,100}$";
+	public static final String FORGE_NAME_PATTERN = "(?s)^(?!\\.{1,2}$)(?!-)(?!.*\\.(?:git|wiki|rss|atom)$)[A-Za-z0-9._-]{1,100}$";
 
 	/** The separator between a repository id's kind and its name; never a forge name character. */
 	public static final char ID_SEPARATOR = ':';
@@ -57,13 +97,14 @@ public final class HarnessRepositoryRules {
 	 * A repository id ({@link HarnessRepositoryId}): a kind's wire name (upper-case letters and {@code _}, so a newer
 	 * web's kind still binds), {@value #ID_SEPARATOR}, and a name by {@link #FORGE_NAME_PATTERN}.
 	 */
-	public static final String ID_PATTERN = "(?s)^[A-Z][A-Z_]{0,39}:(?!\\.{1,2}$)(?!.*\\.git$)[A-Za-z0-9._-]{1,100}$";
+	public static final String ID_PATTERN = "(?s)^[A-Z][A-Z_]{0,39}:(?!\\.{1,2}$)(?!-)(?!.*\\.(?:git|wiki|rss|atom)$)[A-Za-z0-9._-]{1,100}$";
 
 	/**
 	 * A GitSite's id as this wire names it: web's key text of the site, {@code <classid>___<seqnum>}, schema-free; web
-	 * resolves it in the path's tenant only.
+	 * resolves it in the path's tenant only. Each half is positive and bounded so it parses without overflow: the
+	 * class id at most 9 digits (an {@code int}), the seqnum at most 18 (a {@code long}).
 	 */
-	public static final String SITE_ID_PATTERN = "^[1-9][0-9]{0,9}___[1-9][0-9]{0,18}$";
+	public static final String SITE_ID_PATTERN = "^[1-9][0-9]{0,8}___[1-9][0-9]{0,17}$";
 
 	/** The longest name a new GitSite takes. */
 	public static final int MAX_SITE_NAME_LENGTH = 100;
@@ -76,11 +117,16 @@ public final class HarnessRepositoryRules {
 
 	/**
 	 * A list's search text: up to 200 characters with no control character, DEL, or line or paragraph separator. web
-	 * matches it as plain text, case-insensitively, never as a pattern.
+	 * matches it as plain text, case-insensitively, never as a pattern: where it uses SQL {@code LIKE}, it escapes
+	 * {@code %}, {@code _} and its escape character first, and binds the text as a parameter.
 	 */
 	public static final String SEARCH_PATTERN = "(?s)^[^\\x00-\\x1F\\x7F-\\x9F\\u2028\\u2029]{1,200}$";
 
-	/** A list cursor web issued: 1 to 512 characters of base64url, padding allowed. Opaque to every other reader. */
+	/**
+	 * A list cursor web issued: 1 to 512 characters of base64url, padding allowed. Opaque to every other reader, and
+	 * untrusted by web: web decodes it defensively, and honours it only for the tenant, kind and search it was issued
+	 * for ({@code CURSOR_INVALID} otherwise), so a cursor carries no reach of its own.
+	 */
 	public static final String CURSOR_PATTERN = "^[A-Za-z0-9_=-]{1,512}$";
 
 	/**

@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /**
  * web's answer to {@code GET /harness/repositories/{tenantId}/segments}: each kind's counts. {@code 200} for a valid
@@ -27,7 +28,10 @@ import jakarta.validation.constraints.Pattern;
 public record HarnessRepositorySegments(
 		@NotNull @Pattern(regexp = HarnessPaths.TENANT_ID_PATTERN) String tenant,
 		@NotNull HarnessRepositoryReadState state,
-		@NotNull List<@Valid @NotNull HarnessRepositorySegment> segments) {
+		@NotNull @Size(max = MAX_SEGMENTS) List<@Valid @NotNull HarnessRepositorySegment> segments) {
+
+	/** The most segments one answer carries, room for kinds a newer web adds. */
+	public static final int MAX_SEGMENTS = 32;
 
 	/** Every kind this contract knows, in order: what a {@code FOUND} answer carries a segment for. */
 	public static final List<HarnessRepositoryKind> KNOWN_KINDS = Stream.of(HarnessRepositoryKind.values())

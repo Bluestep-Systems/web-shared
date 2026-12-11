@@ -1,1 +1,1 @@
-{"tenant":"U9000000000001","state":"CHANGED","site":[{"id":"612001___5","name":"Member portal staging","host":"member-portal-staging.demo.example.com"}],"refusal":[]}
+{"tenant":"U9000000000001","state":"CHANGED","site":[{"id":"612001___5","name":"Member portal staging","host":["member-portal-staging.demo.example.com"]}],"refusal":[]}

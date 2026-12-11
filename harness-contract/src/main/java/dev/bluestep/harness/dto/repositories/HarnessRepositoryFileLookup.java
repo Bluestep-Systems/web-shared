@@ -19,9 +19,11 @@ import jakarta.validation.constraints.Size;
  * <p>The same body's {@code POST .../blob} answers the raw bytes instead: {@code 200} with
  * {@code Content-Type: application/octet-stream}, {@code Content-Length}, {@code X-Content-Type-Options: nosniff} and
  * {@code Cache-Control: no-store}; {@code 404} where this answer would be {@code TENANT_ABSENT} or {@code NOT_FOUND};
- * {@code 503} where it would be {@code FORGE_UNAVAILABLE}; {@code 413} for a blob over web's forge read limit. The
- * gateway serves them to the browser with {@code Content-Disposition: attachment} (a file name from the path's last
- * segment, encoded) and {@code nosniff}.</p>
+ * {@code 503} where it would be {@code FORGE_UNAVAILABLE}; {@code 413} for a blob over {@value #MAX_BLOB_BYTES} bytes.
+ * The gateway serves them to the browser with {@code Content-Disposition: attachment} and {@code nosniff}, refuses to
+ * relay more than {@value #MAX_BLOB_BYTES} bytes, and takes the file name from the path's last segment with Unicode
+ * format characters (category Cf: U+202E, U+200B, U+FEFF and the like) and control characters stripped, encoded as
+ * RFC 6266 {@code filename*}.</p>
  *
  * <p>State and content agree: only {@code FOUND} carries the file. States sent: {@code FOUND}, {@code TENANT_ABSENT},
  * {@code NOT_FOUND} (no such repository or blob, or an id web's listing would not carry), {@code FORGE_UNAVAILABLE}.</p>
@@ -34,6 +36,13 @@ public record HarnessRepositoryFileLookup(
 		@NotNull @Pattern(regexp = HarnessPaths.TENANT_ID_PATTERN) String tenant,
 		@NotNull HarnessRepositoryReadState state,
 		@NotNull @Size(max = 1) List<@Valid @NotNull HarnessRepositoryFile> file) {
+
+	/**
+	 * The largest blob the blob operation serves, in bytes: the forge's API limit (Forgejo's {@code [api]
+	 * DEFAULT_MAX_BLOB_SIZE}, 10 MiB, which BlueStep's forge leaves at its default). Over it the forge returns no
+	 * content (web's {@code BlobTooLargeException}), and web answers {@code 413}. Clone the repository for such a file.
+	 */
+	public static final long MAX_BLOB_BYTES = 10_485_760L;
 
 	/** Requires every component, and copies the list so an answer cannot change once built. */
 	public HarnessRepositoryFileLookup {

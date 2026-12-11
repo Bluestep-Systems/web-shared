@@ -61,7 +61,20 @@ class HarnessRepositoryRulesTest {
 		refuses(HarnessRepositoryRules::isPath, HarnessRepositoryRules.PATH_PATTERN, List.of("", "/", "/etc/passwd",
 			"//server/share", "..", "../x", "a/../b", "a/..", "./a", "a/./b", "a/.", ".", "a//b", "a/", "a\u0000b",
 			"a\u0000", "\u0000", "a\nb", "a\rb", "a\tb", "a\u001fb", "a\u007fb", "a\u0085b", "a\u009fb", "a b",
-			"a b", "a/\n../b", "x".repeat(4097), "../../U2-general/x"));
+			"a b", "a/\n../b", "x".repeat(4097), "../../U2-general/x", "assets/Icon\r"));
+	}
+
+	@Test
+	void anAnswersPathOrRefIsWhatGitHolds() {
+		accepts(s -> s.matches(HarnessRepositoryRules.DISPLAY_PATH_PATTERN), HarnessRepositoryRules.DISPLAY_PATH_PATTERN,
+			List.of("assets/Icon\r", "a\tb", "a\nb", "a\u0085", "a\u2028", "../odd", "/odd", "x".repeat(4096)));
+		refuses(s -> s != null && s.matches(HarnessRepositoryRules.DISPLAY_PATH_PATTERN),
+			HarnessRepositoryRules.DISPLAY_PATH_PATTERN, List.of("", "a\u0000b", "x".repeat(4097)));
+		accepts(s -> s.matches(HarnessRepositoryRules.DISPLAY_REF_PATTERN), HarnessRepositoryRules.DISPLAY_REF_PATTERN,
+			List.of("fix#12", "m\u00e4in", "main", "-odd", "x".repeat(1024)));
+		refuses(s -> s != null && s.matches(HarnessRepositoryRules.DISPLAY_REF_PATTERN),
+			HarnessRepositoryRules.DISPLAY_REF_PATTERN, List.of("", "a\u0000", "x".repeat(1025)));
+		refuses(HarnessRepositoryRules::isRef, HarnessRepositoryRules.REF_PATTERN, List.of("fix#12", "m\u00e4in"));
 	}
 
 	@Test
@@ -79,16 +92,17 @@ class HarnessRepositoryRulesTest {
 		accepts(HarnessRepositoryRules::isForgeName, HarnessRepositoryRules.FORGE_NAME_PATTERN, List.of("portal",
 			"530021___46479", "kb-handbook", "history", "Portal", "_x", "...", "a".repeat(100)));
 		refuses(HarnessRepositoryRules::isForgeName, HarnessRepositoryRules.FORGE_NAME_PATTERN, List.of("", ".", "..",
-			"a/b", "../x", "a.git", "a b", "a%2f", "a:b", "a\u0000", "a\n", "a".repeat(101), "U1-system/x"));
+			"a/b", "../x", "a.git", "a b", "a%2f", "a:b", "a\u0000", "a\n", "a".repeat(101), "U1-system/x", "-x",
+			"--upload-pack", "a.wiki", "a.rss", "a.atom"));
 	}
 
 	@Test
 	void aSiteIdIsAKeyWithNoSchema() {
 		accepts(HarnessRepositoryRules::isSiteId, HarnessRepositoryRules.SITE_ID_PATTERN, List.of("612001___3",
-			"1___1", "9999999999___9223372036854775807"));
+			"1___1", "999999999___999999999999999999"));
 		refuses(HarnessRepositoryRules::isSiteId, HarnessRepositoryRules.SITE_ID_PATTERN, List.of("", "U2.612001___3",
 			"612001___0", "0___1", "612001__3", "612001___3\n", "612001___-3", "612001___3 OR 1=1", "a___b",
-			"99999999999___1"));
+			"99999999999___1", "9999999999___1", "1___9999999999999999999", "2147483648___1"));
 	}
 
 	@Test

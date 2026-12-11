@@ -16,6 +16,9 @@ import jakarta.validation.constraints.Size;
  * web's answer to {@code POST .../create}, {@code .../update} and {@code .../delete}. {@code 200} for a valid id and a
  * body that binds and validates, whatever came of the write; {@code 400} otherwise; {@code Cache-Control: no-store}.
  *
+ * <p>A write is all or nothing: {@code REFUSED} (and every state but {@code CHANGED}) means nothing was written, and a
+ * {@code CHANGED} update made every change it asked for.</p>
+ *
  * <p>State and content agree: {@code CHANGED} and {@code UNCHANGED} carry no refusal, and the repository as it now is
  * (create, update) or none (delete); {@code REFUSED} carries one refusal and no repository; the absent states carry
  * nothing. web records a {@code CHANGED} write with its actor; the gateway audits it under {@code REPOSITORIES}.</p>

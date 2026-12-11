@@ -21,9 +21,9 @@ import jakarta.validation.constraints.Size;
  * @param binary whether web will not show it as text: it holds a NUL byte, or is not valid UTF-8
  */
 public record HarnessRepositoryFile(
-		@NotNull @Pattern(regexp = HarnessRepositoryRules.PATH_PATTERN) String path,
+		@NotNull @Pattern(regexp = HarnessRepositoryRules.DISPLAY_PATH_PATTERN) String path,
 		@PositiveOrZero long size,
-		@NotNull @Size(max = 1) List<@NotNull String> text,
+		@NotNull @Size(max = 1) List<@NotNull @Size(max = MAX_TEXT_BYTES) String> text,
 		boolean binary) {
 
 	/** The largest file Console shows as text: 1 MB. */
