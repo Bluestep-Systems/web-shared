@@ -83,6 +83,18 @@ class PlatformEndorsementTest {
 	}
 
 	@Test
+	@DisplayName("three endorsements have a grant right, and no grant right has one of its own")
+	void grantRights() {
+		assertEquals(Optional.of(PlatformEndorsement.GRANT_ENDPOINT), PlatformEndorsement.ENDPOINT.optGrantRight());
+		assertEquals(Optional.of(PlatformEndorsement.GRANT_GIT_GENERAL),
+				PlatformEndorsement.GIT_GENERAL.optGrantRight());
+		assertEquals(Optional.of(PlatformEndorsement.GRANT_KNOWLEDGE_BASE),
+				PlatformEndorsement.KNOWLEDGE_BASE.optGrantRight());
+		assertEquals(List.of("KNOWLEDGE_BASE", "GIT_GENERAL", "ENDPOINT"), PlatformEndorsement.catalog().stream()
+				.filter(endorsement -> endorsement.optGrantRight().isPresent()).map(PlatformEndorsement::id).toList());
+	}
+
+	@Test
 	@DisplayName("implications are the monolith's gates, in catalog order, and never self-referential")
 	void impliedBy() {
 		assertEquals(List.of(), PlatformEndorsement.ENGINEER.impliedBy());
