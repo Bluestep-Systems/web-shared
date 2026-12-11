@@ -241,7 +241,77 @@ public enum HarnessWireSamples {
 	PACKAGE_ROLLOUT_TEST_NEWER_VERDICT("package-rollout-test-newer-verdict.json"),
 
 	/** 1.5.0: an apply answer where only a set's verdict is newer than this reader: the tenant state is APPLIED. */
-	PACKAGE_ROLLOUT_APPLY_NEWER_VERDICT("package-rollout-apply-newer-verdict.json");
+	PACKAGE_ROLLOUT_APPLY_NEWER_VERDICT("package-rollout-apply-newer-verdict.json"),
+
+	/** Repositories: U9000000000001's counts for every kind, three of them needing attention. */
+	REPOSITORIES_SEGMENTS_FOUND("repositories-segments-found.json"),
+
+	/** Repositories: the forge could not be asked; no counts. */
+	REPOSITORIES_SEGMENTS_FORGE_UNAVAILABLE("repositories-segments-forge-unavailable.json"),
+
+	/** Repositories: the list's body, scripts matching "visit", 25 a page, after a cursor web issued. */
+	REPOSITORIES_LIST_REQUEST("repositories-list-request.json"),
+
+	/** Repositories: a page of scripts: GIT and WEBDAV, a GIT script whose repository is MISSING, an ORPHAN; more to follow. */
+	REPOSITORIES_PAGE_SCRIPTS("repositories-page-scripts.json"),
+
+	/** Repositories: general repositories: one a GitSite deploys from, an empty one, and a GitSite's BROKEN_GITSITE source. */
+	REPOSITORIES_PAGE_GENERAL("repositories-page-general.json"),
+
+	/** Repositories: a registered knowledge base's repository, with its id, and the schema history (no clone URL). */
+	REPOSITORIES_PAGE_KNOWLEDGE_BASES("repositories-page-knowledge-bases.json"),
+
+	/** Repositories: the list for U9000000000002, absent from this namespace. */
+	REPOSITORIES_PAGE_TENANT_ABSENT("repositories-page-tenant-absent.json"),
+
+	/** Repositories: what a newer web might answer: a kind, health, publish mode and properties this contract does not
+	 * know. The values bind as UNKNOWN and the properties are ignored. */
+	REPOSITORIES_PAGE_NEWER("repositories-page-newer.json"),
+
+	/** Repositories: the tree's body, GENERAL:portal at tag v2.1. */
+	REPOSITORIES_TREE_REQUEST("repositories-tree-request.json"),
+
+	/** Repositories: three files at v2.1, with the commit it named. */
+	REPOSITORIES_TREE_FOUND("repositories-tree-found.json"),
+
+	/** Repositories: no such repository, ref or commit. */
+	REPOSITORIES_TREE_NOT_FOUND("repositories-tree-not-found.json"),
+
+	/** Repositories: the file's (and the blob's) body, index.html of GENERAL:portal by its blob sha. */
+	REPOSITORIES_FILE_REQUEST("repositories-file-request.json"),
+
+	/** Repositories: index.html as text. */
+	REPOSITORIES_FILE_TEXT("repositories-file-text.json"),
+
+	/** Repositories: a binary file: its size, no text. */
+	REPOSITORIES_FILE_BINARY("repositories-file-binary.json"),
+
+	/** Repositories: the create's body, a reseller user (222222, 4242) of reseller (111222, 7831). */
+	REPOSITORIES_CREATE_REQUEST("repositories-create-request.json"),
+
+	/** Repositories: created, empty, on master. */
+	REPOSITORIES_CREATE_CHANGED("repositories-create-changed.json"),
+
+	/** Repositories: the update's body, renaming portal and moving its default branch. */
+	REPOSITORIES_UPDATE_REQUEST("repositories-update-request.json"),
+
+	/** Repositories: the rename refused, a GitSite deploys from it. */
+	REPOSITORIES_UPDATE_REFUSED("repositories-update-refused.json"),
+
+	/** Repositories: the delete's body, a BlueStep super user (222222, 31). */
+	REPOSITORIES_DELETE_REQUEST("repositories-delete-request.json"),
+
+	/** Repositories: already gone; nothing to delete. */
+	REPOSITORIES_DELETE_UNCHANGED("repositories-delete-unchanged.json"),
+
+	/** Repositories: the deploy's body, portal at v2.1 as a new GitSite. */
+	REPOSITORIES_DEPLOY_REQUEST("repositories-deploy-request.json"),
+
+	/** Repositories: the new GitSite deploys from portal. */
+	REPOSITORIES_DEPLOY_CHANGED("repositories-deploy-changed.json"),
+
+	/** Repositories: refused, the ref names nothing in the repository (invalid-request on ref). */
+	REPOSITORIES_DEPLOY_REFUSED("repositories-deploy-refused.json");
 
 	private final String resource;
 

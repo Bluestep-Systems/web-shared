@@ -81,7 +81,23 @@ plugins {
 // unrecognised value, as for any unknown spelling. BREAKING, for the save-flow wire only (1.4.0's /harness/save-flow/ operations);
 // every other wire is unchanged. No deployed web serves save flow yet, so nothing in the field reads the old shape. A reader
 // of an old payload still binds it: the removed event properties are ignored.
-version = '1.6.0'
+//
+// 1.7.0 (CU-1k5g91bv3nv, Console Repositories): a tenant's BlueStep Git repositories, for BlueStep super users and reseller
+// users (their reseller's tenants) in Console, under /harness/repositories/{tenantId}/ with B6P-Contract: 1.7.0. Reads:
+// per-kind counts (GET segments), one kind's rows joined to the tenant's records with health (POST list, a cursor, first
+// capped at 100 on both sides), a tree at a ref (POST tree, cut at 10000 with truncated), one file as text up to 1 MB
+// (POST file) and the same file's raw bytes, streamed (POST blob, never JSON). Writes, each with a
+// HarnessRepositoryActor (1.2.0's HarnessActingUser plus role and reseller, for the audit): create, update (rename
+// and/or default branch), delete a general repository, and deploy one as a GitSite (POST create, update, delete,
+// deploy-gitsite), answering a state and at most one refusal whose code maps onto a Console refusal (gitsite-references,
+// name-taken, branch-missing, repository-empty, forge-unavailable, invalid-request with the field). No caller names a
+// schema or forge org: the tenant is the path's, and a repository is a general name or a HarnessRepositoryId
+// (<KIND>:<forge name>) web minted and resolves only in that tenant. Input rules (sha, ref, path, general name, id, site)
+// are shared code in HarnessRepositoryRules. Package dev.bluestep.harness.dto.repositories; HarnessPaths REPOSITORIES and
+// the REPOSITORIES_* segments; fixtures REPOSITORIES_*. ADDITIVE: every earlier wire is unchanged (HarnessActingUser's
+// javadoc only). The number is the hub's expectation, confirmed with it before merge: this line and `version` are the
+// only places it is spelled.
+version = '1.7.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.

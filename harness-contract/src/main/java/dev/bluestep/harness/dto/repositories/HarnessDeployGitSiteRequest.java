@@ -1,0 +1,62 @@
+package dev.bluestep.harness.dto.repositories;
+
+import java.util.List;
+import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+/**
+ * The body of {@code POST /harness/repositories/{tenantId}/deploy-gitsite}: deploy a general repository as a GitSite
+ * (Console's "Deploy as a Custom App"), pointing an existing site of the path's tenant at {@code forge:<name>}, or
+ * making a new one, at {@code ref} with {@code indexPath} as its index.
+ *
+ * <p>Exactly one of {@code siteId} and {@code siteName}. A site id web resolves only in the path's tenant: one of
+ * another tenant, or no GitSite, is {@code NOT_FOUND}. An empty repository is refused {@code REPOSITORY_EMPTY}; a ref
+ * naming no branch, tag or commit of it is refused {@code INVALID_REQUEST} on {@code ref}.</p>
+ *
+ * @param actor     who it runs for
+ * @param name      the general repository's name ({@link HarnessRepositoryRules#GENERAL_NAME_PATTERN})
+ * @param siteId    at most one element, an existing GitSite of the tenant to repoint
+ *                  ({@link HarnessRepositoryRules#SITE_ID_PATTERN})
+ * @param siteName  at most one element, the name of a new GitSite to make
+ *                  ({@link HarnessRepositoryRules#SITE_NAME_PATTERN})
+ * @param ref       the branch, tag or commit to deploy ({@link HarnessRepositoryRules#REF_PATTERN})
+ * @param indexPath the site's index file in the repository ({@link HarnessRepositoryRules#PATH_PATTERN})
+ */
+public record HarnessDeployGitSiteRequest(
+		@NotNull @Valid HarnessRepositoryActor actor,
+		@NotNull @Pattern(regexp = HarnessRepositoryRules.GENERAL_NAME_PATTERN) String name,
+		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.SITE_ID_PATTERN) String> siteId,
+		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.SITE_NAME_PATTERN) String> siteName,
+		@NotNull @Pattern(regexp = HarnessRepositoryRules.REF_PATTERN) String ref,
+		@NotNull @Pattern(regexp = HarnessRepositoryRules.PATH_PATTERN) String indexPath) {
+
+	/** Requires every component, and copies the lists so a request cannot change once built. */
+	public HarnessDeployGitSiteRequest {
+		Objects.requireNonNull(actor, "actor");
+		Objects.requireNonNull(name, "name");
+		siteId = List.copyOf(Objects.requireNonNull(siteId, "siteId"));
+		siteName = List.copyOf(Objects.requireNonNull(siteName, "siteName"));
+		Objects.requireNonNull(ref, "ref");
+		Objects.requireNonNull(indexPath, "indexPath");
+	}
+
+	/**
+	 * Exactly one site: an existing one or a new one.
+	 *
+	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
+	 *
+	 * @return whether exactly one of {@code siteId} and {@code siteName} is set
+	 */
+	@JsonIgnore
+	@AssertTrue(message = "exactly one of siteId and siteName")
+	public boolean isOneSite() {
+		return siteId.size() + siteName.size() == 1;
+	}
+}

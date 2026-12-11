@@ -1,0 +1,101 @@
+package dev.bluestep.harness.dto.repositories;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.function.Predicate;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * The shared input rules, each against hostile inputs: what web's own rules refuse is refused here, by the predicate
+ * and by the pattern a request's constraint uses (the two cannot drift: one compiles the other).
+ */
+class HarnessRepositoryRulesTest {
+
+	static void accepts(Predicate<String> rule, String pattern, List<String> values) {
+		for (String value : values) {
+			assertThat(rule.test(value)).as("accepts %s", printable(value)).isTrue();
+			assertThat(value.matches(pattern)).as("pattern accepts %s", printable(value)).isTrue();
+		}
+	}
+
+	static void refuses(Predicate<String> rule, String pattern, List<String> values) {
+		for (String value : values) {
+			assertThat(rule.test(value)).as("refuses %s", printable(value)).isFalse();
+			assertThat(value.matches(pattern)).as("pattern refuses %s", printable(value)).isFalse();
+		}
+		assertThat(rule.test(null)).isFalse();
+	}
+
+	static String printable(String value) {
+		StringBuilder out = new StringBuilder();
+		value.codePoints().forEach(c -> out.append(c < 0x20 || c >= 0x7f ? String.format("\\u%04x", c) : Character.toString(c)));
+		return out.toString();
+	}
+
+	@Test
+	void aShaIsFortyLowercaseHex() {
+		accepts(HarnessRepositoryRules::isSha, HarnessRepositoryRules.SHA_PATTERN,
+			List.of("0".repeat(40), "1f2e3d4c5b6a79881726354a5b6c7d8e9f001122"));
+		refuses(HarnessRepositoryRules::isSha, HarnessRepositoryRules.SHA_PATTERN, List.of("", "0".repeat(39),
+			"0".repeat(41), "1F2E3D4C5B6A79881726354A5B6C7D8E9F001122", "g".repeat(40), "1f2e3d4", "0".repeat(40) + "\n",
+			" " + "0".repeat(39), "0".repeat(39) + "\u0000", "HEAD", "master", "0".repeat(64)));
+	}
+
+	@Test
+	void aRefIsWebsBranchOrTagRule() {
+		accepts(HarnessRepositoryRules::isRef, HarnessRepositoryRules.REF_PATTERN, List.of("master", "main",
+			"release/2026.12", "v2.1", "feature_x-y", "0".repeat(40), "a", "A".repeat(200), "a.b", "a/b/c"));
+		refuses(HarnessRepositoryRules::isRef, HarnessRepositoryRules.REF_PATTERN, List.of("", "-x", "--upload-pack=x",
+			".hidden", "/abs", "_x", "a..b", "..", "../main", "main/..", "a b", "a\tb", "a\nb", "main\n", "a\u0000",
+			"a\u007f", "a~1", "a^", "a:b", "a@{1}", "a*", "a?", "a[", "a\\b", "A".repeat(201), "refs/heads/../../x",
+			"ma in", "mäin", "%2e%2e"));
+	}
+
+	@Test
+	void aPathIsRelativeWithNoDotSegmentOrControlCharacter() {
+		accepts(HarnessRepositoryRules::isPath, HarnessRepositoryRules.PATH_PATTERN, List.of("index.html",
+			"src/app.js", ".github/workflows/ci.yml", "a..b/c", "a/..b", "a/b..", "...", "a/...", "docs/read me.md",
+			"日本語/ファイル.txt", "a\\b", "x".repeat(4096), ".env"));
+		refuses(HarnessRepositoryRules::isPath, HarnessRepositoryRules.PATH_PATTERN, List.of("", "/", "/etc/passwd",
+			"//server/share", "..", "../x", "a/../b", "a/..", "./a", "a/./b", "a/.", ".", "a//b", "a/", "a\u0000b",
+			"a\u0000", "\u0000", "a\nb", "a\rb", "a\tb", "a\u001fb", "a\u007fb", "a\u0085b", "a\u009fb", "a b",
+			"a b", "a/\n../b", "x".repeat(4097), "../../U2-general/x"));
+	}
+
+	@Test
+	void aGeneralNameIsWebsGeneralRule() {
+		accepts(HarnessRepositoryRules::isGeneralName, HarnessRepositoryRules.GENERAL_NAME_PATTERN, List.of("portal",
+			"a", "member-portal", "a.b_c-d", "a..b", "1", "a".repeat(100), "kb-handbook", "history", "x___1"));
+		refuses(HarnessRepositoryRules::isGeneralName, HarnessRepositoryRules.GENERAL_NAME_PATTERN, List.of("",
+			"Portal", "-portal", "portal-", ".portal", "portal.", "_a", "a_", "a b", "a/b", "../x", "..", ".",
+			"portal.git", "a.git", "530021___46479", "1___1", "a".repeat(101), "a\u0000", "portal\n", "pörtal",
+			"a%2fb", "a:b", "a\\b"));
+	}
+
+	@Test
+	void aForgeNameIsOneSafeSegment() {
+		accepts(HarnessRepositoryRules::isForgeName, HarnessRepositoryRules.FORGE_NAME_PATTERN, List.of("portal",
+			"530021___46479", "kb-handbook", "history", "Portal", "_x", "...", "a".repeat(100)));
+		refuses(HarnessRepositoryRules::isForgeName, HarnessRepositoryRules.FORGE_NAME_PATTERN, List.of("", ".", "..",
+			"a/b", "../x", "a.git", "a b", "a%2f", "a:b", "a\u0000", "a\n", "a".repeat(101), "U1-system/x"));
+	}
+
+	@Test
+	void aSiteIdIsAKeyWithNoSchema() {
+		accepts(HarnessRepositoryRules::isSiteId, HarnessRepositoryRules.SITE_ID_PATTERN, List.of("612001___3",
+			"1___1", "9999999999___9223372036854775807"));
+		refuses(HarnessRepositoryRules::isSiteId, HarnessRepositoryRules.SITE_ID_PATTERN, List.of("", "U2.612001___3",
+			"612001___0", "0___1", "612001__3", "612001___3\n", "612001___-3", "612001___3 OR 1=1", "a___b",
+			"99999999999___1"));
+	}
+
+	@Test
+	void aSiteNameIsOneTrimmedLine() {
+		accepts(HarnessRepositoryRules::isSiteName, HarnessRepositoryRules.SITE_NAME_PATTERN, List.of("Member portal",
+			"a", "Café", "x".repeat(100)));
+		refuses(HarnessRepositoryRules::isSiteName, HarnessRepositoryRules.SITE_NAME_PATTERN, List.of("", " ", " a",
+			"a ", "a\nb", "a\u0000", "a b", "x".repeat(101)));
+	}
+}
