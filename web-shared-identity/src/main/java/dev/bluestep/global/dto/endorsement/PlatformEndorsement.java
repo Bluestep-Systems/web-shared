@@ -28,9 +28,9 @@ import java.util.stream.Stream;
  * monolith ({@code EndorsementGate}: {@code CUSTOM_TECH} grants to ENGINEER, UBERTECH or TECH). Each id is still
  * stored, and granted, on its own.</p>
  *
- * <p><b>The {@code GRANT_} ids are grant rights</b> (from 6.43.0): each lets its holder, a global user, give one other
- * endorsement to a tenant's users and take it away, and nothing else. No grant right grants another, so a holder
- * cannot pass theirs on.</p>
+ * <p><b>The {@code GRANT_} ids are grant rights</b> (from 6.43.0, {@link #optGrantRight}): each lets its holder, a global user, give one other
+ * endorsement to someone else and take it away, and nothing else: on a tenant's users, and, for a fleet super in the
+ * Console, on global users. No grant right grants another, so a holder cannot pass theirs on.</p>
  *
  * <p>Labels and groups: U-PLAN §2.2 as Brendan approved it (2026-11-19); a marker with no drafted label is labelled
  * with its id. Descriptions follow the monolith's javadoc where it has one.</p>
@@ -58,15 +58,15 @@ public enum PlatformEndorsement {
 	 */
 	CONSOLE_ACCESS("Console access", EndorsementGroup.ADMINISTRATION,
 			"Temporary gate on the Console: a fleet super reaches it only holding this, while the gateway requires it."),
-	GRANT_ENDPOINT("Grant Endpoints to tenant users", EndorsementGroup.ADMINISTRATION,
-			"Adding the Endpoints endorsement to a tenant user, or removing it, and no other endorsement. Honoured on"
-					+ " global identities only."),
-	GRANT_GIT_GENERAL("Grant git repos to tenant users", EndorsementGroup.ADMINISTRATION,
-			"Adding the Tenant git repos endorsement to a tenant user, or removing it, and no other endorsement."
-					+ " Honoured on global identities only."),
-	GRANT_KNOWLEDGE_BASE("Grant knowledge bases to tenant users", EndorsementGroup.ADMINISTRATION,
-			"Adding the Tenant knowledge bases endorsement to a tenant user, or removing it, and no other endorsement."
-					+ " Honoured on global identities only."),
+	GRANT_ENDPOINT("Grant Endpoints", EndorsementGroup.ADMINISTRATION,
+			"Adding the Endpoints endorsement to other users, or removing it, and no other endorsement. Covers tenant"
+					+ " users, and global users in the Console. Honoured on global identities only."),
+	GRANT_GIT_GENERAL("Grant Tenant git repos", EndorsementGroup.ADMINISTRATION,
+			"Adding the Tenant git repos endorsement to other users, or removing it, and no other endorsement. Covers"
+					+ " tenant users, and global users in the Console. Honoured on global identities only."),
+	GRANT_KNOWLEDGE_BASE("Grant Tenant knowledge bases", EndorsementGroup.ADMINISTRATION,
+			"Adding the Tenant knowledge bases endorsement to other users, or removing it, and no other endorsement."
+					+ " Covers tenant users, and global users in the Console. Honoured on global identities only."),
 
 	AITOOLS("AI tools", EndorsementGroup.CAPABILITIES,
 			"The MCP transport, AI chat and the surfaces that advertise them. Honoured on global identities only."),
@@ -107,6 +107,12 @@ public enum PlatformEndorsement {
 	 */
 	public static final Set<PlatformEndorsement> WEB_SHARED_ONLY = Collections.unmodifiableSet(EnumSet.of(CONSOLE_ACCESS));
 
+	/** Each endorsement that has a grant right, with that right. */
+	private static final Map<PlatformEndorsement, PlatformEndorsement> GRANT_RIGHTS = Map.of(
+			ENDPOINT, GRANT_ENDPOINT,
+			GIT_GENERAL, GRANT_GIT_GENERAL,
+			KNOWLEDGE_BASE, GRANT_KNOWLEDGE_BASE);
+
 	private static final Map<String, PlatformEndorsement> BY_ID = Stream.of(values())
 			.collect(Collectors.toUnmodifiableMap(PlatformEndorsement::id, Function.identity()));
 
@@ -145,6 +151,15 @@ public enum PlatformEndorsement {
 	/** The endorsements that also open this one's gate, in catalog order; a hint, never a grant. */
 	public List<PlatformEndorsement> impliedBy() {
 		return impliedByIds.stream().map(PlatformEndorsement::valueOf).sorted().toList();
+	}
+
+	/**
+	 * The grant right for this endorsement (6.43.1): the one whose holder may give this endorsement to someone else and
+	 * take it away, without holding {@link #ENDORSE}. Empty for an endorsement only ENDORSE may grant, which every grant
+	 * right is.
+	 */
+	public Optional<PlatformEndorsement> optGrantRight() {
+		return Optional.ofNullable(GRANT_RIGHTS.get(this));
 	}
 
 	/** The endorsement this stored id is, matched exactly; empty for a token no constant claims. */
