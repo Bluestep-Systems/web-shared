@@ -168,6 +168,16 @@ class HarnessSaveFlowWireTest {
 	}
 
 	@Test
+	void anOldWrittenEntryBindsUnderAStrictMapper() {
+		JsonMapper strict = JsonMapper.builder().enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
+		HarnessSaveFlowEvent old = strict.readValue("""
+			{"type":"SaveFlowEntryWritten","atMs":70.0,"entry":{"seq":1,"visible":true,"formId":[],"formName":[],
+			"recordId":[],"entryId":[]},"write":"FIRST","changedFieldsTracked":true,
+			"changedFields":["status"]}""", HarnessSaveFlowEvent.class);
+		assertThat(old).isInstanceOf(HarnessSaveFlowEvent.EntryWritten.class);
+	}
+
+	@Test
 	void aNewerWebsHistoryStillReads() {
 		HarnessSaveFlowLookup newer = MAPPER.readValue(HarnessWireSamples.SAVE_FLOW_HISTORY_NEWER_EVENT.json(),
 			HarnessSaveFlowLookup.class);

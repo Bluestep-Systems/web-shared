@@ -211,6 +211,7 @@ public sealed interface HarnessSaveFlowEvent {
 	 *                change history lists for the entry); empty when the organization keeps no change history, or when
 	 *                the write was made with it off. A payload without it (1.4.0, 1.5.0) binds as empty.
 	 */
+	@JsonIgnoreProperties({"changedFieldsTracked", "changedFields"})
 	record EntryWritten(
 			@PositiveOrZero double atMs,
 			@NotNull @Valid HarnessSaveFlowEntry entry,
