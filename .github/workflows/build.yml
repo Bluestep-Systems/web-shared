@@ -43,7 +43,7 @@ jobs:
       # also assembles the jar, so a source change that compiles under test but breaks the
       # published artifact fails here rather than at release time. Unqualified on purpose: it
       # builds every project, so every library subproject (secret-files, deadline-http, contract-negotiation,
-      # harness-contract) and the build-logic plugin they build with are checked here too.
+      # harness-contract, package-rollout-signing) and the build-logic plugin they build with are checked here too.
       - name: Build
         env:
           USERNAME: ${{ github.actor }}

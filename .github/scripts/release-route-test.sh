@@ -36,6 +36,8 @@ expect release deadline-http-1.0.0 :deadline-http:publish
 expect release contract-negotiation-1.0.0 :contract-negotiation:publish
 expect release harness-contract-1.0.0 :harness-contract:publish
 expect release harness-contract-1.0.0-rc-2 :harness-contract:publish
+expect release package-rollout-signing-1.0.0 :package-rollout-signing:publish
+expect workflow_dispatch package-rollout-signing :package-rollout-signing:publish
 expect release v6.5.0 FAIL
 expect release web-shared-6.5.0 FAIL
 expect release bogus-1.0.0 FAIL

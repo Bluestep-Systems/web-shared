@@ -1,0 +1,39 @@
+plugins {
+    // The repository's library conventions (build-logic/src/main/groovy/bluestep.library.gradle). Released by a
+    // `package-rollout-signing-<version>` tag.
+    id 'bluestep.library'
+}
+
+// This artifact's own version line (see settings.gradle).
+//
+// 1.0.0 (CU-1k5g91buyjm, ruling R-133): the package rollout relay's shared code, moved from web-global's
+// :rollout-relay module so it lives once, released on its own. The gateway signs every call it makes to web-global's
+// package-rollout surface (web-global contract 6.42.0) and web-global verifies it:
+//   * RolloutClaims and their strict canonical encoding: which call (RolloutCall: the operation, and for a tenant's
+//     test or apply the tenant and the selected sets), the pusher, the hash of their push token, the package, the
+//     commit and tags, the pending push's id, the issue and expiry;
+//   * RolloutSignatures: HMAC-SHA-256 over that encoding in one header, B6P-Package-Rollout-Signature, verified in
+//     constant time under every held key, with a clock skew and a longest lifetime;
+//   * RolloutSigningKeys: one or two keys (a rotation) from one secret, each at least 32 bytes;
+//   * the surface's own answers: PackageRolloutRefusal (why web-global refused, PUSHER_AUTHORITY_LOST among them) and
+//     PackageRolloutConsumers (the fleet-wide consumer index, with every namespace that could not answer named);
+//   * PackageRolloutPaths, the surface's path segments.
+// Plain Java: no Spring, no servlet, no HTTP, nothing that logs. No toString renders a key, a token hash or a
+// signature.
+version = '1.0.0'
+
+dependencies {
+    // `api`, as the DTO libraries: the annotations, and the wire types the claims are made of, are part of what a
+    // consumer compiles against. The harness's rollout types (package name, commit, tags, set names, rollout id, the
+    // tenant-id pattern) are the ones the claims are bound to; GlobalUserKey, the pusher, is identity's. Published as
+    // dev.bluestep:harness-contract and dev.bluestep:web-shared-identity at their own versions (1.5.0, 6.38.0 here).
+    api 'org.jspecify:jspecify:1.0.1'
+    api 'com.fasterxml.jackson.core:jackson-annotations:2.21'
+    api project(':harness-contract')
+    api project(':web-shared-identity')
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
