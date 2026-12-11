@@ -27,3 +27,6 @@ include 'deadline-http'
 include 'contract-negotiation'
 // The web-global -> web harness's wire shapes; its version is the harness's contract tag.
 include 'harness-contract'
+// The package rollout relay's signed claims and their HMAC, shared by web-global's gateway (signs) and app (verifies),
+// with the package-rollout surface's own answers. Depends on harness-contract and web-shared-identity.
+include 'package-rollout-signing'
