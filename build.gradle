@@ -1115,7 +1115,11 @@ bluestepLibrary {
 // A MINOR. RELEASE ORDER: this artifact, then web-global with the gateway built on it (its vectors fixture's all-ids
 // case and the gateway's EndorsementId enum both list the catalog), then bluestep-net. web needs no release of it: the
 // rights are web's own constants, and a web without them keeps a stored one as free text that opens no gate.
-version = '6.43.0'
+// 6.43.1 corrects what the Console calls the grant rights and says they cover (CU-1k5g91bv18n): 6.43.0's text named
+// tenant users alone, and a holder may also change that endorsement on a global user in the Console. The labels,
+// descriptions and javadoc only; nothing else changes.
+// A PATCH. RELEASE ORDER: as 6.43.0, which web-global skips.
+version = '6.43.1'
 
 repositories {
     mavenLocal()
