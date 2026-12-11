@@ -10,11 +10,15 @@ import jakarta.validation.constraints.Size;
 
 /**
  * The body of {@code POST /harness/repositories/{tenantId}/update}: rename a general repository and/or move its default
- * branch, all or nothing. web checks every part before writing anything: the new name is valid and free, the branch
+ * branch, checked first. web checks every part before writing anything: the new name is valid and free, the branch
  * exists (in the repository as it is now, under its current name), and no GitSite blocks a rename. Only when every
- * check passes does it rename and/or move the branch. So {@code REFUSED} always means nothing was written, and
- * {@code CHANGED} carries no refusal. (web's own {@code GitController.update} renames first and may leave a rename
- * behind a failed branch move; this operation does not.)
+ * check passes does it rename and/or move the branch. So every validation refusal ({@code GITSITE_REFERENCES},
+ * {@code NAME_TAKEN}, {@code BRANCH_MISSING}, {@code INVALID_REQUEST}) means nothing was written, and {@code CHANGED}
+ * carries no refusal.
+ *
+ * <p>The one exception is {@code FORGE_UNAVAILABLE}: it means the outcome is unknown, and the caller re-reads the
+ * repository. web answers it for a forge failure after any write began. A rename that succeeded before a branch move
+ * timed out cannot be undone, and a single write that timed out after the forge applied it is just as unknown.</p>
  *
  * <p>A rename is refused {@code GITSITE_REFERENCES} while a GitSite deploys from the repository, and
  * {@code NAME_TAKEN} when the new name is occupied or another repository's redirect; a default-branch move is never

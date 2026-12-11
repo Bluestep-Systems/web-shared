@@ -96,8 +96,8 @@ plugins {
 // are shared code in HarnessRepositoryRules. Package dev.bluestep.harness.dto.repositories; HarnessPaths REPOSITORIES and
 // the REPOSITORIES_* segments; fixtures REPOSITORIES_*. ADDITIVE: every earlier wire is unchanged (HarnessActingUser's
 // javadoc only). Answers carry what git holds under looser display rules (a path with a CR, a branch named fix#12);
-// requests keep the strict rules, so such a file lists but cannot be opened through Console. Writes are all or nothing:
-// REFUSED means nothing was written. The number is the hub's expectation, confirmed with it before merge: it is spelled
+// requests keep the strict rules, so such a file lists but cannot be opened through Console. Writes are checked first:
+// REFUSED means nothing was written, except FORGE_UNAVAILABLE (outcome unknown; re-read). The number is the hub's expectation, confirmed with it before merge: it is spelled
 // here, in `version`, and in the REPOSITORIES_* sample javadocs (HarnessWireSamples) only.
 version = '1.7.0'
 

@@ -16,8 +16,11 @@ import jakarta.validation.constraints.Size;
  * web's answer to {@code POST .../create}, {@code .../update} and {@code .../delete}. {@code 200} for a valid id and a
  * body that binds and validates, whatever came of the write; {@code 400} otherwise; {@code Cache-Control: no-store}.
  *
- * <p>A write is all or nothing: {@code REFUSED} (and every state but {@code CHANGED}) means nothing was written, and a
- * {@code CHANGED} update made every change it asked for.</p>
+ * <p>Writes are checked first: {@code REFUSED} means nothing was written, for every refusal except
+ * {@code FORGE_UNAVAILABLE}. That one means the outcome is unknown and the caller re-reads the repository: web answers
+ * it for a forge failure after any write began (a rename that succeeded before a branch move timed out cannot be
+ * undone, and a single write that timed out after the forge applied it is unknown too). A {@code CHANGED} update made
+ * every change it asked for; {@code UNCHANGED} and the absent states wrote nothing.</p>
  *
  * <p>State and content agree: {@code CHANGED} and {@code UNCHANGED} carry no refusal, and the repository as it now is
  * (create, update) or none (delete); {@code REFUSED} carries one refusal and no repository; the absent states carry

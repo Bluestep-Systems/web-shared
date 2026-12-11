@@ -127,7 +127,7 @@ class HarnessRepositoriesWireTest {
 			HarnessRepositoryPage.class);
 		assertThat(general.items().getLast().health()).isEqualTo(HarnessRepositoryHealth.BROKEN_GITSITE);
 		assertThat(general.items().getFirst().gitSites()).extracting(HarnessGitSiteRef::id)
-			.containsExactly("612001___3", "612001___6");
+			.containsExactly("120062___3", "120062___6");
 		HarnessRepositoryFileLookup text = MAPPER.readValue(HarnessWireSamples.REPOSITORIES_FILE_TEXT.json(),
 			HarnessRepositoryFileLookup.class);
 		assertThat(text.file().getFirst().text().getFirst().getBytes(java.nio.charset.StandardCharsets.UTF_8))
@@ -325,11 +325,11 @@ class HarnessRepositoriesWireTest {
 			.containsExactly("path", "sha");
 		assertThat(violations(new HarnessRepositoryFileRequest(id, SHA, "a/../../b"))).containsExactly("path");
 		assertThat(violations(new HarnessRepositoryTreeRequest(id, List.of("-x")))).containsExactly("ref[0].<list element>");
-		assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of("612001___3"),
+		assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of("120062___3"),
 			List.of("New"), "master", "index.html"))).as("one site, not two").containsExactly("oneSite");
 		assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of(), List.of(), "master",
 			"index.html"))).as("one site, not none").containsExactly("oneSite");
-		assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of("U2.612001___3"), List.of(),
+		assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of("U2.120062___3"), List.of(),
 			"a..b", "../index.html"))).as("a site of this tenant, by key only")
 			.containsExactly("indexPath", "ref", "siteId[0].<list element>");
 		assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of(), List.of(" padded"),
@@ -378,6 +378,10 @@ class HarnessRepositoriesWireTest {
 		assertThat(violations(new HarnessRepositoryFile("a.txt", 3, List.of(), false)))
 			.as("a small text file is shown").containsExactly("textConsistent");
 		assertThat(HarnessRepositoryFile.MAX_TEXT_BYTES).isEqualTo(1_000_000);
+		String fourByte = "\uD83D\uDE00";
+		assertThat(fourByte.getBytes(java.nio.charset.StandardCharsets.UTF_8)).as("UTF-8 never decodes to more chars"
+			+ " than bytes").hasSizeGreaterThanOrEqualTo(fourByte.length());
+		assertThat(HarnessRepositoryFile.MAX_TEXT_CHARS).isEqualTo(HarnessRepositoryFile.MAX_TEXT_BYTES);
 	}
 
 	@Test
@@ -419,7 +423,8 @@ class HarnessRepositoriesWireTest {
 			assertThat(violations(entry)).as(path).isEmpty();
 			assertThat(MAPPER.readValue(MAPPER.writeValueAsString(entry), HarnessRepositoryTreeEntry.class))
 				.isEqualTo(entry);
-			assertThat(violations(new HarnessRepositoryFile(path, 1, List.of("x"), false))).as(path).isEmpty();
+			assertThat(violations(new HarnessRepositoryFile(path, 1, List.of("x"), false))).as("a file answer echoes the"
+				+ " strict request path: " + path).containsExactly("path");
 		}
 		assertThat(violations(new HarnessRepositoryTreeEntry("a\u0000b", SHA))).as("never a NUL").containsExactly("path");
 		assertThat(violations(new HarnessRepositoryTreeEntry("", SHA))).containsExactly("path");
@@ -437,6 +442,10 @@ class HarnessRepositoriesWireTest {
 			assertThat(violations(new HarnessDeployGitSiteRequest(HarnessRepositoryActor.superUser(USER), "portal",
 				List.of(), List.of("x"), branch, "index.html"))).as(branch).containsExactly("ref");
 		}
+		for (String control : List.of("a\tb", "a\nb", "a\rb", "a\u007fb", "a\u0000")) {
+			assertThat(violations(withBranchAndUrl(control, "https://h.example/x.git"))).as("git refuses C0 in a ref")
+				.containsExactly("defaultBranch[0].<list element>");
+		}
 		assertThat(violations(withBranchAndUrl("x".repeat(HarnessRepositoryRules.MAX_DISPLAY_REF_LENGTH + 1),
 			"https://h.example/x.git"))).containsExactly("defaultBranch[0].<list element>");
 	}
@@ -444,16 +453,20 @@ class HarnessRepositoriesWireTest {
 	@Test
 	void aCloneUrlCarriesNoSecret() {
 		for (String url : List.of("https://demo.example.bluestep.net/git/general/portal.git",
-				"https://demo.example.bluestep.net:8443/git/530021___46479.git", "https://h.example")) {
+				"https://demo.example.bluestep.net:8443/git/530021___46479.git", "https://h.example",
+				"https://h.example:1/x.git", "https://h.example:65535/x.git")) {
 			assertThat(violations(withBranchAndUrl("master", url))).as(url).isEmpty();
+			assertThat(HarnessRepositoryRules.isCloneUrl(url)).as(url).isTrue();
 		}
 		for (String url : List.of("https://user:TOKEN@demo.example.bluestep.net/git/general/portal.git",
 				"https://TOKEN@demo.example.bluestep.net/git/x.git", "https://demo.example.bluestep.net/git/x.git?token=abc",
 				"https://demo.example.bluestep.net/git/x.git#frag", "https://demo.example.bluestep.net/git/a@b.git",
 				"http://demo.example.bluestep.net/git/x.git", "https://Demo.Example/x.git", "https://h.example:0/x",
-				"https://h.example:123456/x", "https:///x.git", "https://h.example/a b.git", "https://h.example/a\nb",
+				"https://h.example:123456/x", "https://h.example:65536/x", "https://h.example:99999/x",
+				"https://h.example:01/x", "https:///x.git", "https://h.example/a b.git", "https://h.example/a\nb",
 				"git@demo.example.bluestep.net:x.git", "https://h_x.example/x", "javascript:alert(1)")) {
 			assertThat(violations(withBranchAndUrl("master", url))).as(url).containsExactly("cloneUrl[0].<list element>");
+			assertThat(HarnessRepositoryRules.isCloneUrl(url)).as(url).isFalse();
 		}
 	}
 
@@ -473,15 +486,15 @@ class HarnessRepositoriesWireTest {
 		String json = MAPPER.writeValueAsString(deployed);
 		assertThat(tree(json).get("site").get(0).get("host").isEmpty()).isTrue();
 		assertThat(MAPPER.readValue(json, HarnessDeployGitSiteOutcome.class)).isEqualTo(deployed);
-		assertThat(violations(new HarnessGitSiteRef("612001___3", "x", List.of("a.example", "b.example"))))
+		assertThat(violations(new HarnessGitSiteRef("120062___3", "x", List.of("a.example", "b.example"))))
 			.containsExactly("host");
-		assertThat(violations(new HarnessGitSiteRef("612001___3", "x", List.of("Bad_Host")))).containsExactly("host[0].<list element>");
+		assertThat(violations(new HarnessGitSiteRef("120062___3", "x", List.of("Bad_Host")))).containsExactly("host[0].<list element>");
 	}
 
 	@Test
 	void listsAreCapped() {
 		List<HarnessGitSiteRef> sites = java.util.stream.IntStream.range(0, HarnessRepository.MAX_GIT_SITES + 1)
-			.mapToObj(i -> new HarnessGitSiteRef("612001___" + (i + 1), "s" + i, List.of())).toList();
+			.mapToObj(i -> new HarnessGitSiteRef("120062___" + (i + 1), "s" + i, List.of())).toList();
 		HarnessRepository many = new HarnessRepository(general("portal").id(), HarnessRepositoryKind.GENERAL,
 			List.of("portal"), "U1-general", List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
 			List.of(), List.of(), HarnessRepositoryHealth.OK, sites);
@@ -491,7 +504,7 @@ class HarnessRepositoriesWireTest {
 		assertThat(violations(new HarnessRepositorySegments(T1, HarnessRepositoryReadState.UNKNOWN, segments)))
 			.containsExactly("segments");
 		assertThat(violations(new HarnessRepositoryFile("a", HarnessRepositoryFile.MAX_TEXT_BYTES,
-			List.of("x".repeat(HarnessRepositoryFile.MAX_TEXT_BYTES + 1)), false))).containsExactly("text[0].<list element>");
+			List.of("x".repeat(HarnessRepositoryFile.MAX_TEXT_CHARS + 1)), false))).containsExactly("text[0].<list element>");
 		assertThat(HarnessRepositoryFileLookup.MAX_BLOB_BYTES).isEqualTo(10L * 1024 * 1024);
 	}
 

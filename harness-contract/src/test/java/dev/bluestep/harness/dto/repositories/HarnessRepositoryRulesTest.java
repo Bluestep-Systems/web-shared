@@ -73,7 +73,8 @@ class HarnessRepositoryRulesTest {
 		accepts(s -> s.matches(HarnessRepositoryRules.DISPLAY_REF_PATTERN), HarnessRepositoryRules.DISPLAY_REF_PATTERN,
 			List.of("fix#12", "m\u00e4in", "main", "-odd", "x".repeat(1024)));
 		refuses(s -> s != null && s.matches(HarnessRepositoryRules.DISPLAY_REF_PATTERN),
-			HarnessRepositoryRules.DISPLAY_REF_PATTERN, List.of("", "a\u0000", "x".repeat(1025)));
+			HarnessRepositoryRules.DISPLAY_REF_PATTERN, List.of("", "a\u0000", "a\tb", "a\nb", "a\rb", "a\u001f",
+			"a\u007f", "x".repeat(1025)));
 		refuses(HarnessRepositoryRules::isRef, HarnessRepositoryRules.REF_PATTERN, List.of("fix#12", "m\u00e4in"));
 	}
 
@@ -98,10 +99,10 @@ class HarnessRepositoryRulesTest {
 
 	@Test
 	void aSiteIdIsAKeyWithNoSchema() {
-		accepts(HarnessRepositoryRules::isSiteId, HarnessRepositoryRules.SITE_ID_PATTERN, List.of("612001___3",
+		accepts(HarnessRepositoryRules::isSiteId, HarnessRepositoryRules.SITE_ID_PATTERN, List.of("120062___3",
 			"1___1", "999999999___999999999999999999"));
-		refuses(HarnessRepositoryRules::isSiteId, HarnessRepositoryRules.SITE_ID_PATTERN, List.of("", "U2.612001___3",
-			"612001___0", "0___1", "612001__3", "612001___3\n", "612001___-3", "612001___3 OR 1=1", "a___b",
+		refuses(HarnessRepositoryRules::isSiteId, HarnessRepositoryRules.SITE_ID_PATTERN, List.of("", "U2.120062___3",
+			"120062___0", "0___1", "120062__3", "120062___3\n", "120062___-3", "120062___3 OR 1=1", "a___b",
 			"99999999999___1", "9999999999___1", "1___9999999999999999999", "2147483648___1"));
 	}
 

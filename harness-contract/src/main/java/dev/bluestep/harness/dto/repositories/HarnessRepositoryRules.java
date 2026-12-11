@@ -12,6 +12,10 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Every pattern runs with {@code DOTALL} and anchors both ends, so no line terminator slips past a {@code .*}
  * look-ahead.</p>
+ *
+ * <p>Display values ({@link #DISPLAY_PATH_PATTERN}, {@link #DISPLAY_REF_PATTERN}) are untrusted text: Console and the
+ * gateway escape them when rendering (bidi and format characters such as U+202E, and control characters, shown
+ * visibly, never applied) and never log them raw.</p>
  */
 public final class HarnessRepositoryRules {
 
@@ -51,10 +55,10 @@ public final class HarnessRepositoryRules {
 
 	/**
 	 * A branch or tag name as an answer carries it, whatever the forge holds ({@code fix#12} and {@code mäin} are git
-	 * branches {@link #REF_PATTERN} refuses): 1 to {@value #MAX_DISPLAY_REF_LENGTH} characters with no NUL. A request
-	 * may name only what {@link #REF_PATTERN} takes.
+	 * branches {@link #REF_PATTERN} refuses): 1 to {@value #MAX_DISPLAY_REF_LENGTH} characters with no C0 control
+	 * character or DEL (git refuses those in refs). A request may name only what {@link #REF_PATTERN} takes.
 	 */
-	public static final String DISPLAY_REF_PATTERN = "(?s)^[^\\x00]{1,1024}$";
+	public static final String DISPLAY_REF_PATTERN = "(?s)^[^\\x00-\\x1F\\x7F]{1,1024}$";
 
 	/**
 	 * A DNS host name, without anchors, for composing: dot-separated labels of lowercase letters, digits and inner
@@ -65,10 +69,11 @@ public final class HarnessRepositoryRules {
 
 	/**
 	 * A clone URL as an answer carries it: {@code https://}, a host by {@link #HOST}, an optional port, then a path with
-	 * no white space, control character, {@code @}, {@code ?} or {@code #}. So no userinfo (no
+	 * no white space, control character, {@code @}, {@code ?} or {@code #}. The port is 1 to 65535. So no userinfo (no
 	 * {@code https://user:TOKEN@host/...}), no query and no fragment can travel, and nothing secret is in a clone URL.
 	 */
-	public static final String CLONE_URL_PATTERN = "(?s)^https://" + HOST + "(?::[1-9][0-9]{0,4})?"
+	public static final String CLONE_URL_PATTERN = "(?s)^https://" + HOST
+		+ "(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3}))?"
 		+ "(?:/[^\\s\\x00-\\x1F\\x7F-\\x9F@?#]*)?$";
 
 	/**
@@ -149,6 +154,8 @@ public final class HarnessRepositoryRules {
 
 	private static final Pattern SITE_NAME = Pattern.compile(SITE_NAME_PATTERN);
 
+	private static final Pattern CLONE_URL = Pattern.compile(CLONE_URL_PATTERN);
+
 	private HarnessRepositoryRules() {
 	}
 
@@ -220,5 +227,15 @@ public final class HarnessRepositoryRules {
 	 */
 	public static boolean isSiteName(@Nullable String value) {
 		return value != null && SITE_NAME.matcher(value).matches();
+	}
+
+	/**
+	 * Whether {@code value} is a clone URL an answer may carry.
+	 *
+	 * @param value the text, or null
+	 * @return whether it passes {@link #CLONE_URL_PATTERN}
+	 */
+	public static boolean isCloneUrl(@Nullable String value) {
+		return value != null && CLONE_URL.matcher(value).matches();
 	}
 }

@@ -28,7 +28,11 @@ public enum HarnessRepositoryRefusalCode {
 	/** The repository has no commits, so there is nothing to deploy. Console: {@code PRECONDITION}, {@code repository-empty}. */
 	REPOSITORY_EMPTY("PRECONDITION", "repository-empty"),
 
-	/** The forge could not be asked, or did not answer; a later try may succeed. Console: {@code UNAVAILABLE}, {@code forge-unavailable}. */
+	/**
+	 * The forge could not be asked, or did not answer; a later try may succeed. Unlike every other refusal, it does not
+	 * say nothing was written: web answers it for a forge failure after any write began, so the outcome is unknown and
+	 * the caller re-reads the repository. Console: {@code UNAVAILABLE}, {@code forge-unavailable}.
+	 */
 	FORGE_UNAVAILABLE("UNAVAILABLE", "forge-unavailable"),
 
 	/**
