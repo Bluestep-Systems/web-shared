@@ -24,7 +24,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The 1.4.0 save flow wire under Jackson 3: every sample binds to its record, the record writes exactly the sample
+ * The save flow wire (1.4.0, 1.6.0 for the entry-written event) under Jackson 3: every sample binds to its record, the record writes exactly the sample
  * back, the records validate, each event kind travels under web's GraphQL type name, a newer web's values and event
  * kinds bind as UNKNOWN, state and content agree, and the paths are where web and web-global expect them.
  */
@@ -127,6 +127,57 @@ class HarnessSaveFlowWireTest {
 	}
 
 	@Test
+	void theWrittenEntryCarriesTheChangeHistoryVersion() {
+		HarnessSaveFlowEvent.EntryWritten written = (HarnessSaveFlowEvent.EntryWritten) sampleHistory().events().get(6);
+		assertThat(written.version()).containsExactly(7);
+		JsonNode node = tree(MAPPER.writeValueAsString(written));
+		assertThat(node.get("version").get(0).asInt()).isEqualTo(7);
+		assertThat(node.propertyNames()).containsExactlyInAnyOrder("type", "atMs", "entry", "write", "version");
+		assertThat(MAPPER.readValue(MAPPER.writeValueAsString(written), HarnessSaveFlowEvent.class)).isEqualTo(written);
+	}
+
+	@Test
+	void aWrittenEntryWithoutAChangeHistoryVersionRoundTripsAsEmpty() {
+		HarnessSaveFlowEvent.EntryWritten none = new HarnessSaveFlowEvent.EntryWritten(70.0, entry(1), HarnessSaveWrite.FIRST,
+			List.of());
+		String json = MAPPER.writeValueAsString(none);
+		assertThat(tree(json).get("version").isEmpty()).isTrue();
+		assertThat(MAPPER.readValue(json, HarnessSaveFlowEvent.class)).isEqualTo(none);
+		assertThat(VALIDATOR.validate(none)).isEmpty();
+		HarnessSaveFlowEvent absent = MAPPER.readValue("""
+			{"type":"SaveFlowEntryWritten","atMs":70.0,"entry":{"seq":1,"visible":true,"formId":[],"formName":[],
+			"recordId":[],"entryId":[]},"write":"FIRST","version":[]}""", HarnessSaveFlowEvent.class);
+		assertThat(((HarnessSaveFlowEvent.EntryWritten) absent).version()).as("none written").isEmpty();
+	}
+
+	@Test
+	void anOldWrittenEntryWithChangedFieldsStillReadsIgnoringThem() {
+		HarnessSaveFlowEvent old = MAPPER.readValue("""
+			{"type":"SaveFlowEntryWritten","atMs":70.0,"entry":{"seq":1,"visible":true,"formId":[],"formName":[],
+			"recordId":[],"entryId":[]},"write":"FIRST","changedFieldsTracked":true,
+			"changedFields":["status","signedBy"]}""", HarnessSaveFlowEvent.class);
+		assertThat(old).isInstanceOf(HarnessSaveFlowEvent.EntryWritten.class);
+		assertThat(((HarnessSaveFlowEvent.EntryWritten) old).version()).isEmpty();
+		assertThat(tree(MAPPER.writeValueAsString(old)).propertyNames()).doesNotContain("changedFields",
+			"changedFieldsTracked");
+		HarnessSaveFlowConfig retired = MAPPER.readValue("""
+			{"inheritsTrack":false,"track":["steps","changedFields"],"scope":[],"control":{"maxNewEntries":[],"maxChainDepth":[],"formulaTimeoutMs":[]},"retentionDays":[]}""",
+			HarnessSaveFlowConfig.class);
+		assertThat(retired.track()).containsExactly(HarnessSaveFlowTrack.STEPS, HarnessSaveFlowTrack.UNKNOWN);
+		assertThat(VALIDATOR.validate(setRequest(retired))).as("a write refuses it").isNotEmpty();
+	}
+
+	@Test
+	void anOldWrittenEntryBindsUnderAStrictMapper() {
+		JsonMapper strict = JsonMapper.builder().enable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
+		HarnessSaveFlowEvent old = strict.readValue("""
+			{"type":"SaveFlowEntryWritten","atMs":70.0,"entry":{"seq":1,"visible":true,"formId":[],"formName":[],
+			"recordId":[],"entryId":[]},"write":"FIRST","changedFieldsTracked":true,
+			"changedFields":["status"]}""", HarnessSaveFlowEvent.class);
+		assertThat(old).isInstanceOf(HarnessSaveFlowEvent.EntryWritten.class);
+	}
+
+	@Test
 	void aNewerWebsHistoryStillReads() {
 		HarnessSaveFlowLookup newer = MAPPER.readValue(HarnessWireSamples.SAVE_FLOW_HISTORY_NEWER_EVENT.json(),
 			HarnessSaveFlowLookup.class);
@@ -173,7 +224,7 @@ class HarnessSaveFlowWireTest {
 			.isEqualTo(HarnessSaveOutcome.UNKNOWN);
 		assertThat(MAPPER.readValue("\"entryJoins\"", HarnessSaveFlowTrack.class))
 			.isEqualTo(HarnessSaveFlowTrack.ENTRY_JOINS);
-		for (String spelling : List.of("ENTRY_JOINS", "entryjoins", "", "fieldValues")) {
+		for (String spelling : List.of("ENTRY_JOINS", "entryjoins", "", "fieldValues", "changedFields")) {
 			assertThat(HarnessSaveFlowTrack.fromWire(spelling)).as(spelling).isEqualTo(HarnessSaveFlowTrack.UNKNOWN);
 		}
 		assertThat(HarnessSaveFlowScopeOutcome.fromWire("SLOW")).isEqualTo(HarnessSaveFlowScopeOutcome.UNKNOWN);
@@ -256,7 +307,7 @@ class HarnessSaveFlowWireTest {
 		assertThat(VALIDATOR.validate(new HarnessSaveFlowEntry(0, true, List.of("1000001___12"), List.of(),
 			List.of("1000002___55"), List.of()))).as("numbered from 1").isNotEmpty();
 		assertThat(VALIDATOR.validate(new HarnessSaveFlowEvent.EntryWritten(1.0, entry(1), HarnessSaveWrite.FIRST,
-			false, List.of("status")))).as("no names unless tracked").isNotEmpty();
+			List.of(-1)))).as("a version is never negative").isNotEmpty();
 		assertThat(VALIDATOR.validate(new HarnessSaveFlowEvent.StepFinished(1.0, HarnessSaveStep.FIRST_SAVE,
 			List.of(), 1, List.of(1.0, 2.0)))).as("at most one duration").isNotEmpty();
 		assertThatThrownBy(() -> new HarnessSaveFlowEvent.Started(0.0, List.of(), HarnessSaveTrigger.GRAPHQL, null))

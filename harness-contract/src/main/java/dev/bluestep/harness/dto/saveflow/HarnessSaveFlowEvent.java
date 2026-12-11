@@ -5,14 +5,12 @@ import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -24,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * One event of a save's history (web's {@code SaveFlowEventView}): one record per kind, ids as web's key text, times in
  * milliseconds from the start of the save. Each kind travels with a {@code type} property naming it, the same name
  * web's GraphQL type and MCP {@code type} carry ({@code "SaveFlowStarted"}, ...), so all three surfaces serve one
- * shape. No event holds personal data: the history keeps field names, never values, and a formula's refusal text only
+ * shape. No event holds personal data: the history keeps no field names or values, and a formula's refusal text only
  * where the unit opted into {@code refusalMessages}.
  *
  * <p>A kind this reader's contract does not know (one added after 1.4.0) binds as {@link Unknown}, so a newer web's
@@ -206,38 +204,25 @@ public sealed interface HarnessSaveFlowEvent {
 	/**
 	 * An entry was stored.
 	 *
-	 * @param atMs                 when
-	 * @param entry                the entry
-	 * @param write                which store
-	 * @param changedFieldsTracked whether the unit tracked changed fields ({@code changedFields}) for this save
-	 * @param changedFields        the names (never the values) of the fields changed; empty when none changed or when
-	 *                             not tracked
+	 * @param atMs    when
+	 * @param entry   the entry
+	 * @param write   which store
+	 * @param version at most one element, the entry's change-history version this save wrote (the same number web's
+	 *                change history lists for the entry); empty when the organization keeps no change history, or when
+	 *                the write was made with it off. A payload without it (1.4.0, 1.5.0) binds as empty.
 	 */
+	@JsonIgnoreProperties({"changedFieldsTracked", "changedFields"})
 	record EntryWritten(
 			@PositiveOrZero double atMs,
 			@NotNull @Valid HarnessSaveFlowEntry entry,
 			@NotNull HarnessSaveWrite write,
-			boolean changedFieldsTracked,
-			@NotNull List<@NotBlank String> changedFields) implements HarnessSaveFlowEvent {
+			@NotNull @Size(max = 1) List<@NotNull @PositiveOrZero Integer> version) implements HarnessSaveFlowEvent {
 
-		/** Requires every component, and copies the list. */
+		/** Requires the entry and the store, and copies the list; a missing version (a 1.5.0 payload) reads as none. */
 		public EntryWritten {
 			Objects.requireNonNull(entry, "entry");
 			Objects.requireNonNull(write, "write");
-			changedFields = List.copyOf(Objects.requireNonNull(changedFields, "changedFields"));
-		}
-
-		/**
-		 * No field names unless changed fields were tracked.
-		 *
-		 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
-		 *
-		 * @return whether the names agree with {@code changedFieldsTracked}
-		 */
-		@JsonIgnore
-		@AssertTrue(message = "changed field names only where changed fields were tracked")
-		public boolean isChangedFieldsConsistentWithTracked() {
-			return changedFieldsTracked || changedFields.isEmpty();
+			version = version == null ? List.of() : List.copyOf(version);
 		}
 	}
 

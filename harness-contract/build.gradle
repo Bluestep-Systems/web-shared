@@ -73,7 +73,15 @@ plugins {
 // PACKAGE_ROLLOUT_*. The consumers answer also lists what web could not read (unreadable: tenant, optional set, reason code and
 // message, a set recorded before locks existed among them) so a gateway fails closed, and each set carries appliedAt. The
 // gateway's signing of its requests is not on this wire. ADDITIVE: every earlier wire is unchanged.
-version = '1.5.0'
+//
+// 1.6.0 (CU-1k5g91bucbb, save-flow umbrella CU-1k5g91bu38p): the save-flow entry-written event (SaveFlowEntryWritten) drops
+// changedFieldsTracked and changedFields and gains version, a list of at most one Integer (the contract keeps no nullable components): the entry's change-history version this save
+// wrote, an empty list when the organization keeps no change history or the write was made with it off. HarnessSaveFlowTrack drops
+// CHANGED_FIELDS ("changedFields"): an old stored spelling now reads as UNKNOWN, and a write naming it is refused as an
+// unrecognised value, as for any unknown spelling. BREAKING, for the save-flow wire only (1.4.0's /harness/save-flow/ operations);
+// every other wire is unchanged. No deployed web serves save flow yet, so nothing in the field reads the old shape. A reader
+// of an old payload still binds it: the removed event properties are ignored.
+version = '1.6.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.

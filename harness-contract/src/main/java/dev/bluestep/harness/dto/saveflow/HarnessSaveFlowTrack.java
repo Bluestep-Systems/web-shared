@@ -25,14 +25,12 @@ public enum HarnessSaveFlowTrack {
 	/** On-demand formula runs the save queued. */
 	ON_DEMAND("onDemand"),
 
-	/** The names, never the values, of the fields a save changed. */
-	CHANGED_FIELDS("changedFields"),
-
 	/** The text of the refusal a formula wrote (off unless set: it may carry personal data). */
 	REFUSAL_MESSAGES("refusalMessages"),
 
 	/**
-	 * A spelling this reader's contract does not know: what one added after 1.4.0 binds as. Never sent by web; web
+	 * A spelling this reader's contract does not know: what one added after 1.6.0 binds as, and what the retired
+	 * {@code "changedFields"} of 1.4.0 and 1.5.0 binds as. Never sent by web; web
 	 * refuses it in a request ({@link HarnessSetSaveFlowState#REFUSED}).
 	 */
 	UNKNOWN("");
