@@ -24,6 +24,9 @@
  *   <li>{@link ConsoleGlobalUserPasswordResetRequest} (from 6.42.0) sends one account a password reset code, and says
  *       whether the acting super confirms an address the account holder has not;
  *       {@link ConsoleGlobalUserPasswordResetSent} (from 6.33.0) answers where it went.</li>
+ *   <li>{@link ConsoleGlobalUserProfileRequest} (from 6.46.0) corrects another account's names, username and address,
+ *       the address stored unconfirmed; {@link ConsoleGlobalUserKindRequest} (from 6.46.0) changes its kind, the
+ *       super flag and reseller together. Both answer the {@link ConsoleGlobalUserDetail}.</li>
  * </ul>
  *
  * <h2>What never travels here</h2>

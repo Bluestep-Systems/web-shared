@@ -9,7 +9,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
  * 409, 412, 422 or 503 of {@code PUT /console-global-users/{classid}/{seqnum}/endorsements}, and from 6.22.0 the 403,
  * 409, 412 or 503 of {@code POST /console-global-users/{classid}/{seqnum}/linked-accounts/{id}/unlink} (and
  * {@link Reason#CONSOLE_ACCESS_REQUIRED} on every Console write), and from 6.33.0 the refusals of
- * {@code POST /console-global-users/{classid}/{seqnum}/password-reset}. Nothing was written. A plain 404 (no body) is an
+ * {@code POST /console-global-users/{classid}/{seqnum}/password-reset}, and from 6.46.0 the refusals of
+ * {@code PUT /console-global-users/{classid}/{seqnum}/profile} and {@code PUT .../kind}. Nothing was written. A plain 404 (no body) is an
  * account no global user carries.
  *
  * <p>Forward binding, as {@code MyAccountRefusal}'s: a reason a newer app adds binds as {@link Reason#UNKNOWN}, which
@@ -30,11 +31,15 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 	public enum Reason {
 		/** 403: the acting account is not an enabled fleet super (a super with no reseller), read fresh. */
 		NOT_PERMITTED,
-		/** 403: the acting account named itself; a second fleet super must enable or disable it. */
+		/**
+		 * 403: the acting account named itself; a second fleet super must enable or disable it. From 6.46.0 also its own
+		 * profile or kind: its own profile is changed from My Account, its kind by another fleet super.
+		 */
 		SELF_MODIFICATION,
 		/**
 		 * 409: turning this account off would leave no enabled fleet super; or (6.20.0) removing its ENDORSE, or turning
-		 * off an enabled fleet super who holds it, would leave no enabled fleet super holding ENDORSE.
+		 * off an enabled fleet super who holds it, would leave no enabled fleet super holding ENDORSE. From 6.46.0 also a
+		 * kind change that would leave either.
 		 */
 		LAST_HOLDER,
 		/**
@@ -52,7 +57,8 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		/**
 		 * 403 (6.20.0): the acting account's own endorsements, read fresh, do not include ENDORSE. Changing another
 		 * account's endorsements needs it, as in the monolith. From web-global's 6.42.0 release, under every
-		 * tag, also a password reset sent to another fleet super (CU-1k5g91buy2y).
+		 * tag, also a password reset sent to another fleet super (CU-1k5g91buy2y); from 6.46.0 another fleet super's
+		 * profile change, and any kind change into or out of fleet super.
 		 */
 		ENDORSE_REQUIRED,
 		/** 422 (6.20.0): an id the change asks the account to hold is not a catalog endorsement. */
@@ -73,7 +79,9 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * Also a disable of an enabled fleet super with stored endorsements when no other enabled fleet super's
 		 * endorsements read as holding ENDORSE: without that proof of a remaining holder (and of the key), it might be
 		 * the last holder, whatever its own value reads as. Nothing was written. From web-global's 6.42.0 release also a
-		 * password reset to another fleet super, when the acting account's endorsements cannot be read.
+		 * password reset to another fleet super, when the acting account's endorsements cannot be read; from 6.46.0 the
+		 * same for a profile or kind change that needs ENDORSE, or a kind change out of fleet super when no other enabled
+		 * fleet super's endorsements read as holding ENDORSE.
 		 */
 		ENDORSEMENTS_UNAVAILABLE,
 		/**
@@ -108,7 +116,9 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		TOKEN_NOT_FOUND,
 		/**
 		 * 409 (6.30.0, CU-1k5g91btxjk): turning on an account an invitation made and is waiting to have confirmed. It is
-		 * turned on by confirming the invitation, never by the enable route.
+		 * turned on by confirming the invitation, never by the enable route. From 6.46.0 also a kind change to such an
+		 * account: the invitation's kind is the one it is confirmed with; and a profile correction of one: the invitation
+		 * holds the address it proved.
 		 */
 		AWAITING_INVITE_CONFIRMATION,
 		/**
@@ -129,6 +139,35 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * or the code key is not in place, or the relay did not take the code. Nothing is pending.
 		 */
 		RESET_UNAVAILABLE,
+		/** 422 (6.46.0, CU-1k5g91buy2y): a first or last name blank once trimmed, or too long. */
+		INVALID_NAME,
+		/** 422 (6.46.0): a username outside {@link ConsoleGlobalUserProfileRequest#USERNAME_PATTERN}. */
+		INVALID_USERNAME,
+		/**
+		 * 422 (6.46.0): an address that is not one plain address, or none for an account that holds one: an address is
+		 * never removed from the Console.
+		 */
+		INVALID_EMAIL,
+		/** 409 (6.46.0): another account holds that username, case ignored. */
+		USERNAME_TAKEN,
+		/** 409 (6.46.0): another account, or a live invitation, holds that address, case ignored. */
+		EMAIL_TAKEN,
+		/**
+		 * 422 (6.46.0): the account's kind, as it is or as the change would make it, binds its address to a domain (a
+		 * fleet super's, while one is configured) and the address is outside it. The message names the domain.
+		 */
+		EMAIL_DOMAIN_REQUIRED,
+		/**
+		 * 422 (6.46.0): a kind change that names a reseller for a kind other than a reseller super, or none for one.
+		 */
+		RESELLER_INVALID,
+		/** 422 (6.46.0): the reseller a kind change names is not one web-global knows. */
+		RESELLER_NOT_FOUND,
+		/**
+		 * 409 (6.46.0): making an account a fleet super needs a sign-in that meets a fleet super invitation's: a linked
+		 * Microsoft sign-in from BlueStep's own tenant. The account has none, or no tenant is configured.
+		 */
+		FLEET_SUPER_SIGN_IN_REQUIRED,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 
