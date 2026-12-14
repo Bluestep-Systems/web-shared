@@ -212,6 +212,12 @@ public final class HarnessPaths {
 	public static final String REPOSITORIES_DEPLOY_GITSITE = "deploy-gitsite";
 
 	/**
+	 * {@code GET .../sites} (1.8.0): the tenant's sites of every kind, trashed ones excluded; answer
+	 * {@code HarnessTenantSites}. A read with no body, as {@code segments} is.
+	 */
+	public static final String REPOSITORIES_SITES = "sites";
+
+	/**
 	 * A tenant id as the harness takes it: {@code U} and a positive number without leading zeros, as web names a
 	 * tenant's schema. Anything else is a {@code 400}.
 	 */

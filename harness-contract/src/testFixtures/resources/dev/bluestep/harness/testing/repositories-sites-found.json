@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"FOUND","sites":[{"id":"120062___3","name":"Patient portal","host":["portal.example.bluestep.net"],"kind":"GIT"},{"id":"120061___12","name":"Marketing","host":["www.example.org"],"kind":"WEB"},{"id":"120060___7","name":"Intranet","host":[],"kind":"ONE"}]}
