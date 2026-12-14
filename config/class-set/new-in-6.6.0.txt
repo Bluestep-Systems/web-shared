@@ -224,3 +224,6 @@ dev/bluestep/global/dto/tenantprovisioning/TenantProvisioningUsernameCheck.class
 dev/bluestep/global/dto/tenantprovisioning/TenantProvisioningRefusal$Reason.class
 # 6.42.0 (CU-1k5g91buy2y): the Console's send-reset gains a body
 dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserPasswordResetRequest.class
+# 6.46.0 (CU-1k5g91buy2y): the Console corrects another account's profile and changes its kind
+dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserProfileRequest.class
+dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserKindRequest.class

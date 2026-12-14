@@ -1120,7 +1120,19 @@ bluestepLibrary {
 // descriptions and javadoc only. And PlatformEndorsement.optGrantRight, the right that covers an endorsement, which
 // web-global's app and gateway both decide by. ADDITIVE, source- and wire-compatible.
 // A PATCH. RELEASE ORDER: as 6.43.0, whose place it takes: nothing uses 6.43.0.
-version = '6.43.1'
+// 6.46.0 (number PROVISIONAL: the web-global hub assigns it; 6.44.0 and 6.45.0 are web-global's) lets a fleet super correct another account's names, username and address, and change its kind (super flag
+// and reseller together), which only the removed legacy Global Users page could do (CU-1k5g91buy2y, gaps 2 and 3).
+// ADDITIVE, source- and wire-compatible:
+//   * dto.consoleglobaluser, new: ConsoleGlobalUserProfileRequest (expectedVersion, firstName, lastName, username,
+//     email), the body of PUT /console-global-users/{classid}/{seqnum}/profile; ConsoleGlobalUserKindRequest
+//     (expectedVersion, kind, reseller), the body of PUT /console-global-users/{classid}/{seqnum}/kind. Both new routes
+//     answer ConsoleGlobalUserDetail.
+//   * ConsoleGlobalUserWriteRefusal.Reason gains INVALID_NAME, INVALID_USERNAME, INVALID_EMAIL, USERNAME_TAKEN,
+//     EMAIL_TAKEN, EMAIL_DOMAIN_REQUIRED, RESELLER_INVALID, RESELLER_NOT_FOUND and FLEET_SUPER_SIGN_IN_REQUIRED. Only the
+//     new routes answer them, so an older gateway never meets one.
+//   * Declared in config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_46_0) with the gateway built on it, then bluestep-net.
+version = '6.46.0'
 
 repositories {
     mavenLocal()
