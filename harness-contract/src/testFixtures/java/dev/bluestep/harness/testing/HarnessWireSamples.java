@@ -314,7 +314,16 @@ public enum HarnessWireSamples {
 	REPOSITORIES_DEPLOY_CHANGED("repositories-deploy-changed.json"),
 
 	/** 1.7.0: refused, the ref names nothing in the repository (invalid-request on ref). */
-	REPOSITORIES_DEPLOY_REFUSED("repositories-deploy-refused.json");
+	REPOSITORIES_DEPLOY_REFUSED("repositories-deploy-refused.json"),
+
+	/** 1.8.0: U9000000000001's sites: a GitSite, a web site and a BlueStep One site (one with no domain). */
+	REPOSITORIES_SITES_FOUND("repositories-sites-found.json"),
+
+	/** 1.8.0: U9000000000002 is absent from this namespace; no sites. */
+	REPOSITORIES_SITES_TENANT_ABSENT("repositories-sites-tenant-absent.json"),
+
+	/** 1.8.0: what a newer web might answer: a kind this contract does not know, and an extra property. Binds as UNKNOWN. */
+	REPOSITORIES_SITES_NEWER("repositories-sites-newer.json");
 
 	private final String resource;
 

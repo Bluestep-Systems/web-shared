@@ -66,7 +66,9 @@ class HarnessRepositoriesWireTest {
 		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_UNCHANGED, HarnessRepositoryWriteOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_REQUEST, HarnessDeployGitSiteRequest.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_CHANGED, HarnessDeployGitSiteOutcome.class),
-		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_REFUSED, HarnessDeployGitSiteOutcome.class));
+		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_REFUSED, HarnessDeployGitSiteOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_SITES_FOUND, HarnessTenantSites.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_SITES_TENANT_ABSENT, HarnessTenantSites.class));
 
 	static JsonNode tree(String json) {
 		return MAPPER.readTree(json);
@@ -106,7 +108,7 @@ class HarnessRepositoriesWireTest {
 	void everyRepositoriesSampleIsUnderTest() {
 		List<HarnessWireSamples> covered = SAMPLES.stream().map(Sample::wire).toList();
 		assertThat(List.of(HarnessWireSamples.values())).filteredOn(s -> s.name().startsWith("REPOSITORIES_"))
-			.filteredOn(s -> s != HarnessWireSamples.REPOSITORIES_PAGE_NEWER).allMatch(covered::contains);
+			.filteredOn(s -> s != HarnessWireSamples.REPOSITORIES_PAGE_NEWER && s != HarnessWireSamples.REPOSITORIES_SITES_NEWER).allMatch(covered::contains);
 	}
 
 	@Test
@@ -506,6 +508,55 @@ class HarnessRepositoriesWireTest {
 		assertThat(violations(new HarnessRepositoryFile("a", HarnessRepositoryFile.MAX_TEXT_BYTES,
 			List.of("x".repeat(HarnessRepositoryFile.MAX_TEXT_CHARS + 1)), false))).containsExactly("text[0].<list element>");
 		assertThat(HarnessRepositoryFileLookup.MAX_BLOB_BYTES).isEqualTo(10L * 1024 * 1024);
+	}
+
+	@Test
+	void theSitesSamplesSayWhatTheyClaim() {
+		HarnessTenantSites found = MAPPER.readValue(HarnessWireSamples.REPOSITORIES_SITES_FOUND.json(),
+			HarnessTenantSites.class);
+		assertThat(found.state()).isEqualTo(HarnessRepositoryReadState.FOUND);
+		assertThat(found.sites()).extracting(HarnessSiteRef::kind).containsExactly(HarnessSiteKind.GIT,
+			HarnessSiteKind.WEB, HarnessSiteKind.ONE);
+		assertThat(found.sites().getLast().host()).as("a site with no domain").isEmpty();
+		HarnessTenantSites absent = MAPPER.readValue(HarnessWireSamples.REPOSITORIES_SITES_TENANT_ABSENT.json(),
+			HarnessTenantSites.class);
+		assertThat(absent.sites()).isEmpty();
+	}
+
+	@Test
+	void aNewerSiteKindBindsAsUnknownAndTheExtrasAreIgnored() {
+		HarnessTenantSites newer = MAPPER.readValue(HarnessWireSamples.REPOSITORIES_SITES_NEWER.json(),
+			HarnessTenantSites.class);
+		assertThat(newer.sites()).extracting(HarnessSiteRef::kind).containsExactly(HarnessSiteKind.UNKNOWN);
+		assertThat(violations(newer)).isEmpty();
+		assertThat(MAPPER.readValue("\"git\"", HarnessSiteKind.class)).as("exact names only").isEqualTo(HarnessSiteKind.UNKNOWN);
+		assertThat(MAPPER.readValue("\"GIT\"", HarnessSiteKind.class)).isEqualTo(HarnessSiteKind.GIT);
+	}
+
+	@Test
+	void aSiteRefIsHeldToTheSiteRules() {
+		assertThat(violations(new HarnessSiteRef("120062___3", "x", List.of("a.example"), HarnessSiteKind.GIT))).isEmpty();
+		assertThat(violations(new HarnessSiteRef("0120062___3", "x", List.of(), HarnessSiteKind.WEB))).containsExactly("id");
+		assertThat(violations(new HarnessSiteRef("portal", "x", List.of(), HarnessSiteKind.WEB))).containsExactly("id");
+		assertThat(violations(new HarnessSiteRef("120062___3", "x", List.of("a.example", "b.example"), HarnessSiteKind.ONE)))
+			.containsExactly("host");
+		assertThat(violations(new HarnessSiteRef("120062___3", "x", List.of("Bad_Host"), HarnessSiteKind.ONE)))
+			.containsExactly("host[0].<list element>");
+		assertThat(violations(new HarnessSiteRef("120062___3", " ", List.of(), HarnessSiteKind.ONE))).containsExactly("name");
+		HarnessSiteRef site = new HarnessSiteRef("120062___3", "x", List.of(), HarnessSiteKind.GIT);
+		assertThat(violations(new HarnessTenantSites(T1, HarnessRepositoryReadState.TENANT_ABSENT, List.of(site))))
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(HarnessTenantSites.without(T1, HarnessRepositoryReadState.FOUND))).isEmpty();
+		List<HarnessSiteRef> many = java.util.stream.IntStream.range(0, HarnessTenantSites.MAX_SITES + 1)
+			.mapToObj(i -> new HarnessSiteRef("120062___" + (i + 1), "s", List.of(), HarnessSiteKind.WEB)).toList();
+		assertThat(violations(new HarnessTenantSites(T1, HarnessRepositoryReadState.FOUND, many))).containsExactly("sites");
+	}
+
+	@Test
+	void theSitesPathIsTheTenthSubPath() {
+		assertThat(HarnessPaths.REPOSITORIES_SITES).isEqualTo("sites");
+		assertThat(HarnessPaths.STABLE_PREFIX + HarnessPaths.REPOSITORIES + "/" + T1 + "/" + HarnessPaths.REPOSITORIES_SITES)
+			.isEqualTo("/harness/repositories/U9000000000001/sites");
 	}
 
 	@Test
