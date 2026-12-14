@@ -54,6 +54,35 @@ class HarnessRepositoryRulesTest {
 	}
 
 	@Test
+	void aBranchIsWhatGitCheckRefFormatAccepts() {
+		// bluestep-net's isGitRefName cases (src/lib/gitRef.test.ts), so Console and the wire hold one rule.
+		accepts(HarnessRepositoryRules::isBranch, HarnessRepositoryRules.BRANCH_PATTERN, List.of("main", "master",
+			"feature/x", "release-1.2", "v1.0.0", "a_b/c.d", "x.lockfile", "a".repeat(40), "a".repeat(200),
+			"1f2e3d4c5b6a79881726354a5b6c7d8e9f001122", "release/2026.12", "v2.1", "a.b", "a/b/c", "x.lock.y"));
+		refuses(HarnessRepositoryRules::isBranch, HarnessRepositoryRules.BRANCH_PATTERN, List.of("main/", "main.",
+			"/main", ".main", "-main", "a..b", "a//b", "foo/.bar", "main.lock", "foo.lock/bar", "a@{b", "@", "a\\b",
+			"a b", "a\u0007b", "a~b", "a^b", "a:b", "a?b", "a*b", "a[b", "", "a".repeat(201), "a/b.lock",
+			"a/.", "a/..", "a/b/", "main\n", "a\u0000", "m\u00e4in", "fix#12"));
+		for (String ref : List.of("main", "a/b/c", "v2.1", "0".repeat(40))) {
+			assertThat(HarnessRepositoryRules.isRef(ref)).as("a branch is a ref: %s", ref).isTrue();
+		}
+		for (String ref : List.of("main/", "main.", "a//b", "foo/.bar", "x.lock")) {
+			assertThat(HarnessRepositoryRules.isRef(ref)).as("the ref rule alone takes %s", ref).isTrue();
+		}
+	}
+
+	@Test
+	void aNewSitesHostIsAWholeHostOfTwoLabelsOrMore() {
+		accepts(HarnessRepositoryRules::isSiteHost, HarnessRepositoryRules.SITE_HOST_PATTERN, List.of(
+			"volunteers.demo.example.com", "a.b", "x-1.example.com", "1.example.com", "a".repeat(63) + ".example.com"));
+		refuses(HarnessRepositoryRules::isSiteHost, HarnessRepositoryRules.SITE_HOST_PATTERN, List.of("", "example",
+			"example.", ".example.com", "a..b", "Volunteers.example.com", "*.example.com", "https://a.example.com",
+			"a.example.com:443", "a.example.com/x", "-a.example.com", "a-.example.com", "a_b.example.com",
+			"a".repeat(64) + ".example.com", "a.example.com\n", "a b.example.com", "xn--m\u00e4in.example.com",
+			("a".repeat(60) + ".").repeat(5) + "com"));
+	}
+
+	@Test
 	void aPathIsRelativeWithNoDotSegmentOrControlCharacter() {
 		accepts(HarnessRepositoryRules::isPath, HarnessRepositoryRules.PATH_PATTERN, List.of("index.html",
 			"src/app.js", ".github/workflows/ci.yml", "a..b/c", "a/..b", "a/b..", "...", "a/...", "docs/read me.md",

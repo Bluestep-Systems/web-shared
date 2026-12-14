@@ -218,6 +218,13 @@ public final class HarnessPaths {
 	public static final String REPOSITORIES_SITES = "sites";
 
 	/**
+	 * {@code POST .../create-custom-app} (1.9.0): a general repository and a GitSite deploying from it, together; body
+	 * {@code HarnessCreateCustomAppRequest}, answer {@code HarnessCreateCustomAppOutcome}. Only a web offering 1.9.0
+	 * serves it.
+	 */
+	public static final String REPOSITORIES_CREATE_CUSTOM_APP = "create-custom-app";
+
+	/**
 	 * A tenant id as the harness takes it: {@code U} and a positive number without leading zeros, as web names a
 	 * tenant's schema. Anything else is a {@code 400}.
 	 */

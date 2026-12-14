@@ -28,14 +28,14 @@ import jakarta.validation.constraints.Size;
  * @param actor         who it runs for
  * @param name          the repository's current name ({@link HarnessRepositoryRules#GENERAL_NAME_PATTERN})
  * @param newName       at most one element, the name to rename it to; empty to keep it
- * @param defaultBranch at most one element, the branch {@code HEAD} should name ({@link HarnessRepositoryRules#REF_PATTERN});
- *                      empty to keep it
+ * @param defaultBranch at most one element, the branch {@code HEAD} should name
+ *                      ({@link HarnessRepositoryRules#BRANCH_PATTERN}, git's own rule, 1.9.0); empty to keep it
  */
 public record HarnessUpdateGeneralRepositoryRequest(
 		@NotNull @Valid HarnessRepositoryActor actor,
 		@NotNull @Pattern(regexp = HarnessRepositoryRules.GENERAL_NAME_PATTERN) String name,
 		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.GENERAL_NAME_PATTERN) String> newName,
-		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.REF_PATTERN) String> defaultBranch) {
+		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.BRANCH_PATTERN) String> defaultBranch) {
 
 	/** Requires every component, and copies the lists so a request cannot change once built. */
 	public HarnessUpdateGeneralRepositoryRequest {

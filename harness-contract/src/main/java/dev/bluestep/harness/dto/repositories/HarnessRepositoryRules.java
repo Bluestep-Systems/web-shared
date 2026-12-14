@@ -29,6 +29,22 @@ public final class HarnessRepositoryRules {
 	 */
 	public static final String REF_PATTERN = "(?s)^(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$";
 
+	/**
+	 * A branch or tag name a write sets or deploys (1.9.0): {@link #REF_PATTERN} plus git's own rule
+	 * ({@code git check-ref-format}), so a name git would refuse never reaches the forge, and a write never fails after
+	 * the repository exists. Over {@link #REF_PATTERN}: no {@code //}, no trailing {@code /} or {@code .}, no path part
+	 * starting with {@code .} or ending in {@code .lock}, no <code>@&#123;</code> and no bare {@code @}. (The other
+	 * characters git refuses, space, control characters, {@code ~ ^ : ? * [ \}, are outside {@link #REF_PATTERN}
+	 * already, as are {@code @} and a leading {@code /}.) A full commit sha passes.
+	 *
+	 * <p>For {@code createCustomApp}'s {@code branch}, an update's {@code defaultBranch} and a deploy's {@code ref}.
+	 * It newly refuses no branch or tag git can hold (git made each by this rule), so no deploy of a real ref that
+	 * {@link #REF_PATTERN} took is refused. Reads ({@code tree}) keep {@link #REF_PATTERN}; answers keep
+	 * {@link #DISPLAY_REF_PATTERN}. Console's own check is bluestep-net's {@code isGitRefName}, the same rule.</p>
+	 */
+	public static final String BRANCH_PATTERN = "(?s)^(?!.*\\.\\.)(?!.*//)(?!.*[/.]$)(?!.*/\\.)"
+		+ "(?!.*\\.lock(?:/|$))(?!.*@\\{)(?!@$)[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$";
+
 	/** The longest path the wire takes, in characters. */
 	public static final int MAX_PATH_LENGTH = 4096;
 
@@ -66,6 +82,13 @@ public final class HarnessRepositoryRules {
 	 */
 	public static final String HOST = "(?=[a-z0-9.-]{1,253}(?![a-z0-9.-]))[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 		+ "(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*";
+
+	/**
+	 * The host a new site is bound to (1.9.0, {@code create-custom-app}): a whole {@link #HOST} of at least two labels,
+	 * lower case, no scheme, port, trailing dot or wildcard. web-global composes it, {@code <domainPrefix>.<the reseller's
+	 * default domain>}; web checks only this shape, its own reserved names, and that no site already answers on it.
+	 */
+	public static final String SITE_HOST_PATTERN = "^(?=[a-z0-9-]+\\.)" + HOST + "$";
 
 	/**
 	 * A clone URL as an answer carries it: {@code https://}, a host by {@link #HOST}, an optional port, then a path with
@@ -144,7 +167,11 @@ public final class HarnessRepositoryRules {
 
 	private static final Pattern REF = Pattern.compile(REF_PATTERN);
 
+	private static final Pattern BRANCH = Pattern.compile(BRANCH_PATTERN);
+
 	private static final Pattern PATH = Pattern.compile(PATH_PATTERN);
+
+	private static final Pattern SITE_HOST = Pattern.compile(SITE_HOST_PATTERN);
 
 	private static final Pattern GENERAL_NAME = Pattern.compile(GENERAL_NAME_PATTERN);
 
@@ -177,6 +204,26 @@ public final class HarnessRepositoryRules {
 	 */
 	public static boolean isRef(@Nullable String value) {
 		return value != null && REF.matcher(value).matches();
+	}
+
+	/**
+	 * Whether {@code value} is a branch or tag name git accepts, for a write to set or deploy.
+	 *
+	 * @param value the text, or null
+	 * @return whether it passes {@link #BRANCH_PATTERN}
+	 */
+	public static boolean isBranch(@Nullable String value) {
+		return value != null && BRANCH.matcher(value).matches();
+	}
+
+	/**
+	 * Whether {@code value} is a host a new site may be bound to.
+	 *
+	 * @param value the text, or null
+	 * @return whether it passes {@link #SITE_HOST_PATTERN}
+	 */
+	public static boolean isSiteHost(@Nullable String value) {
+		return value != null && SITE_HOST.matcher(value).matches();
 	}
 
 	/**

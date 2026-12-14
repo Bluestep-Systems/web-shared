@@ -21,6 +21,10 @@ import jakarta.validation.constraints.Size;
  * carries one refusal and no site; the absent states ({@code NOT_FOUND}: no such general repository, or no such GitSite
  * in this tenant) carry nothing.</p>
  *
+ * <p>{@code REFUSED} means nothing was written, except {@code FORGE_UNAVAILABLE} (outcome unknown; re-read). A new
+ * site in a tenant with no primary administrator is {@code REFUSED} with {@code NO_TENANT_ADMINISTRATOR} (1.9.0); a
+ * reader on an earlier contract binds that code as {@code UNKNOWN}.</p>
+ *
  * @param tenant  the tenant asked about, {@code U<number>}
  * @param state   what came of the write; UNKNOWN only as a reader's binding of a newer one
  * @param site    one element with {@code CHANGED} or {@code UNCHANGED}, the site

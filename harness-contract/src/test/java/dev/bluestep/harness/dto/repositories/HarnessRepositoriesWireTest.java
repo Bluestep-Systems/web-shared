@@ -68,7 +68,12 @@ class HarnessRepositoriesWireTest {
 		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_CHANGED, HarnessDeployGitSiteOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_REFUSED, HarnessDeployGitSiteOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_SITES_FOUND, HarnessTenantSites.class),
-		new Sample(HarnessWireSamples.REPOSITORIES_SITES_TENANT_ABSENT, HarnessTenantSites.class));
+		new Sample(HarnessWireSamples.REPOSITORIES_SITES_TENANT_ABSENT, HarnessTenantSites.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_REQUEST, HarnessCreateCustomAppRequest.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_CHANGED, HarnessCreateCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_SITE_NAME_TAKEN, HarnessCreateCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_NO_ADMINISTRATOR, HarnessCreateCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_NO_ADMINISTRATOR, HarnessDeployGitSiteOutcome.class));
 
 	static JsonNode tree(String json) {
 		return MAPPER.readTree(json);
@@ -185,6 +190,12 @@ class HarnessRepositoriesWireTest {
 		assertThat(HarnessRepositoryRefusalCode.FORGE_UNAVAILABLE.reason()).contains("forge-unavailable");
 		assertThat(HarnessRepositoryRefusalCode.INVALID_REQUEST.consoleCode()).contains("PRECONDITION");
 		assertThat(HarnessRepositoryRefusalCode.INVALID_REQUEST.reason()).contains("invalid-request");
+		assertThat(HarnessRepositoryRefusalCode.SITE_NAME_TAKEN.consoleCode()).contains("CONFLICT");
+		assertThat(HarnessRepositoryRefusalCode.SITE_NAME_TAKEN.reason()).contains("name-taken");
+		assertThat(HarnessRepositoryRefusalCode.DOMAIN_TAKEN.consoleCode()).contains("CONFLICT");
+		assertThat(HarnessRepositoryRefusalCode.DOMAIN_TAKEN.reason()).contains("name-taken");
+		assertThat(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR.consoleCode()).contains("PRECONDITION");
+		assertThat(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR.reason()).contains("no-tenant-administrator");
 		for (HarnessRepositoryRefusalCode code : HarnessRepositoryRefusalCode.values()) {
 			if (code == HarnessRepositoryRefusalCode.UNKNOWN) {
 				assertThat(code.consoleCode()).isEmpty();
@@ -209,6 +220,12 @@ class HarnessRepositoriesWireTest {
 		assertThat(violations(new HarnessRepositoryRefusal(HarnessRepositoryRefusalCode.NAME_TAKEN, List.of("name"),
 			"x"))).containsExactly("fieldConsistentWithCode");
 		assertThat(violations(HarnessRepositoryRefusal.invalid("Ref", "x"))).containsExactly("field[0].<list element>");
+		for (HarnessRepositoryRefusalCode code : List.of(HarnessRepositoryRefusalCode.SITE_NAME_TAKEN,
+				HarnessRepositoryRefusalCode.DOMAIN_TAKEN, HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR)) {
+			assertThat(violations(HarnessRepositoryRefusal.of(code, "x"))).as(code.name()).isEmpty();
+			assertThat(violations(new HarnessRepositoryRefusal(code, List.of("name"), "x")))
+				.as("%s: the gateway names Console's field from the code", code).containsExactly("fieldConsistentWithCode");
+		}
 		assertThat(violations(HarnessRepositoryRefusal.of(HarnessRepositoryRefusalCode.NAME_TAKEN, "two\nlines")))
 			.as("one line").containsExactly("message");
 	}
@@ -550,6 +567,130 @@ class HarnessRepositoriesWireTest {
 		List<HarnessSiteRef> many = java.util.stream.IntStream.range(0, HarnessTenantSites.MAX_SITES + 1)
 			.mapToObj(i -> new HarnessSiteRef("120062___" + (i + 1), "s", List.of(), HarnessSiteKind.WEB)).toList();
 		assertThat(violations(new HarnessTenantSites(T1, HarnessRepositoryReadState.FOUND, many))).containsExactly("sites");
+	}
+
+	static HarnessGitSiteRef newSite() {
+		return new HarnessGitSiteRef("120062___7", "Volunteer signup", List.of("volunteers.demo.example.com"));
+	}
+
+	@Test
+	void theCreateCustomAppSamplesSayWhatTheyClaim() {
+		HarnessCreateCustomAppRequest request = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_REQUEST.json(), HarnessCreateCustomAppRequest.class);
+		assertThat(request.actor().role()).isEqualTo(HarnessRepositoryActorRole.SUPER);
+		assertThat(request.host()).containsExactly("volunteers.demo.example.com");
+		HarnessCreateCustomAppOutcome changed = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_CHANGED.json(), HarnessCreateCustomAppOutcome.class);
+		assertThat(changed.repository().getFirst().commitCount()).as("the seed commit").containsExactly(1L);
+		assertThat(changed.repository().getFirst().empty()).containsExactly(false);
+		assertThat(changed.repository().getFirst().gitSites()).containsExactlyElementsOf(changed.site());
+		assertThat(MAPPER.readValue(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_SITE_NAME_TAKEN.json(),
+			HarnessCreateCustomAppOutcome.class).refusal().getFirst().code())
+			.isEqualTo(HarnessRepositoryRefusalCode.SITE_NAME_TAKEN);
+		assertThat(MAPPER.readValue(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_NO_ADMINISTRATOR.json(),
+			HarnessCreateCustomAppOutcome.class).refusal().getFirst().code())
+			.isEqualTo(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR);
+		HarnessDeployGitSiteOutcome deploy = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DEPLOY_NO_ADMINISTRATOR.json(), HarnessDeployGitSiteOutcome.class);
+		assertThat(deploy.state()).isEqualTo(HarnessRepositoryWriteState.REFUSED);
+		assertThat(deploy.refusal().getFirst().code()).isEqualTo(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR);
+	}
+
+	@Test
+	void anOlderReaderBindsTheNewCodesAsUnknown() {
+		String newer = HarnessWireSamples.REPOSITORIES_DEPLOY_NO_ADMINISTRATOR.json()
+			.replace("NO_TENANT_ADMINISTRATOR", "SOMETHING_LATER");
+		HarnessDeployGitSiteOutcome bound = MAPPER.readValue(newer, HarnessDeployGitSiteOutcome.class);
+		assertThat(bound.refusal().getFirst().code()).isEqualTo(HarnessRepositoryRefusalCode.UNKNOWN);
+		assertThat(violations(bound)).isEmpty();
+	}
+
+	@Test
+	void aCreateCustomAppAnswerAgreesWithItsState() {
+		HarnessRepository made = general("volunteer-signup");
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, List.of(made),
+			List.of(newSite()), List.of()))).isEmpty();
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, List.of(made),
+			List.of(), List.of()))).as("a create names its site").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, List.of(),
+			List.of(newSite()), List.of()))).as("and its repository").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED,
+			List.of(missingScript()), List.of(newSite()), List.of()))).as("a general repository")
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.UNCHANGED,
+			List.of(made), List.of(newSite()), List.of()))).as("not idempotent: never UNCHANGED")
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.NOT_FOUND, List.of(),
+			List.of(), List.of()))).as("names nothing that could be missing").containsExactly("contentConsistentWithState");
+		assertThat(violations(HarnessCreateCustomAppOutcome.refused(T1, HarnessRepositoryRefusal.of(
+			HarnessRepositoryRefusalCode.DOMAIN_TAKEN, "A site already answers on that host.")))).isEmpty();
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.REFUSED, List.of(made),
+			List.of(), List.of(HarnessRepositoryRefusal.of(HarnessRepositoryRefusalCode.FORGE_UNAVAILABLE, "x")))))
+			.as("a refusal carries nothing else").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.TENANT_ABSENT,
+			List.of(), List.of(), List.of()))).isEmpty();
+		assertThat(violations(new HarnessCreateCustomAppOutcome(T1, HarnessRepositoryWriteState.UNKNOWN, List.of(made),
+			List.of(), List.of()))).as("UNKNOWN is held to nothing").isEmpty();
+	}
+
+	@Test
+	void aCreateCustomAppRequestIsHeldToTheSharedRules() {
+		HarnessRepositoryActor actor = HarnessRepositoryActor.resellerUser(USER, RESELLER);
+		assertThat(violations(new HarnessCreateCustomAppRequest(actor, "Volunteer signup", "volunteer-signup",
+			"index.html", "master", List.of()))).as("no host: a site with no domain").isEmpty();
+		assertThat(violations(new HarnessCreateCustomAppRequest(actor, "Volunteer signup", "volunteer-signup",
+			"web/index.html", "release/2026.12", List.of("volunteers.demo.example.com")))).isEmpty();
+		assertThat(violations(new HarnessCreateCustomAppRequest(actor, " padded", "Volunteer", "/index.html",
+			"main.lock", List.of("Volunteers.Example.com")))).containsExactly("branch", "host[0].<list element>",
+				"indexPath", "repositoryName", "siteName");
+		for (String branch : List.of("a//b", "main/", "main.", "feature/.x", "x.lock/y", "a..b", "-x", "a@{1}")) {
+			assertThat(violations(new HarnessCreateCustomAppRequest(actor, "a", "a", "index.html", branch, List.of())))
+				.as(branch).containsExactly("branch");
+		}
+		for (String host : List.of("volunteers", "volunteers.", "*.demo.example.com", "https://v.example.com",
+				"v.example.com:443", "-v.example.com", "v_x.example.com", "v.example.com/x", "v..example.com", "")) {
+			assertThat(violations(new HarnessCreateCustomAppRequest(actor, "a", "a", "index.html", "master",
+				List.of(host)))).as(host).containsExactly("host[0].<list element>");
+		}
+		assertThat(violations(new HarnessCreateCustomAppRequest(actor, "a", "a", "index.html", "master",
+			List.of("a.example.com", "b.example.com")))).containsExactly("host");
+		assertThat(violations(new HarnessCreateCustomAppRequest(new HarnessRepositoryActor(USER,
+			HarnessRepositoryActorRole.SUPER, List.of(RESELLER)), "a", "a", "index.html", "master", List.of())))
+			.containsExactly("actor.roleConsistent");
+		assertThat(tree(MAPPER.writeValueAsString(new HarnessCreateCustomAppRequest(actor, "a", "a", "index.html",
+			"master", List.of()))).propertyNames()).containsExactlyInAnyOrder("actor", "siteName", "repositoryName",
+				"indexPath", "branch", "host");
+		assertThat(tree(MAPPER.writeValueAsString(HarnessCreateCustomAppOutcome.refused(T1, HarnessRepositoryRefusal.of(
+			HarnessRepositoryRefusalCode.NAME_TAKEN, "x")))).propertyNames()).containsExactlyInAnyOrder("tenant",
+				"state", "repository", "site", "refusal");
+	}
+
+	@Test
+	void aWriteSetsOrDeploysOnlyABranchGitAccepts() {
+		HarnessRepositoryActor actor = HarnessRepositoryActor.superUser(USER);
+		for (String ref : List.of("main/", "feature/.x", "x.lock", "a//b", "v2.")) {
+			assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of(), List.of("New"), ref,
+				"index.html"))).as(ref).containsExactly("ref");
+			assertThat(violations(new HarnessUpdateGeneralRepositoryRequest(actor, "portal", List.of(), List.of(ref))))
+				.as(ref).containsExactly("defaultBranch[0].<list element>");
+			assertThat(violations(new HarnessRepositoryTreeRequest(HarnessRepositoryId.of(HarnessRepositoryKind.GENERAL,
+				"portal"), List.of(ref)))).as("a read still takes %s", ref).isEmpty();
+		}
+		assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of(), List.of("New"), SHA,
+			"index.html"))).as("a full sha deploys").isEmpty();
+	}
+
+	@Test
+	void theCreateCustomAppPathIsTheEleventhSubPath() {
+		assertThat(HarnessPaths.REPOSITORIES_CREATE_CUSTOM_APP).isEqualTo("create-custom-app");
+		assertThat(HarnessPaths.STABLE_PREFIX + HarnessPaths.REPOSITORIES + "/" + T1 + "/"
+			+ HarnessPaths.REPOSITORIES_CREATE_CUSTOM_APP).isEqualTo("/harness/repositories/U9000000000001/create-custom-app");
+		assertThat(List.of(HarnessPaths.REPOSITORIES_SEGMENTS, HarnessPaths.REPOSITORIES_LIST,
+			HarnessPaths.REPOSITORIES_TREE, HarnessPaths.REPOSITORIES_FILE, HarnessPaths.REPOSITORIES_BLOB,
+			HarnessPaths.REPOSITORIES_CREATE, HarnessPaths.REPOSITORIES_UPDATE, HarnessPaths.REPOSITORIES_DELETE,
+			HarnessPaths.REPOSITORIES_DEPLOY_GITSITE, HarnessPaths.REPOSITORIES_SITES,
+			HarnessPaths.REPOSITORIES_CREATE_CUSTOM_APP)).doesNotHaveDuplicates()
+			.allMatch(segment -> segment.matches("^[a-z]+(-[a-z]+)*$"));
 	}
 
 	@Test
