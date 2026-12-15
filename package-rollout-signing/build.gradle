@@ -20,6 +20,8 @@ plugins {
 //   * PackageRolloutPaths, the surface's path segments.
 // Plain Java: no Spring, no servlet, no HTTP, nothing that logs. No toString renders a key, a token hash or a
 // signature.
+// Unreleased (CU-1k5g91bvqm1, the true-super rename): "fleet super" is "true-super" in the javadoc (javadoc only; no
+// wire change, no release needed for it).
 version = '1.0.0'
 
 dependencies {

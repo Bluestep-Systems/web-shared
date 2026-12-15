@@ -150,6 +150,8 @@ plugins {
 // REPOSITORIES_DELETE_CUSTOM_APP_*. ADDITIVE: every earlier wire is unchanged; an older reader binds the new code as
 // UNKNOWN; only delete-custom-app needs a web on 1.10.0. The number is the hub's expectation: it is spelled here, in
 // `version`, and in the 1.10.0 javadocs and sample javadocs only.
+// Unreleased (CU-1k5g91bvqm1, the true-super rename): "fleet super" is "true-super" in the javadoc (javadoc only; no
+// wire change, no release needed for it).
 version = '1.10.0'
 
 dependencies {

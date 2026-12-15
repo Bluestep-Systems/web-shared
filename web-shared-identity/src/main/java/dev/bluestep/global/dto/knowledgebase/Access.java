@@ -37,7 +37,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * enabled and not restricted to a reseller; a reseller super is a super, enabled and restricted to one. This type only
  * names the kind; each reader enforces it.</p>
  *
- * <h2>Setting {@code fleet-supers} or {@code supers}: only once every reader enforces it</h2>
+ * <h2>Setting true-supers (written {@code fleet-supers}) or {@code supers}: only once every reader enforces it</h2>
  *
  * <p>A reader on a release before 6.26.0 binds either kind as {@link Unknown}. That is never public, so no signed-out
  * reader is admitted, but a reader that treats every non-public global knowledge base alike (as the gateway's read rule
@@ -106,7 +106,7 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Tru
 		return switch (this) {
 			case Public p -> Map.of(KIND, "public");
 			case Private p -> Map.of(KIND, "private");
-			case TrueSupers f -> Map.of(KIND, LEGACY_TRUE_SUPERS_KIND);
+			case TrueSupers t -> Map.of(KIND, LEGACY_TRUE_SUPERS_KIND);
 			case Supers s -> Map.of(KIND, "supers");
 			case Unknown u -> u.raw();
 		};

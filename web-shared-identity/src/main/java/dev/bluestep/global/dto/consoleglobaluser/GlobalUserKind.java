@@ -14,9 +14,13 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * that name. web-global and the gateway roll out separately, so a peer on 6.51.0 still <b>writes</b>
  * {@value #LEGACY_TRUE_SUPER} ({@link #wire()}) and <b>reads</b> both {@code TRUE_SUPER} and
  * {@value #LEGACY_TRUE_SUPER} ({@link #fromWire(String)}). A later release writes {@code TRUE_SUPER}, once every
- * reader is on 6.51.0 or later; a release after that may stop reading the old name. Code that puts a kind in a query
- * parameter or any other string uses {@link #wire()} and {@link #fromWire(String)} too, never {@link #name()} and
- * {@link #valueOf(String)}.</p>
+ * reader is on 6.51.0 or later; a release after that may stop reading the old name.</p>
+ *
+ * <p><b>{@link #name()} changed meaning.</b> It answers {@code TRUE_SUPER} for the true-super from 6.51.0. Code that
+ * puts a kind in any value a peer before 6.51.0 reads (a REST body, the directory's {@code kind} query parameter,
+ * web-global's queued mail parameters) uses {@link #wire()} and {@link #fromWire(String)}, never {@link #name()} and
+ * {@link #valueOf(String)}. A column only web-global reads (its {@code global_user_invite.kind}) is web-global's to
+ * switch, separately.</p>
  */
 public enum GlobalUserKind {
 
