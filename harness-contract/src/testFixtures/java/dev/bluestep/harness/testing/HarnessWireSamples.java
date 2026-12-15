@@ -368,7 +368,13 @@ public enum HarnessWireSamples {
 	REPOSITORIES_DELETE_CUSTOM_APP_REFERENCES("repositories-delete-custom-app-references.json"),
 
 	/** 1.10.0: refused, the site id is malformed (Console: invalid-request on siteId); nothing deleted. */
-	REPOSITORIES_DELETE_CUSTOM_APP_INVALID_SITE_ID("repositories-delete-custom-app-invalid-site-id.json");
+	REPOSITORIES_DELETE_CUSTOM_APP_INVALID_SITE_ID("repositories-delete-custom-app-invalid-site-id.json"),
+
+	/** 1.10.0: refused, the tenant has no primary administrator to run the delete as; nothing deleted. */
+	REPOSITORIES_DELETE_CUSTOM_APP_NO_ADMINISTRATOR("repositories-delete-custom-app-no-administrator.json"),
+
+	/** 1.10.0: refused, the forge could not be asked before anything was deleted; nothing deleted (not "unknown"). */
+	REPOSITORIES_DELETE_CUSTOM_APP_FORGE_UNAVAILABLE("repositories-delete-custom-app-forge-unavailable.json");
 
 	private final String resource;
 

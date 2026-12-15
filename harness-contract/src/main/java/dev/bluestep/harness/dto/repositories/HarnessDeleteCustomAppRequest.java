@@ -17,8 +17,9 @@ import jakarta.validation.constraints.Pattern;
  * <p><b>Checked first.</b> web checks everything before deleting anything, in this order: the site id is well formed
  * ({@code INVALID_REQUEST} on {@code siteId}); the tenant has a site of that id that is a GitSite
  * ({@code SITE_NOT_FOUND}: an unknown id, and a site of any other kind, answer the same); no other site of the tenant
- * deploys from the same repository ({@code GITSITE_REFERENCES}, which names a site that would be stranded). Each of
- * those means nothing was deleted.</p>
+ * deploys from the same repository ({@code GITSITE_REFERENCES}, which names a site that would be stranded); the tenant's root unit has a primary
+ * administrator, whom web runs the delete as (never the actor; {@code NO_TENANT_ADMINISTRATOR}). Each of those means
+ * nothing was deleted, and all of them are checked before any write.</p>
  *
  * <p><b>The effects, in order, as one operation.</b> (1) The site and every domain filed under it are deleted in one
  * transaction, through the DAO that routes the domains to web-global when the domain gateway switch is on, so the hosts
@@ -29,7 +30,7 @@ import jakarta.validation.constraints.Pattern;
  * {@code FORGE_UNAVAILABLE} is therefore answered only when the forge could not be asked before anything was deleted,
  * and then nothing was.</p>
  *
- * <p><b>Audit.</b> web records a {@code CHANGED} delete with its actor, naming the site, the hosts and the repository;
+ * <p><b>Audit.</b> web records a {@code CHANGED} delete with its actor, naming the tenant, the site, the hosts and the repository;
  * the gateway audits it under {@code REPOSITORIES}.</p>
  *
  * <p><b>Refusal fields.</b> An {@code INVALID_REQUEST} names {@code siteId}, as Console's {@code deleteCustomApp}

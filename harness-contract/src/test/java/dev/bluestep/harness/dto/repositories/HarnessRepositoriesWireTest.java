@@ -82,6 +82,8 @@ class HarnessRepositoriesWireTest {
 		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_SITE_NOT_FOUND, HarnessDeleteCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_REFERENCES, HarnessDeleteCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_INVALID_SITE_ID, HarnessDeleteCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_NO_ADMINISTRATOR, HarnessDeleteCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_FORGE_UNAVAILABLE, HarnessDeleteCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_NO_ADMINISTRATOR, HarnessDeployGitSiteOutcome.class));
 
 	static JsonNode tree(String json) {
@@ -737,6 +739,14 @@ class HarnessRepositoriesWireTest {
 			HarnessDeleteCustomAppOutcome.class).refusal().getFirst();
 		assertThat(invalid.code()).isEqualTo(HarnessRepositoryRefusalCode.INVALID_REQUEST);
 		assertThat(invalid.field()).containsExactly("siteId");
+		HarnessDeleteCustomAppOutcome noAdmin = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_NO_ADMINISTRATOR.json(), HarnessDeleteCustomAppOutcome.class);
+		assertThat(noAdmin.refusal().getFirst().code()).isEqualTo(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR);
+		HarnessDeleteCustomAppOutcome forge = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_FORGE_UNAVAILABLE.json(), HarnessDeleteCustomAppOutcome.class);
+		assertThat(forge.state()).isEqualTo(HarnessRepositoryWriteState.REFUSED);
+		assertThat(forge.refusal().getFirst().code()).isEqualTo(HarnessRepositoryRefusalCode.FORGE_UNAVAILABLE);
+		assertThat(forge.siteId()).as("nothing was deleted").isEmpty();
 	}
 
 	@Test
@@ -772,6 +782,36 @@ class HarnessRepositoriesWireTest {
 			List.of(), List.of(), List.of(), false, List.of()))).isEmpty();
 		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.UNKNOWN, id, hosts, name,
 			false, List.of()))).as("UNKNOWN is held to nothing").isEmpty();
+	}
+
+	@Test
+	void aDeleteCustomAppAnswerCarriesNothingItsStateDoesNotAllow() {
+		HarnessRepositoryRefusal refusal = HarnessRepositoryRefusal.of(HarnessRepositoryRefusalCode.SITE_NOT_FOUND, "x");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.REFUSED, List.of(),
+			List.of("volunteers.demo.example.com"), List.of(), false, List.of(refusal))))
+			.as("a refusal released no host").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.REFUSED, List.of(),
+			List.of(), List.of(), true, List.of(refusal)))).as("nor deleted a repository")
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.TENANT_ABSENT, List.of(),
+			List.of(), List.of(), false, List.of(refusal)))).as("an absent tenant carries no refusal")
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED,
+			List.of("120062___7", "120062___8"), List.of(), List.of(), false, List.of())))
+			.as("one site is deleted").containsExactly("contentConsistentWithState", "siteId");
+	}
+
+	@Test
+	void theRemovedHostsAreFewAndDistinct() {
+		List<String> id = List.of("120062___7");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id,
+			List.of("a.example.com", "a.example.com"), List.of(), false, List.of()))).containsExactly("removedHostsDistinct");
+		List<String> hundred = java.util.stream.IntStream.range(0, 100).mapToObj(i -> "h" + i + ".example.com").toList();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, hundred,
+			List.of(), false, List.of()))).isEmpty();
+		List<String> many = java.util.stream.IntStream.range(0, 101).mapToObj(i -> "h" + i + ".example.com").toList();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, many,
+			List.of(), false, List.of()))).containsExactly("removedHosts");
 	}
 
 	@Test

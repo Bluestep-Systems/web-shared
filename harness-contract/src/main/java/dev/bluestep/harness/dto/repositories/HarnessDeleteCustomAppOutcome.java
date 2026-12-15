@@ -24,10 +24,10 @@ import jakarta.validation.constraints.Size;
  * <p>{@code REFUSED} always means nothing was deleted, {@code FORGE_UNAVAILABLE} included: web deletes the site only
  * after it has checked, and a forge that fails afterwards is {@code CHANGED} with {@code repositoryDeleted} false.</p>
  *
- * @param tenant            the tenant asked about, {@code U<number>}
+ * @param tenant            the tenant asked about, {@code U<number>}: the path's tenant, as the request named it
  * @param state             what came of the delete; UNKNOWN only as a reader's binding of a newer one
- * @param siteId            one element with {@code CHANGED}, the deleted site's id
- * @param removedHosts      with {@code CHANGED}, every host that was bound to the site and is now released; empty when
+ * @param siteId            one element with {@code CHANGED}, the deleted site's id, equal to the request's {@code siteId}
+ * @param removedHosts      at most 100 distinct hosts, with {@code CHANGED}: every host that was bound to the site and is now released; empty when
  *                          it had none, and with every other state
  * @param repositoryName    at most one element with {@code CHANGED}, the general repository the site deployed from
  *                          (its name, as {@code forge:<name>} names it); empty when it deployed from anything else
@@ -40,10 +40,13 @@ public record HarnessDeleteCustomAppOutcome(
 		@NotNull @Pattern(regexp = HarnessPaths.TENANT_ID_PATTERN) String tenant,
 		@NotNull HarnessRepositoryWriteState state,
 		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.SITE_ID_PATTERN) String> siteId,
-		@NotNull List<@NotNull @Pattern(regexp = HarnessGitSiteRef.HOST_PATTERN) String> removedHosts,
+		@NotNull @Size(max = MAX_REMOVED_HOSTS) List<@NotNull @Pattern(regexp = HarnessGitSiteRef.HOST_PATTERN) String> removedHosts,
 		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.GENERAL_NAME_PATTERN) String> repositoryName,
 		boolean repositoryDeleted,
 		@NotNull @Size(max = 1) List<@Valid @NotNull HarnessRepositoryRefusal> refusal) {
+
+	/** The most hosts one site's removal reports. */
+	public static final int MAX_REMOVED_HOSTS = 100;
 
 	/** Requires every component, and copies the lists so an answer cannot change once built. */
 	public HarnessDeleteCustomAppOutcome {
@@ -65,6 +68,19 @@ public record HarnessDeleteCustomAppOutcome(
 	public static HarnessDeleteCustomAppOutcome refused(String tenant, HarnessRepositoryRefusal refusal) {
 		return new HarnessDeleteCustomAppOutcome(tenant, HarnessRepositoryWriteState.REFUSED, List.of(), List.of(),
 			List.of(), false, List.of(refusal));
+	}
+
+	/**
+	 * Whether the removed hosts are distinct: a host is released once.
+	 *
+	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
+	 *
+	 * @return whether no host repeats
+	 */
+	@JsonIgnore
+	@AssertTrue(message = "a host is released once")
+	public boolean isRemovedHostsDistinct() {
+		return removedHosts.stream().distinct().count() == removedHosts.size();
 	}
 
 	/**
