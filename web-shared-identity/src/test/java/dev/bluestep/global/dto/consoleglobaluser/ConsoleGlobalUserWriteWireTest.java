@@ -76,7 +76,7 @@ class ConsoleGlobalUserWriteWireTest {
 		for (ConsoleGlobalUserWriteRefusal.Reason reason : ConsoleGlobalUserWriteRefusal.Reason.values()) {
 			ConsoleGlobalUserWriteRefusal refusal = new ConsoleGlobalUserWriteRefusal(reason, "No.");
 			String json = JSON.writeValueAsString(refusal);
-			assertEquals("{\"reason\":\"" + reason.name() + "\",\"message\":\"No.\"}", json);
+			assertEquals("{\"reason\":\"" + reason.wire() + "\",\"message\":\"No.\"}", json);
 			assertEquals(refusal, JSON.readValue(json, ConsoleGlobalUserWriteRefusal.class));
 		}
 		assertEquals(new ConsoleGlobalUserWriteRefusal(ConsoleGlobalUserWriteRefusal.Reason.UNKNOWN, "x"),
