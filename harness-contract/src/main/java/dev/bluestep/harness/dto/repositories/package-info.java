@@ -1,7 +1,7 @@
 /**
  * The harness's repositories operations (CU-1k5g91bv3nv, Console Repositories): web-global, for BlueStep super users
- * and reseller users in Console, reading a tenant's BlueStep Git (forge) repositories joined to the tenant's records, and
- * managing its general repositories, through the tenant's own web, under {@code /harness/repositories/{tenantId}/}.
+ * and reseller super users in Console, reading a tenant's BlueStep Git (forge) repositories joined to the tenant's
+ * records, and managing its general repositories, through the tenant's own web, under {@code /harness/repositories/{tenantId}/}.
  *
  * <p>Reads: per-kind counts ({@code GET segments}, {@link dev.bluestep.harness.dto.repositories.HarnessRepositorySegments}),
  * one kind's repositories ({@code POST list}, {@link dev.bluestep.harness.dto.repositories.HarnessRepositoryListRequest}
@@ -14,7 +14,10 @@
  *
  * <p>Writes, each as the acting global user ({@link dev.bluestep.harness.dto.repositories.HarnessRepositoryActor}, with
  * their role and reseller, for the audit): create, update (rename and/or move the default branch) and delete a general
- * repository, and deploy one as a GitSite ({@code POST create}, {@code update}, {@code delete}, {@code deploy-gitsite}).
+ * repository, deploy one as a GitSite ({@code POST create}, {@code update}, {@code delete}, {@code deploy-gitsite}), and
+ * (1.9.0) create a general repository and a GitSite deploying from it together ({@code POST create-custom-app},
+ * {@link dev.bluestep.harness.dto.repositories.HarnessCreateCustomAppRequest}). A site a write makes is made as the
+ * tenant's own primary administrator, never as the actor, who is recorded only in web's audit line.
  * Each answers a state and at most one refusal, whose code maps onto a Console refusal
  * ({@link dev.bluestep.harness.dto.repositories.HarnessRepositoryRefusalCode#consoleCode()},
  * {@link dev.bluestep.harness.dto.repositories.HarnessRepositoryRefusalCode#reason()}).</p>

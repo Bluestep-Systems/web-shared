@@ -323,7 +323,34 @@ public enum HarnessWireSamples {
 	REPOSITORIES_SITES_TENANT_ABSENT("repositories-sites-tenant-absent.json"),
 
 	/** 1.8.0: what a newer web might answer: a kind this contract does not know, and an extra property. Binds as UNKNOWN. */
-	REPOSITORIES_SITES_NEWER("repositories-sites-newer.json");
+	REPOSITORIES_SITES_NEWER("repositories-sites-newer.json"),
+
+	/**
+	 * 1.9.0: create-custom-app's body, a BlueStep super user (222222, 31): Volunteer signup from a new volunteer-signup
+	 * on master, bound to volunteers.demo.example.com.
+	 */
+	REPOSITORIES_CREATE_CUSTOM_APP_REQUEST("repositories-create-custom-app-request.json"),
+
+	/** 1.9.0: made: the repository with its one seed commit, and the site deploying from it. */
+	REPOSITORIES_CREATE_CUSTOM_APP_CHANGED("repositories-create-custom-app-changed.json"),
+
+	/** 1.9.0: refused, another site has the name (Console: name-taken on name); nothing written. */
+	REPOSITORIES_CREATE_CUSTOM_APP_SITE_NAME_TAKEN("repositories-create-custom-app-site-name-taken.json"),
+
+	/** 1.9.0: refused, a site of some tenant this web serves answers on the host (Console: name-taken on domainPrefix). */
+	REPOSITORIES_CREATE_CUSTOM_APP_DOMAIN_TAKEN("repositories-create-custom-app-domain-taken.json"),
+
+	/** 1.9.0: refused, the host is one of web's reserved names (Console: invalid-request on domainPrefix). */
+	REPOSITORIES_CREATE_CUSTOM_APP_INVALID_DOMAIN_PREFIX("repositories-create-custom-app-invalid-domain-prefix.json"),
+
+	/** 1.9.0: refused, the site name web will not take (Console: invalid-request on name, the wire's siteName). */
+	REPOSITORIES_CREATE_CUSTOM_APP_INVALID_NAME("repositories-create-custom-app-invalid-name.json"),
+
+	/** 1.9.0: refused, the tenant has no primary administrator to make the site as; nothing written. */
+	REPOSITORIES_CREATE_CUSTOM_APP_NO_ADMINISTRATOR("repositories-create-custom-app-no-administrator.json"),
+
+	/** 1.9.0: a deploy to a new site refused, the tenant has no primary administrator; nothing written. */
+	REPOSITORIES_DEPLOY_NO_ADMINISTRATOR("repositories-deploy-no-administrator.json");
 
 	private final String resource;
 

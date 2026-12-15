@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"REFUSED","repository":[],"site":[],"refusal":[{"code":"INVALID_REQUEST","field":["domainPrefix"],"message":"That domain is reserved."}]}

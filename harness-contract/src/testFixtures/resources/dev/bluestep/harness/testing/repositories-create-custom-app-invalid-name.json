@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"REFUSED","repository":[],"site":[],"refusal":[{"code":"INVALID_REQUEST","field":["name"],"message":"A site name can't start or end with a space."}]}

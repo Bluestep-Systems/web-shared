@@ -16,7 +16,8 @@ import jakarta.validation.constraints.Size;
  * @param code    the reason, for a client to branch on; {@link HarnessRepositoryRefusalCode#UNKNOWN} only as a reader's
  *                binding of a newer one
  * @param field   one element with {@link HarnessRepositoryRefusalCode#INVALID_REQUEST}, the request property refused,
- *                as Console's GraphQL spells it; empty otherwise
+ *                as Console's GraphQL spells it; empty otherwise (a conflict Console serves with a field has its
+ *                own code instead, such as {@link HarnessRepositoryRefusalCode#SITE_NAME_TAKEN})
  * @param message the reason in words, one line of plain text for the Console user, never naming another tenant's data
  */
 public record HarnessRepositoryRefusal(

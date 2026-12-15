@@ -11,7 +11,10 @@ public enum HarnessRepositoryActorRole {
 	/** A BlueStep super user: any tenant. */
 	SUPER,
 
-	/** A reseller user: only their reseller's tenants, as web-global's {@code global_user_scope} holds them. */
+	/**
+	 * A reseller super user: only their own reseller's tenants (a super whose reseller is the tenant's), as web-global's
+	 * {@code global_user_scope} holds them. A reseller user who is not a super never reaches web.
+	 */
 	RESELLER,
 
 	/**

@@ -46,7 +46,7 @@ public record HarnessRepositoryActor(
 	}
 
 	/**
-	 * A reseller user.
+	 * A reseller super user.
 	 *
 	 * @param user     the global user
 	 * @param reseller their reseller
@@ -57,7 +57,7 @@ public record HarnessRepositoryActor(
 	}
 
 	/**
-	 * A known role, and a reseller exactly for a reseller user.
+	 * A known role, and a reseller exactly for a reseller super user.
 	 *
 	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
 	 *

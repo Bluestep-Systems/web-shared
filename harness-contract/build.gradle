@@ -106,7 +106,35 @@ plugins {
 // HarnessSiteRef (id <classid>___<seqnum>, name, host as a list of at most one, kind HarnessSiteKind ONE, WEB, GIT or
 // UNKNOWN for a kind a newer web adds). Trashed sites are excluded; only a GIT id is accepted by deploy-gitsite.
 // HarnessPaths REPOSITORIES_SITES; fixtures REPOSITORIES_SITES_*. ADDITIVE: every earlier wire is unchanged.
-version = '1.8.0'
+//
+// 1.9.0 (CU-1k5g91bvft7 with CU-1k5g91bvett, Console Repositories: Custom Apps server, step 1 of 3): one-step create.
+// POST /harness/repositories/{tenantId}/create-custom-app with B6P-Contract: 1.9.0, body HarnessCreateCustomAppRequest
+// (actor, siteName, repositoryName, indexPath, branch, host as a list of at most one), answer
+// HarnessCreateCustomAppOutcome (tenant, state, repository, site, refusal, each at most one): a general repository seeded
+// with one commit (a starter page at indexPath, authored by the BlueStep service identity, never the actor) and a GitSite
+// deploying from it. Not idempotent (an existing repository, a redirect, or a name a GitSite deploys from is NAME_TAKEN;
+// never UNCHANGED). host is a full host web-global composes from domainPrefix and the reseller's default domain (it owns
+// global.reseller.defaultdomain and refuses a prefix when there is none); web checks only its shape
+// (HarnessRepositoryRules.SITE_HOST_PATTERN: two labels or more, a TLD-shaped last label of letters or punycode, so no
+// IP literal, numeric last label or .local/.internal/.svc/.cluster.local name), its reserved names, and that no site of
+// any tenant it serves answers on it (DOMAIN_TAKEN; a host is routed namespace-wide). New refusal codes: SITE_NAME_TAKEN
+// and DOMAIN_TAKEN (CONFLICT name-taken; Console fields name and domainPrefix, set by the gateway from the code, since a
+// refusal names a field only for INVALID_REQUEST) and NO_TENANT_ADMINISTRATOR (PRECONDITION no-tenant-administrator: the
+// root unit has no primary administrator to make the site as; nothing written), which deploy-gitsite answers too for a
+// new site, where an earlier web answered 503. Every site a write makes is made as the tenant's own primary
+// administrator, never the actor, who is recorded only in web's audit line (javadoc on deploy and create). New
+// HarnessRepositoryRules.BRANCH_PATTERN / isBranch: REF_PATTERN plus git check-ref-format (no //, trailing / or ., part
+// starting . or ending .lock; @{ and a bare @ are outside the class already), bluestep-net's isGitRefName; now the rule
+// for update's defaultBranch and deploy's ref (it refuses no ref git can hold; a sha, HEAD and refs/heads/... still
+// deploy). NEW_BRANCH_PATTERN / isNewBranch for create's branch also refuses HEAD, a 40-hex name and refs/... . Reads
+// keep REF_PATTERN, answers DISPLAY_REF_PATTERN.
+// HarnessRepositoryActorRole RESELLER and its javadoc now say reseller super user (javadoc only).
+// HarnessPaths REPOSITORIES_CREATE_CUSTOM_APP; fixtures REPOSITORIES_CREATE_CUSTOM_APP_* and
+// REPOSITORIES_DEPLOY_NO_ADMINISTRATOR. ADDITIVE for answers (an older reader binds the new codes as UNKNOWN); deploy
+// stays served under 1.7.0 and 1.8.0, and only create-custom-app needs a web on 1.9.0. The number is the hub's
+// expectation, confirmed with it before publishing: it is spelled here, in `version`, and in the 1.9.0 javadocs and
+// sample javadocs only.
+version = '1.9.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.

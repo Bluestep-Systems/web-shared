@@ -18,7 +18,8 @@ public enum HarnessRepositoryRefusalCode {
 
 	/**
 	 * Another general repository has the name, or the name is a former name of another repository that still
-	 * redirects to it. Console: {@code CONFLICT}, {@code name-taken}.
+	 * redirects to it; for {@code create-custom-app} (1.9.0), also a name a GitSite already deploys from
+	 * ({@code forge:<name>}) while the repository is gone. Console: {@code CONFLICT}, {@code name-taken}.
 	 */
 	NAME_TAKEN("CONFLICT", "name-taken"),
 
@@ -37,9 +38,34 @@ public enum HarnessRepositoryRefusalCode {
 
 	/**
 	 * A value web will not take, naming the field ({@link HarnessRepositoryRefusal#field()}): a ref that names no
-	 * branch, tag or commit to deploy, for one. Console: {@code PRECONDITION}, {@code invalid-request}.
+	 * branch, tag or commit to deploy, for one; a new site's host that is reserved, for another. Console:
+	 * {@code PRECONDITION}, {@code invalid-request}.
 	 */
 	INVALID_REQUEST("PRECONDITION", "invalid-request"),
+
+	/**
+	 * 1.9.0, {@code create-custom-app}: another site of the tenant has the name, case ignored. Nothing was written.
+	 * Console: {@code CONFLICT}, {@code name-taken}, which the gateway serves with field {@code name} (where
+	 * {@link #NAME_TAKEN} on the same operation is field {@code repositoryName}). A code of its own because a refusal
+	 * names a field only for {@link #INVALID_REQUEST}.
+	 */
+	SITE_NAME_TAKEN("CONFLICT", "name-taken"),
+
+	/**
+	 * 1.9.0, {@code create-custom-app}: a site already answers on the host asked for, in any tenant this web serves, not
+	 * only the path's: web routes a host to its tenant across the namespace, so a host bound twice would hand one
+	 * tenant's traffic to another. Nothing was written. Console:
+	 * {@code CONFLICT}, {@code name-taken}, which the gateway serves with field {@code domainPrefix}.
+	 */
+	DOMAIN_TAKEN("CONFLICT", "name-taken"),
+
+	/**
+	 * 1.9.0: the tenant's root unit has no primary administrator, whom web makes a new site as (never the actor), so
+	 * there is no one to make it as. Nothing was written. Answered by {@code create-custom-app}, and by
+	 * {@code deploy-gitsite} for a new site from a web on 1.9.0 (an earlier web answered that with a {@code 503}).
+	 * Console: {@code PRECONDITION}, {@code no-tenant-administrator}.
+	 */
+	NO_TENANT_ADMINISTRATOR("PRECONDITION", "no-tenant-administrator"),
 
 	/**
 	 * A value this reader's contract does not know: what one added after the repositories wire's first version binds
