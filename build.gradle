@@ -1180,7 +1180,21 @@ bluestepLibrary {
 //     ship web-global promptly after any catalog addition.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_52_0) with the gateway built on it, then bluestep-net. A
 // web-global before 6.52.0 ignores addUnrecognized, so the gateway sends a non-empty one only when it negotiates 6.52.0.
-version = '6.52.0'
+// 6.53.0 (number PROVISIONAL: the web-global hub assigns it; web-global's contract tag of the same number) WRITES the
+// true-super names 6.51.0 began reading (CU-1k5g91bvqp1, the true-super rename after Phase 4). WIRE-CHANGING for the
+// writer, compatible for every reader that runs: no web-global or gateway before 6.51.0 serves anywhere (checked
+// 2026-12-15: dev, ut and az all on 26.12.15.04, web-shared 6.52.0), and every release from 6.51.0 reads both names.
+//   * GlobalUserKind.wire() (@JsonValue) writes "TRUE_SUPER" for TRUE_SUPER; fromWire still reads "FLEET_SUPER"
+//     (LEGACY_TRUE_SUPER) as well, since a peer on 6.51.0 or 6.52.0 may write it while this release rolls out.
+//   * GlobalUserInviteRefusal.Reason.wire() writes "TRUE_SUPER_SSO_UNCONFIGURED" and
+//     ConsoleGlobalUserWriteRefusal.Reason.wire() writes "TRUE_SUPER_SIGN_IN_REQUIRED"; each fromWire still reads the
+//     old name (the LEGACY_ constants).
+//   * Access is unchanged: {"kind":"fleet-supers"} is still written, since b6p-core, b6p-cli and web-global's CHECK
+//     (changeset 047) know only that spelling (CU-1k5g91bvqp2).
+//   * No new class, so config/class-set is unchanged.
+// A MINOR (a written value changes). RELEASE ORDER: this artifact, then web-global (V6_53_0) with the gateway built on
+// it. A later release may stop reading the old names.
+version = '6.53.0'
 
 repositories {
     mavenLocal()
