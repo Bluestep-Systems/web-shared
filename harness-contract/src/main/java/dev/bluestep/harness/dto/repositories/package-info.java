@@ -16,7 +16,9 @@
  * their role and reseller, for the audit): create, update (rename and/or move the default branch) and delete a general
  * repository, deploy one as a GitSite ({@code POST create}, {@code update}, {@code delete}, {@code deploy-gitsite}), and
  * (1.9.0) create a general repository and a GitSite deploying from it together ({@code POST create-custom-app},
- * {@link dev.bluestep.harness.dto.repositories.HarnessCreateCustomAppRequest}). A site a write makes is made as the
+ * {@link dev.bluestep.harness.dto.repositories.HarnessCreateCustomAppRequest}), and (1.10.0) delete one with its domains and
+ * repository ({@code POST delete-custom-app},
+ * {@link dev.bluestep.harness.dto.repositories.HarnessDeleteCustomAppRequest}). A site a write makes is made as the
  * tenant's own primary administrator, never as the actor, who is recorded only in web's audit line.
  * Each answers a state and at most one refusal, whose code maps onto a Console refusal
  * ({@link dev.bluestep.harness.dto.repositories.HarnessRepositoryRefusalCode#consoleCode()},

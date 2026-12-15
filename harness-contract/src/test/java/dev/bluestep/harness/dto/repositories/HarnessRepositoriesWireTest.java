@@ -76,6 +76,14 @@ class HarnessRepositoriesWireTest {
 		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_DOMAIN_TAKEN, HarnessCreateCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_INVALID_DOMAIN_PREFIX, HarnessCreateCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_INVALID_NAME, HarnessCreateCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_REQUEST, HarnessDeleteCustomAppRequest.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_CHANGED, HarnessDeleteCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_REPOSITORY_KEPT, HarnessDeleteCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_SITE_NOT_FOUND, HarnessDeleteCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_REFERENCES, HarnessDeleteCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_INVALID_SITE_ID, HarnessDeleteCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_NO_ADMINISTRATOR, HarnessDeleteCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_FORGE_UNAVAILABLE, HarnessDeleteCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_NO_ADMINISTRATOR, HarnessDeployGitSiteOutcome.class));
 
 	static JsonNode tree(String json) {
@@ -199,6 +207,8 @@ class HarnessRepositoriesWireTest {
 		assertThat(HarnessRepositoryRefusalCode.DOMAIN_TAKEN.reason()).contains("name-taken");
 		assertThat(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR.consoleCode()).contains("PRECONDITION");
 		assertThat(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR.reason()).contains("no-tenant-administrator");
+		assertThat(HarnessRepositoryRefusalCode.SITE_NOT_FOUND.consoleCode()).contains("NOT_FOUND");
+		assertThat(HarnessRepositoryRefusalCode.SITE_NOT_FOUND.reason()).contains("site-not-found");
 		for (HarnessRepositoryRefusalCode code : HarnessRepositoryRefusalCode.values()) {
 			if (code == HarnessRepositoryRefusalCode.UNKNOWN) {
 				assertThat(code.consoleCode()).isEmpty();
@@ -206,7 +216,7 @@ class HarnessRepositoriesWireTest {
 			}
 			else {
 				assertThat(code.consoleCode()).as(code.name()).get()
-					.isIn("CONFLICT", "PRECONDITION", "UNAVAILABLE");
+					.isIn("CONFLICT", "PRECONDITION", "UNAVAILABLE", "NOT_FOUND");
 				assertThat(code.reason()).as(code.name()).get().asString().matches("^[a-z]+(-[a-z]+)*$");
 			}
 		}
@@ -698,6 +708,143 @@ class HarnessRepositoriesWireTest {
 			assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of(), List.of("New"), ref,
 				"index.html"))).as("a deploy still names %s", ref).isEmpty();
 		}
+	}
+
+	@Test
+	void theDeleteCustomAppSamplesSayWhatTheyClaim() {
+		HarnessDeleteCustomAppRequest request = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_REQUEST.json(), HarnessDeleteCustomAppRequest.class);
+		assertThat(request.actor().role()).isEqualTo(HarnessRepositoryActorRole.SUPER);
+		assertThat(request.siteId()).isEqualTo(newSite().id());
+		HarnessDeleteCustomAppOutcome changed = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_CHANGED.json(), HarnessDeleteCustomAppOutcome.class);
+		assertThat(changed.state()).isEqualTo(HarnessRepositoryWriteState.CHANGED);
+		assertThat(changed.siteId()).containsExactly(newSite().id());
+		assertThat(changed.removedHosts()).containsExactlyElementsOf(newSite().host());
+		assertThat(changed.repositoryName()).containsExactly("volunteer-signup");
+		assertThat(changed.repositoryDeleted()).isTrue();
+		HarnessDeleteCustomAppOutcome kept = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_REPOSITORY_KEPT.json(), HarnessDeleteCustomAppOutcome.class);
+		assertThat(kept.state()).as("the site is gone, so the call succeeded").isEqualTo(HarnessRepositoryWriteState.CHANGED);
+		assertThat(kept.repositoryName()).containsExactly("volunteer-signup");
+		assertThat(kept.repositoryDeleted()).isFalse();
+		assertThat(MAPPER.readValue(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_SITE_NOT_FOUND.json(),
+			HarnessDeleteCustomAppOutcome.class).refusal().getFirst().code())
+			.isEqualTo(HarnessRepositoryRefusalCode.SITE_NOT_FOUND);
+		assertThat(MAPPER.readValue(HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_REFERENCES.json(),
+			HarnessDeleteCustomAppOutcome.class).refusal().getFirst().code())
+			.isEqualTo(HarnessRepositoryRefusalCode.GITSITE_REFERENCES);
+		HarnessRepositoryRefusal invalid = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_INVALID_SITE_ID.json(),
+			HarnessDeleteCustomAppOutcome.class).refusal().getFirst();
+		assertThat(invalid.code()).isEqualTo(HarnessRepositoryRefusalCode.INVALID_REQUEST);
+		assertThat(invalid.field()).containsExactly("siteId");
+		HarnessDeleteCustomAppOutcome noAdmin = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_NO_ADMINISTRATOR.json(), HarnessDeleteCustomAppOutcome.class);
+		assertThat(noAdmin.refusal().getFirst().code()).isEqualTo(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR);
+		HarnessDeleteCustomAppOutcome forge = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_DELETE_CUSTOM_APP_FORGE_UNAVAILABLE.json(), HarnessDeleteCustomAppOutcome.class);
+		assertThat(forge.state()).isEqualTo(HarnessRepositoryWriteState.REFUSED);
+		assertThat(forge.refusal().getFirst().code()).isEqualTo(HarnessRepositoryRefusalCode.FORGE_UNAVAILABLE);
+		assertThat(forge.siteId()).as("nothing was deleted").isEmpty();
+	}
+
+	@Test
+	void aDeleteCustomAppAnswerAgreesWithItsState() {
+		List<String> id = List.of("120062___7");
+		List<String> hosts = List.of("volunteers.demo.example.com");
+		List<String> name = List.of("volunteer-signup");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, hosts, name,
+			true, List.of()))).isEmpty();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, hosts, name,
+			false, List.of()))).as("the repository is left").isEmpty();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, List.of(),
+			List.of(), false, List.of()))).as("no domain and no general repository").isEmpty();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, List.of(), hosts,
+			name, true, List.of()))).as("a delete names its site").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, hosts,
+			List.of(), true, List.of()))).as("a repository deleted is a repository named")
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, hosts, name,
+			true, List.of(HarnessRepositoryRefusal.of(HarnessRepositoryRefusalCode.FORGE_UNAVAILABLE, "x")))))
+			.as("a change carries no refusal").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.UNCHANGED, id, hosts, name,
+			true, List.of()))).as("not idempotent: never UNCHANGED").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.NOT_FOUND, List.of(),
+			List.of(), List.of(), false, List.of()))).as("an unknown site is a refusal")
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(HarnessDeleteCustomAppOutcome.refused(T1, HarnessRepositoryRefusal.of(
+			HarnessRepositoryRefusalCode.GITSITE_REFERENCES, "x")))).isEmpty();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.REFUSED, id, List.of(),
+			List.of(), false, List.of(HarnessRepositoryRefusal.of(HarnessRepositoryRefusalCode.SITE_NOT_FOUND, "x")))))
+			.as("a refusal deleted nothing").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.TENANT_ABSENT,
+			List.of(), List.of(), List.of(), false, List.of()))).isEmpty();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.UNKNOWN, id, hosts, name,
+			false, List.of()))).as("UNKNOWN is held to nothing").isEmpty();
+	}
+
+	@Test
+	void aDeleteCustomAppAnswerCarriesNothingItsStateDoesNotAllow() {
+		HarnessRepositoryRefusal refusal = HarnessRepositoryRefusal.of(HarnessRepositoryRefusalCode.SITE_NOT_FOUND, "x");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.REFUSED, List.of(),
+			List.of("volunteers.demo.example.com"), List.of(), false, List.of(refusal))))
+			.as("a refusal released no host").containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.REFUSED, List.of(),
+			List.of(), List.of(), true, List.of(refusal)))).as("nor deleted a repository")
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.TENANT_ABSENT, List.of(),
+			List.of(), List.of(), false, List.of(refusal)))).as("an absent tenant carries no refusal")
+			.containsExactly("contentConsistentWithState");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED,
+			List.of("120062___7", "120062___8"), List.of(), List.of(), false, List.of())))
+			.as("one site is deleted").containsExactly("contentConsistentWithState", "siteId");
+	}
+
+	@Test
+	void theRemovedHostsAreFewAndDistinct() {
+		List<String> id = List.of("120062___7");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id,
+			List.of("a.example.com", "a.example.com"), List.of(), false, List.of()))).containsExactly("removedHostsDistinct");
+		List<String> hundred = java.util.stream.IntStream.range(0, 100).mapToObj(i -> "h" + i + ".example.com").toList();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, hundred,
+			List.of(), false, List.of()))).isEmpty();
+		List<String> many = java.util.stream.IntStream.range(0, 101).mapToObj(i -> "h" + i + ".example.com").toList();
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED, id, many,
+			List.of(), false, List.of()))).containsExactly("removedHosts");
+	}
+
+	@Test
+	void aDeleteCustomAppRequestIsHeldToTheSharedRules() {
+		HarnessRepositoryActor actor = HarnessRepositoryActor.resellerUser(USER, RESELLER);
+		assertThat(violations(new HarnessDeleteCustomAppRequest(actor, "120062___7"))).isEmpty();
+		for (String siteId : List.of("", "120062", "120062___", "___7", "0___7", "120062___0", "a___7", "120062___7 ",
+				"120062__7", "1234567890___7")) {
+			assertThat(violations(new HarnessDeleteCustomAppRequest(actor, siteId))).as(siteId).containsExactly("siteId");
+		}
+		assertThat(violations(new HarnessDeleteCustomAppRequest(new HarnessRepositoryActor(USER,
+			HarnessRepositoryActorRole.SUPER, List.of(RESELLER)), "120062___7"))).containsExactly("actor.roleConsistent");
+		assertThat(tree(MAPPER.writeValueAsString(new HarnessDeleteCustomAppRequest(actor, "120062___7")))
+			.propertyNames()).containsExactlyInAnyOrder("actor", "siteId");
+		assertThat(tree(MAPPER.writeValueAsString(HarnessDeleteCustomAppOutcome.refused(T1, HarnessRepositoryRefusal.of(
+			HarnessRepositoryRefusalCode.SITE_NOT_FOUND, "x")))).propertyNames()).containsExactlyInAnyOrder("tenant",
+				"state", "siteId", "removedHosts", "repositoryName", "repositoryDeleted", "refusal");
+		assertThat(violations(new HarnessDeleteCustomAppOutcome(T1, HarnessRepositoryWriteState.CHANGED,
+			List.of("120062___7"), List.of("Bad_Host"), List.of("Bad Name"), false, List.of())))
+			.containsExactly("removedHosts[0].<list element>", "repositoryName[0].<list element>");
+	}
+
+	@Test
+	void theDeleteCustomAppPathIsTheTwelfthSubPath() {
+		assertThat(HarnessPaths.REPOSITORIES_DELETE_CUSTOM_APP).isEqualTo("delete-custom-app");
+		assertThat(HarnessPaths.STABLE_PREFIX + HarnessPaths.REPOSITORIES + "/" + T1 + "/"
+			+ HarnessPaths.REPOSITORIES_DELETE_CUSTOM_APP).isEqualTo("/harness/repositories/U9000000000001/delete-custom-app");
+		assertThat(List.of(HarnessPaths.REPOSITORIES_SEGMENTS, HarnessPaths.REPOSITORIES_LIST,
+			HarnessPaths.REPOSITORIES_TREE, HarnessPaths.REPOSITORIES_FILE, HarnessPaths.REPOSITORIES_BLOB,
+			HarnessPaths.REPOSITORIES_CREATE, HarnessPaths.REPOSITORIES_UPDATE, HarnessPaths.REPOSITORIES_DELETE,
+			HarnessPaths.REPOSITORIES_DEPLOY_GITSITE, HarnessPaths.REPOSITORIES_SITES,
+			HarnessPaths.REPOSITORIES_CREATE_CUSTOM_APP, HarnessPaths.REPOSITORIES_DELETE_CUSTOM_APP))
+			.doesNotHaveDuplicates().allMatch(segment -> segment.matches("^[a-z]+(-[a-z]+)*$"));
 	}
 
 	@Test

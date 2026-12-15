@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 public enum HarnessRepositoryRefusalCode {
 
 	/**
-	 * A GitSite deploys from the repository ({@code forge:<name>}), so a rename or delete would strand it. A
+	 * A GitSite deploys from the repository ({@code forge:<name>}), so a rename or delete would strand it; for {@code delete-custom-app} (1.10.0), another site deploys from the repository the deleted site does. A
 	 * default-branch move is never refused for this. Console: {@code CONFLICT}, {@code gitsite-references}.
 	 */
 	GITSITE_REFERENCES("CONFLICT", "gitsite-references"),
@@ -32,7 +32,10 @@ public enum HarnessRepositoryRefusalCode {
 	/**
 	 * The forge could not be asked, or did not answer; a later try may succeed. Unlike every other refusal, it does not
 	 * say nothing was written: web answers it for a forge failure after any write began, so the outcome is unknown and
-	 * the caller re-reads the repository. Console: {@code UNAVAILABLE}, {@code forge-unavailable}.
+	 * the caller re-reads the repository. The exception is {@code delete-custom-app} (1.10.0): there a refused
+	 * {@code FORGE_UNAVAILABLE} means nothing was deleted (the forge could not be asked before anything was), because a
+	 * forge failure after the site is gone is {@code CHANGED} with {@code repositoryDeleted} false. Console:
+	 * {@code UNAVAILABLE}, {@code forge-unavailable}.
 	 */
 	FORGE_UNAVAILABLE("UNAVAILABLE", "forge-unavailable"),
 
@@ -61,11 +64,18 @@ public enum HarnessRepositoryRefusalCode {
 
 	/**
 	 * 1.9.0: the tenant's root unit has no primary administrator, whom web makes a new site as (never the actor), so
-	 * there is no one to make it as. Nothing was written. Answered by {@code create-custom-app}, and by
+	 * there is no one to make it as. Nothing was written. Answered by {@code create-custom-app}, by {@code delete-custom-app} (1.10.0: web runs the delete as the
+	 * tenant's primary administrator too, and checks before any write), and by
 	 * {@code deploy-gitsite} for a new site from a web on 1.9.0 (an earlier web answered that with a {@code 503}).
 	 * Console: {@code PRECONDITION}, {@code no-tenant-administrator}.
 	 */
 	NO_TENANT_ADMINISTRATOR("PRECONDITION", "no-tenant-administrator"),
+
+	/**
+	 * 1.10.0, {@code delete-custom-app}: the tenant has no site of that id, or the site is not a GitSite (an unknown id
+	 * and a site of another kind answer the same). Nothing was deleted. Console: {@code NOT_FOUND}, {@code site-not-found}.
+	 */
+	SITE_NOT_FOUND("NOT_FOUND", "site-not-found"),
 
 	/**
 	 * A value this reader's contract does not know: what one added after the repositories wire's first version binds
@@ -85,7 +95,7 @@ public enum HarnessRepositoryRefusalCode {
 	/**
 	 * The Console GraphQL error code this refusal is served as.
 	 *
-	 * @return {@code CONFLICT}, {@code PRECONDITION} or {@code UNAVAILABLE}; empty for {@link #UNKNOWN}, which a
+	 * @return {@code CONFLICT}, {@code PRECONDITION}, {@code UNAVAILABLE} or {@code NOT_FOUND}; empty for {@link #UNKNOWN}, which a
 	 *         gateway serves as its own generic failure
 	 */
 	public Optional<String> consoleCode() {
