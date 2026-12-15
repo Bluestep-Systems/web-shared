@@ -22,8 +22,9 @@ import jakarta.validation.constraints.Size;
  * <p><b>Checked first.</b> web checks everything before writing anything, in this order: the host's shape is valid and
  * not one of web's reserved names ({@code INVALID_REQUEST} on {@code domainPrefix}); the tenant's root unit has a
  * primary administrator ({@code NO_TENANT_ADMINISTRATOR}); the repository name is free ({@code NAME_TAKEN}); no site of
- * the tenant has the site name, case ignored ({@code SITE_NAME_TAKEN}); no site answers on the host
- * ({@code DOMAIN_TAKEN}). Each of those means nothing was written. A repository someone else makes at the name between
+ * the tenant has the site name, case ignored ({@code SITE_NAME_TAKEN}); no site of any tenant this web serves answers
+ * on the host ({@code DOMAIN_TAKEN}: web routes a host to its tenant across the namespace, so a host shared between
+ * tenants would hand one tenant's traffic to another). Each of those means nothing was written. A repository someone else makes at the name between
  * the check and the write is {@code NAME_TAKEN} too, and nothing is written.</p>
  *
  * <p><b>The writes.</b> web makes the repository private, on {@code branch} as its default; seeds it with one commit on
@@ -40,7 +41,8 @@ import jakarta.validation.constraints.Size;
  *
  * <p><b>The domain.</b> {@code host} is a full host, never a prefix. web-global owns the reseller's default domain: it
  * composes {@code <domainPrefix>.<default domain>}, and refuses a prefix itself when the reseller has none. web never
- * reads the global reseller; it checks only the host's shape, its reserved names, and that no site answers on it.
+ * reads the global reseller; it checks only the host's shape, its reserved names, and that no site of any tenant it
+ * serves answers on it.
  * Without a host the site has no domain, and reaches people only through the site list until one is bound.</p>
  *
  * <p><b>Refusal fields.</b> An {@code INVALID_REQUEST} names the field as Console's {@code CreateCustomAppInput} spells
@@ -58,7 +60,8 @@ import jakarta.validation.constraints.Size;
  * @param repositoryName the new general repository's name ({@link HarnessRepositoryRules#GENERAL_NAME_PATTERN})
  * @param indexPath      the starter page's path, and the site's index ({@link HarnessRepositoryRules#PATH_PATTERN})
  * @param branch         the repository's first and default branch, which the site serves
- *                       ({@link HarnessRepositoryRules#BRANCH_PATTERN})
+ *                       ({@link HarnessRepositoryRules#NEW_BRANCH_PATTERN}: never {@code HEAD}, a 40-hex name or
+ *                       {@code refs/...})
  * @param host           at most one element, the host to bind the site to ({@link HarnessRepositoryRules#SITE_HOST_PATTERN});
  *                       empty for a site with no domain
  */
@@ -67,7 +70,7 @@ public record HarnessCreateCustomAppRequest(
 		@NotNull @Pattern(regexp = HarnessRepositoryRules.SITE_NAME_PATTERN) String siteName,
 		@NotNull @Pattern(regexp = HarnessRepositoryRules.GENERAL_NAME_PATTERN) String repositoryName,
 		@NotNull @Pattern(regexp = HarnessRepositoryRules.PATH_PATTERN) String indexPath,
-		@NotNull @Pattern(regexp = HarnessRepositoryRules.BRANCH_PATTERN) String branch,
+		@NotNull @Pattern(regexp = HarnessRepositoryRules.NEW_BRANCH_PATTERN) String branch,
 		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = HarnessRepositoryRules.SITE_HOST_PATTERN) String> host) {
 
 	/** Requires every component, and copies the list so a request cannot change once built. */

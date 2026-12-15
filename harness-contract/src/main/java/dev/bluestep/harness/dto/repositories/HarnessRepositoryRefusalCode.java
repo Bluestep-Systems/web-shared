@@ -52,7 +52,9 @@ public enum HarnessRepositoryRefusalCode {
 	SITE_NAME_TAKEN("CONFLICT", "name-taken"),
 
 	/**
-	 * 1.9.0, {@code create-custom-app}: a site already answers on the host asked for. Nothing was written. Console:
+	 * 1.9.0, {@code create-custom-app}: a site already answers on the host asked for, in any tenant this web serves, not
+	 * only the path's: web routes a host to its tenant across the namespace, so a host bound twice would hand one
+	 * tenant's traffic to another. Nothing was written. Console:
 	 * {@code CONFLICT}, {@code name-taken}, which the gateway serves with field {@code domainPrefix}.
 	 */
 	DOMAIN_TAKEN("CONFLICT", "name-taken"),

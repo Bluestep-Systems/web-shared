@@ -63,6 +63,8 @@ class HarnessRepositoryRulesTest {
 			"/main", ".main", "-main", "a..b", "a//b", "foo/.bar", "main.lock", "foo.lock/bar", "a@{b", "@", "a\\b",
 			"a b", "a\u0007b", "a~b", "a^b", "a:b", "a?b", "a*b", "a[b", "", "a".repeat(201), "a/b.lock",
 			"a/.", "a/..", "a/b/", "main\n", "a\u0000", "m\u00e4in", "fix#12"));
+		accepts(HarnessRepositoryRules::isBranch, HarnessRepositoryRules.BRANCH_PATTERN, List.of("HEAD",
+			"refs/heads/main", "0".repeat(40)));
 		for (String ref : List.of("main", "a/b/c", "v2.1", "0".repeat(40))) {
 			assertThat(HarnessRepositoryRules.isRef(ref)).as("a branch is a ref: %s", ref).isTrue();
 		}
@@ -72,9 +74,37 @@ class HarnessRepositoryRulesTest {
 	}
 
 	@Test
-	void aNewSitesHostIsAWholeHostOfTwoLabelsOrMore() {
+	void aNewBranchIsNeverReadAsSomethingElse() {
+		accepts(HarnessRepositoryRules::isNewBranch, HarnessRepositoryRules.NEW_BRANCH_PATTERN, List.of("main",
+			"master", "release/2026.12", "head", "HEADS", "my-HEAD", "refsx/a", "ref/a", "a/refs/b", "0".repeat(39),
+			"0".repeat(41), "x.lockfile"));
+		refuses(HarnessRepositoryRules::isNewBranch, HarnessRepositoryRules.NEW_BRANCH_PATTERN, List.of("HEAD",
+			"0".repeat(40), "1f2e3d4c5b6a79881726354a5b6c7d8e9f001122", "1F2E3D4C5B6A79881726354A5B6C7D8E9F001122",
+			"refs/heads/main", "refs/tags/v1", "refs/x", "main/", "a..b", "a//b", "foo/.bar", "main.lock", "-x", "@",
+			"a@{1}", ""));
+	}
+
+	static final String LABEL_63 = "a".repeat(63) + ".";
+
+	@Test
+	void aNewSitesHostIsAWholePublicHostOfTwoLabelsOrMore() {
+		String exactly253 = LABEL_63.repeat(3) + "a".repeat(61);
+		assertThat(exactly253).hasSize(253);
 		accepts(HarnessRepositoryRules::isSiteHost, HarnessRepositoryRules.SITE_HOST_PATTERN, List.of(
-			"volunteers.demo.example.com", "a.b", "x-1.example.com", "1.example.com", "a".repeat(63) + ".example.com"));
+			"volunteers.demo.example.com", "a.bc", "x-1.example.com", "1.example.com", "a".repeat(63) + ".example.com",
+			exactly253, "xn--bcher-kva.example.com", "shop.xn--p1ai", "xn--80ak6aa92e.xn--p1ai", "local.example.com",
+			"svc.example.com", "a.internal.example.com", "a.cluster.local.example.com"));
+		refuses(HarnessRepositoryRules::isSiteHost, HarnessRepositoryRules.SITE_HOST_PATTERN, List.of(
+			"10.0.0.1", "169.254.169.254", "127.0.0.1", "0x7f.1", "a.b.c.123", "example.b6p-01", "web.b6p-01",
+			"a.c0m", "a.b", "foo.local", "foo.svc.cluster.local", "a.cluster.local", "metadata.google.internal",
+			"foo.internal", "web.svc", "label.local",
+			exactly253 + "a", "xn--.example.com", "a-.example.com"));
+	}
+
+	@Test
+	void aNewSitesHostHasTheBasicHostShape() {
+		accepts(HarnessRepositoryRules::isSiteHost, HarnessRepositoryRules.SITE_HOST_PATTERN, List.of(
+			"volunteers.demo.example.com"));
 		refuses(HarnessRepositoryRules::isSiteHost, HarnessRepositoryRules.SITE_HOST_PATTERN, List.of("", "example",
 			"example.", ".example.com", "a..b", "Volunteers.example.com", "*.example.com", "https://a.example.com",
 			"a.example.com:443", "a.example.com/x", "-a.example.com", "a-.example.com", "a_b.example.com",

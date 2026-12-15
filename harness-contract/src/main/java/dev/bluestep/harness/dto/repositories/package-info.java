@@ -1,7 +1,7 @@
 /**
  * The harness's repositories operations (CU-1k5g91bv3nv, Console Repositories): web-global, for BlueStep super users
- * and reseller users in Console, reading a tenant's BlueStep Git (forge) repositories joined to the tenant's records, and
- * managing its general repositories, through the tenant's own web, under {@code /harness/repositories/{tenantId}/}.
+ * and reseller super users in Console, reading a tenant's BlueStep Git (forge) repositories joined to the tenant's
+ * records, and managing its general repositories, through the tenant's own web, under {@code /harness/repositories/{tenantId}/}.
  *
  * <p>Reads: per-kind counts ({@code GET segments}, {@link dev.bluestep.harness.dto.repositories.HarnessRepositorySegments}),
  * one kind's repositories ({@code POST list}, {@link dev.bluestep.harness.dto.repositories.HarnessRepositoryListRequest}

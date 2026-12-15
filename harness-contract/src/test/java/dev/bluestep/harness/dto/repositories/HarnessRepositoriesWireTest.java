@@ -73,6 +73,9 @@ class HarnessRepositoriesWireTest {
 		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_CHANGED, HarnessCreateCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_SITE_NAME_TAKEN, HarnessCreateCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_NO_ADMINISTRATOR, HarnessCreateCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_DOMAIN_TAKEN, HarnessCreateCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_INVALID_DOMAIN_PREFIX, HarnessCreateCustomAppOutcome.class),
+		new Sample(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_INVALID_NAME, HarnessCreateCustomAppOutcome.class),
 		new Sample(HarnessWireSamples.REPOSITORIES_DEPLOY_NO_ADMINISTRATOR, HarnessDeployGitSiteOutcome.class));
 
 	static JsonNode tree(String json) {
@@ -590,6 +593,19 @@ class HarnessRepositoriesWireTest {
 		assertThat(MAPPER.readValue(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_NO_ADMINISTRATOR.json(),
 			HarnessCreateCustomAppOutcome.class).refusal().getFirst().code())
 			.isEqualTo(HarnessRepositoryRefusalCode.NO_TENANT_ADMINISTRATOR);
+		HarnessRepositoryRefusal domain = MAPPER.readValue(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_DOMAIN_TAKEN
+			.json(), HarnessCreateCustomAppOutcome.class).refusal().getFirst();
+		assertThat(domain.code()).isEqualTo(HarnessRepositoryRefusalCode.DOMAIN_TAKEN);
+		assertThat(domain.field()).as("Console's field comes from the code").isEmpty();
+		HarnessRepositoryRefusal prefix = MAPPER.readValue(
+			HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_INVALID_DOMAIN_PREFIX.json(),
+			HarnessCreateCustomAppOutcome.class).refusal().getFirst();
+		assertThat(prefix.code()).isEqualTo(HarnessRepositoryRefusalCode.INVALID_REQUEST);
+		assertThat(prefix.field()).as("host travels as Console's domainPrefix").containsExactly("domainPrefix");
+		HarnessRepositoryRefusal name = MAPPER.readValue(HarnessWireSamples.REPOSITORIES_CREATE_CUSTOM_APP_INVALID_NAME
+			.json(), HarnessCreateCustomAppOutcome.class).refusal().getFirst();
+		assertThat(name.code()).isEqualTo(HarnessRepositoryRefusalCode.INVALID_REQUEST);
+		assertThat(name.field()).as("siteName travels as Console's name").containsExactly("name");
 		HarnessDeployGitSiteOutcome deploy = MAPPER.readValue(
 			HarnessWireSamples.REPOSITORIES_DEPLOY_NO_ADMINISTRATOR.json(), HarnessDeployGitSiteOutcome.class);
 		assertThat(deploy.state()).isEqualTo(HarnessRepositoryWriteState.REFUSED);
@@ -597,7 +613,7 @@ class HarnessRepositoriesWireTest {
 	}
 
 	@Test
-	void anOlderReaderBindsTheNewCodesAsUnknown() {
+	void anUnknownCodeNameBindsAsUnknown() {
 		String newer = HarnessWireSamples.REPOSITORIES_DEPLOY_NO_ADMINISTRATOR.json()
 			.replace("NO_TENANT_ADMINISTRATOR", "SOMETHING_LATER");
 		HarnessDeployGitSiteOutcome bound = MAPPER.readValue(newer, HarnessDeployGitSiteOutcome.class);
@@ -643,7 +659,9 @@ class HarnessRepositoriesWireTest {
 		assertThat(violations(new HarnessCreateCustomAppRequest(actor, " padded", "Volunteer", "/index.html",
 			"main.lock", List.of("Volunteers.Example.com")))).containsExactly("branch", "host[0].<list element>",
 				"indexPath", "repositoryName", "siteName");
-		for (String branch : List.of("a//b", "main/", "main.", "feature/.x", "x.lock/y", "a..b", "-x", "a@{1}")) {
+		for (String branch : List.of("a//b", "main/", "main.", "feature/.x", "x.lock/y", "a..b", "-x", "a@{1}", "HEAD",
+				"1f2e3d4c5b6a79881726354a5b6c7d8e9f001122", "1F2E3D4C5B6A79881726354A5B6C7D8E9F001122", "refs/heads/main",
+				"refs/x")) {
 			assertThat(violations(new HarnessCreateCustomAppRequest(actor, "a", "a", "index.html", branch, List.of())))
 				.as(branch).containsExactly("branch");
 		}
@@ -676,8 +694,10 @@ class HarnessRepositoriesWireTest {
 			assertThat(violations(new HarnessRepositoryTreeRequest(HarnessRepositoryId.of(HarnessRepositoryKind.GENERAL,
 				"portal"), List.of(ref)))).as("a read still takes %s", ref).isEmpty();
 		}
-		assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of(), List.of("New"), SHA,
-			"index.html"))).as("a full sha deploys").isEmpty();
+		for (String ref : List.of(SHA, "HEAD", "refs/heads/main", "refs/tags/v2.1")) {
+			assertThat(violations(new HarnessDeployGitSiteRequest(actor, "portal", List.of(), List.of("New"), ref,
+				"index.html"))).as("a deploy still names %s", ref).isEmpty();
+		}
 	}
 
 	@Test

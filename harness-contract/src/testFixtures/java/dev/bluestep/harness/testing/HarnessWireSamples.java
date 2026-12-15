@@ -337,6 +337,15 @@ public enum HarnessWireSamples {
 	/** 1.9.0: refused, another site has the name (Console: name-taken on name); nothing written. */
 	REPOSITORIES_CREATE_CUSTOM_APP_SITE_NAME_TAKEN("repositories-create-custom-app-site-name-taken.json"),
 
+	/** 1.9.0: refused, a site of some tenant this web serves answers on the host (Console: name-taken on domainPrefix). */
+	REPOSITORIES_CREATE_CUSTOM_APP_DOMAIN_TAKEN("repositories-create-custom-app-domain-taken.json"),
+
+	/** 1.9.0: refused, the host is one of web's reserved names (Console: invalid-request on domainPrefix). */
+	REPOSITORIES_CREATE_CUSTOM_APP_INVALID_DOMAIN_PREFIX("repositories-create-custom-app-invalid-domain-prefix.json"),
+
+	/** 1.9.0: refused, the site name web will not take (Console: invalid-request on name, the wire's siteName). */
+	REPOSITORIES_CREATE_CUSTOM_APP_INVALID_NAME("repositories-create-custom-app-invalid-name.json"),
+
 	/** 1.9.0: refused, the tenant has no primary administrator to make the site as; nothing written. */
 	REPOSITORIES_CREATE_CUSTOM_APP_NO_ADMINISTRATOR("repositories-create-custom-app-no-administrator.json"),
 
