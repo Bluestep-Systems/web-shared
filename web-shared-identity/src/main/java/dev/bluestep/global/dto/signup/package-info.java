@@ -1,0 +1,28 @@
+/**
+ * Wire shapes for self sign-up by email (6.51.0, CU-1k5g91bvd81): a person with no invitation makes their own account
+ * with a six-digit code mailed to their address. web-global serves it to the gateway's key only, under
+ * {@code /sign-ups}. The account is a plain user: enabled, its address confirmed, no tenant, no reseller, not a super.
+ *
+ * <ul>
+ *   <li>{@code POST /sign-ups/requests} ({@link SignUpStartRequest}): {@code 202} {@link SignUpStarted}, whatever the
+ *       address is, as long as it is shaped like one. An address no account holds confirmed is mailed a code; one an
+ *       enabled account holds confirmed is mailed "you already have an account" in its place; one only a turned-off
+ *       account holds, or one whose mails for now are used up, is mailed nothing. The work happens after the answer, so
+ *       its timing says nothing either.</li>
+ *   <li>{@code POST /sign-ups/completions} ({@link SignUpCompletionRequest}): {@code 200} {@link SignUpCompleted}, the
+ *       account made, its password stored one way, the code spent; or a {@link SignUpRefusal}. No code asked for, a
+ *       wrong one, and an address that has an account all answer alike ({@code CODE_INVALID}).</li>
+ * </ul>
+ *
+ * <p>Both answer {@code 503} {@code SIGN_UP_UNAVAILABLE} while web-global's switch
+ * ({@code global.self-service.sign-up.enabled}) is off or the relay or the code key is not in place. Nobody is signed
+ * in by web-global: the gateway does that with the key {@link SignUpCompleted} names.</p>
+ *
+ * <h2>Null-marked</h2>
+ *
+ * <p>Every type in this package is non-null except the members marked {@code @Nullable}.</p>
+ */
+@NullMarked
+package dev.bluestep.global.dto.signup;
+
+import org.jspecify.annotations.NullMarked;

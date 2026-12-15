@@ -1132,7 +1132,19 @@ bluestepLibrary {
 //     new routes answer them, so an older gateway never meets one.
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_46_0) with the gateway built on it, then bluestep-net.
-version = '6.46.0'
+// 6.51.0 (number PROVISIONAL: the web-global hub assigns it; 6.47.0 to 6.50.0 are web-global's) is self sign-up by
+// email, and the delete that undoes a test sign-up (CU-1k5g91bvd81). ADDITIVE, source- and wire-compatible:
+//   * dto.signup, new package: SignUpStartRequest (email) and SignUpStarted (expiresAt), the body and the 202 of
+//     POST /sign-ups/requests; SignUpCompletionRequest (email, code, username, firstName, lastName, password) and
+//     SignUpCompleted (user), the body and the 200 of POST /sign-ups/completions; SignUpRefusal (reason with its
+//     status; an unknown value binds UNKNOWN). Only the gateway's key reaches either route.
+//   * dto.consoleglobaluser: ConsoleGlobalUserDeleteRequest (expectedVersion), new, the body of
+//     POST /console-global-users/{classid}/{seqnum}/deletion; ConsoleGlobalUserWriteRefusal.Reason gains NOT_REMOVABLE
+//     (forward-bound: an older gateway reads it UNKNOWN, and only the new route answers it).
+//   * Declared in config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (its next contract tag) with the gateway built on it, then
+// bluestep-net.
+version = '6.51.0'
 
 repositories {
     mavenLocal()
