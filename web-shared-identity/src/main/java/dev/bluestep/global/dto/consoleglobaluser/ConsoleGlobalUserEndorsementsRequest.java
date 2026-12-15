@@ -31,10 +31,14 @@ import jakarta.validation.constraints.Size;
  * one; a grant right never covers a custom token
  * ({@link ConsoleGlobalUserWriteRefusal.Reason#ENDORSE_REQUIRED}).</p>
  *
- * <p><b>An added token the keep list leaves out is held.</b> The tokens held afterwards are those of
+ * <p><b>A token added and dropped at once is refused.</b> The tokens held afterwards are those of
  * {@code keepUnrecognized} (or every stored one, when it is absent) together with every one of
- * {@code addUnrecognized}: the add wins over the keep list, so a token added and not kept is held, not refused. Adding a
- * token the account already holds changes nothing for that token.</p>
+ * {@code addUnrecognized}. A token the account already holds, named in {@code addUnrecognized} and left out of an
+ * explicit {@code keepUnrecognized} list, asks for it to be both kept and dropped: the write is refused
+ * {@link ConsoleGlobalUserWriteRefusal.Reason#CONTRADICTORY_ENDORSEMENTS} and nothing changes (ruling 2026-12-15).
+ * Otherwise adding a token the account already holds changes nothing for that token. A token exactly equal to a
+ * catalog id is never a custom token
+ * ({@link ConsoleGlobalUserWriteRefusal.Reason#CUSTOM_ENDORSEMENT_IS_CATALOG}).</p>
  *
  * @param expectedVersion  the {@link ConsoleGlobalUser#version} the Console read the account at, unchanged; a write
  *                         against any other version is refused

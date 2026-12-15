@@ -188,6 +188,12 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * {@link ConsoleGlobalUserEndorsementsRequest#endorsements} instead.
 		 */
 		CUSTOM_ENDORSEMENT_IS_CATALOG,
+		/**
+		 * 409 (6.52.0): a custom token the endorsement write asks to add is one the account already holds, and an
+		 * explicit {@link ConsoleGlobalUserEndorsementsRequest#keepUnrecognized} list leaves it out: kept and dropped at
+		 * once. Nothing changed (ruling 2026-12-15).
+		 */
+		CONTRADICTORY_ENDORSEMENTS,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 

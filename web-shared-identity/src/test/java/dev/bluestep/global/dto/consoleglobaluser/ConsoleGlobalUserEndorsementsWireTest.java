@@ -194,7 +194,8 @@ class ConsoleGlobalUserEndorsementsWireTest {
 	void customReasons() {
 		for (ConsoleGlobalUserWriteRefusal.Reason reason : List.of(
 				ConsoleGlobalUserWriteRefusal.Reason.INVALID_CUSTOM_ENDORSEMENT,
-				ConsoleGlobalUserWriteRefusal.Reason.CUSTOM_ENDORSEMENT_IS_CATALOG)) {
+				ConsoleGlobalUserWriteRefusal.Reason.CUSTOM_ENDORSEMENT_IS_CATALOG,
+				ConsoleGlobalUserWriteRefusal.Reason.CONTRADICTORY_ENDORSEMENTS)) {
 			assertEquals(reason.name(), reason.wire());
 			ConsoleGlobalUserWriteRefusal refusal = new ConsoleGlobalUserWriteRefusal(reason, "No.");
 			assertEquals(refusal, JSON.readValue(JSON.writeValueAsString(refusal), ConsoleGlobalUserWriteRefusal.class));

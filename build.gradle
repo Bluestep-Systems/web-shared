@@ -1166,8 +1166,10 @@ bluestepLibrary {
 //     MAX_TOKEN_LENGTH (50 code points) and customTokenRefusal(String), the one token rule web-global and the gateway
 //     both apply: no ASCII whitespace (the monolith's \s), no other control character, no unpaired surrogate, not
 //     empty, at most 50 code points, and never exactly a catalog id. The three-argument constructor stays (adds none).
-//     An added token the keep list leaves out is held: the add wins.
-//   * ConsoleGlobalUserWriteRefusal.Reason gains INVALID_CUSTOM_ENDORSEMENT and CUSTOM_ENDORSEMENT_IS_CATALOG (422),
+//     A stored token both added and left out of an explicit keep list is refused CONTRADICTORY_ENDORSEMENTS (ruling
+//     2026-12-15).
+//   * ConsoleGlobalUserWriteRefusal.Reason gains INVALID_CUSTOM_ENDORSEMENT and CUSTOM_ENDORSEMENT_IS_CATALOG (422) and
+//     CONTRADICTORY_ENDORSEMENTS (409),
 //     sent only for a request that adds, which only a 6.52.0 sender makes; an older reader binds them UNKNOWN.
 //     ENDORSE_REQUIRED also answers an add by an actor without ENDORSE (a grant right never covers a custom token).
 //   * No new class, so config/class-set is unchanged.
