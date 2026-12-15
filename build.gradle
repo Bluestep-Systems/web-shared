@@ -1164,8 +1164,10 @@ bluestepLibrary {
 //   * ConsoleGlobalUserEndorsementsRequest gains addUnrecognized (absent, null or empty adds none, and an empty one is
 //     left off the wire, so a request that adds nothing is byte-for-byte the 6.20.0 body), MAX_ADDED (100),
 //     MAX_TOKEN_LENGTH (50 code points) and customTokenRefusal(String), the one token rule web-global and the gateway
-//     both apply: no whitespace or invisible characters, NFC, 1 to 50 code points, never exactly a catalog id. The
-//     three-argument constructor stays (adds none).
+//     both apply: no whitespace or invisible characters, NFC, 1 to 50 code points, never exactly a catalog id.
+//     Invisible includes Unicode's Default_Ignorable_Code_Point set (15.1.0), the Hangul fillers, U+2800 BRAILLE
+//     PATTERN BLANK and a leading combining mark (ruling 2026-12-15, "Fix before merge"). The three-argument
+//     constructor stays (adds none).
 //   * ConsoleGlobalUserWriteRefusal.Reason gains three reasons, sent only for a request that adds (which only a 6.52.0
 //     sender makes); an older reader binds them UNKNOWN:
 //       - INVALID_CUSTOM_ENDORSEMENT, 422: a token the rule refuses.

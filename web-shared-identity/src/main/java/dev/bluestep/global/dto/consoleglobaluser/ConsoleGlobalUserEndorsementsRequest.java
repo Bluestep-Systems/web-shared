@@ -86,6 +86,19 @@ public record ConsoleGlobalUserEndorsementsRequest(
 	private static final String ASCII_WHITESPACE = " \t\n\u000B\f\r";
 
 	/**
+	 * Code points that render as nothing, inclusive ranges: Unicode's Default_Ignorable_Code_Point set as
+	 * DerivedCoreProperties.txt lists it for Unicode 15.1.0 (Java has no property for it; the set is unchanged in
+	 * 16.0.0), which includes the Hangul fillers U+115F, U+1160, U+3164 and U+FFA0 and the variation selectors; and
+	 * U+2800 BRAILLE PATTERN BLANK, which is not default-ignorable but draws as a blank. Many are also format
+	 * characters, refused by type as well.
+	 */
+	private static final int[][] INVISIBLE = {
+		{0x00AD, 0x00AD}, {0x034F, 0x034F}, {0x061C, 0x061C}, {0x115F, 0x1160}, {0x17B4, 0x17B5}, {0x180B, 0x180F},
+		{0x200B, 0x200F}, {0x202A, 0x202E}, {0x2060, 0x206F}, {0x2800, 0x2800}, {0x3164, 0x3164}, {0xFE00, 0xFE0F},
+		{0xFEFF, 0xFEFF}, {0xFFA0, 0xFFA0}, {0xFFF0, 0xFFF8}, {0x1BCA0, 0x1BCA3}, {0x1D173, 0x1D17A},
+		{0xE0000, 0xE0FFF}};
+
+	/**
 	 * Requires the version and the list (an omitted one binds to null whatever the null-marking says), reads an
 	 * omitted {@code addUnrecognized} as none, and refuses a null entry in any list.
 	 */
@@ -122,9 +135,13 @@ public record ConsoleGlobalUserEndorsementsRequest(
 	 *       code points; holding whitespace or an invisible character: ASCII whitespace (the monolith's {@code \s},
 	 *       which would split it into several tokens), any other control character (the stored text may hold none),
 	 *       any space separator (a no-break space included), a line or paragraph separator, or a format character
-	 *       (zero-width characters, bidirectional controls, U+FEFF, the soft hyphen); an unpaired surrogate (not
-	 *       UTF-8); or not in Unicode normalization form NFC, so two tokens that look alike are stored alike (ruling
-	 *       2026-12-15, "Refuse invisible + NFC"). Case variants of catalog ids ({@code engineer}) are allowed.</li>
+	 *       (zero-width characters, bidirectional controls, U+FEFF, the soft hyphen); any other invisible character: a
+	 *       default-ignorable code point (Unicode's Default_Ignorable_Code_Point, the variation selectors and the
+	 *       combining grapheme joiner included), a Hangul filler (U+115F, U+1160, U+3164, U+FFA0) or U+2800 BRAILLE
+	 *       PATTERN BLANK; a combining mark as its first code point (a lone mark, which NFC leaves as it is); an
+	 *       unpaired surrogate (not UTF-8); or not in Unicode normalization form NFC, so two tokens that look alike
+	 *       are stored alike (rulings 2026-12-15, "Refuse invisible + NFC" and "Fix before merge"). Look-alikes that
+	 *       only NFKC would fold stay allowed. Case variants of catalog ids ({@code engineer}) are allowed.</li>
 	 *   <li>{@link ConsoleGlobalUserWriteRefusal.Reason#CUSTOM_ENDORSEMENT_IS_CATALOG}: exactly a catalog id
 	 *       ({@link PlatformEndorsement#fromId}), which would read back as that endorsement; it belongs in
 	 *       {@link #endorsements}.</li>
@@ -140,6 +157,7 @@ public record ConsoleGlobalUserEndorsementsRequest(
 	public static Optional<ConsoleGlobalUserWriteRefusal.Reason> customTokenRefusal(String token) {
 		if (token.isEmpty() || token.codePointCount(0, token.length()) > MAX_TOKEN_LENGTH
 				|| token.codePoints().anyMatch(ConsoleGlobalUserEndorsementsRequest::unusable)
+				|| combiningMark(token.codePointAt(0))
 				|| !Normalizer.isNormalized(token, Normalizer.Form.NFC)) {
 			return Optional.of(ConsoleGlobalUserWriteRefusal.Reason.INVALID_CUSTOM_ENDORSEMENT);
 		}
@@ -151,12 +169,27 @@ public record ConsoleGlobalUserEndorsementsRequest(
 
 	/**
 	 * Whitespace or an invisible character: ASCII whitespace, any other control character, a space, line or paragraph
-	 * separator, a format character, or an unpaired surrogate.
+	 * separator, a format character, an unpaired surrogate, or one of {@link #INVISIBLE}.
 	 */
 	private static boolean unusable(int codePoint) {
 		int type = Character.getType(codePoint);
-		return ASCII_WHITESPACE.indexOf(codePoint) >= 0 || type == Character.CONTROL || type == Character.SURROGATE
+		if (ASCII_WHITESPACE.indexOf(codePoint) >= 0 || type == Character.CONTROL || type == Character.SURROGATE
 				|| type == Character.FORMAT || type == Character.SPACE_SEPARATOR || type == Character.LINE_SEPARATOR
-				|| type == Character.PARAGRAPH_SEPARATOR;
+				|| type == Character.PARAGRAPH_SEPARATOR) {
+			return true;
+		}
+		for (int[] range : INVISIBLE) {
+			if (codePoint >= range[0] && codePoint <= range[1]) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** A combining mark: nothing to combine with when it leads a token, so it draws as nothing or on what precedes. */
+	private static boolean combiningMark(int codePoint) {
+		int type = Character.getType(codePoint);
+		return type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK
+				|| type == Character.COMBINING_SPACING_MARK;
 	}
 }

@@ -173,7 +173,8 @@ class ConsoleGlobalUserEndorsementsWireTest {
 			+ " never exactly a catalog id")
 	void customTokenRule() {
 		for (String allowed : List.of("FICTIONAL", "engineer", "Engineer", "a", "x-y_z.1", "caf\u00e9",
-				"\ud83d\ude00", "\u00c5ngstr\u00f6m", "a".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH),
+				"\ud83d\ude00", "\u00c5ngstr\u00f6m",
+				"a\u0903", "e\u20dd", "\uff21", "a".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH),
 				"\ud83d\ude00".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH))) {
 			assertEquals(Optional.empty(), ConsoleGlobalUserEndorsementsRequest.customTokenRefusal(allowed), allowed);
 		}
@@ -187,6 +188,14 @@ class ConsoleGlobalUserEndorsementsWireTest {
 				"a\u200bb", "a\u200db", "a\u202eb", "a\u2066b", "\ufeffa", "a\u00adb",
 				// Not NFC: e and a combining acute, and the Angstrom sign (NFC is U+00C5).
 				"cafe\u0301", "\u212bngstrom",
+				// Hangul fillers and the braille blank, alone and inside a token.
+				"\u3164", "a\u3164b", "\uffa0", "\u115f", "a\u1160b", "\u2800", "a\u2800b",
+				// Default-ignorables that are not format characters: the combining grapheme joiner, variation
+				// selectors (both blocks), Mongolian free variation selectors, Khmer inherent vowels, unassigned ones.
+				"a\u034fb", "\u034f", "a\ufe0fb", "\ufe00", "a\udb40\udd00b", "\udb40\uddef", "a\u180bb",
+				"a\u17b4b", "a\u2065b", "a\ufff0b", "a\udb40\udc00b",
+				// A leading combining mark: non-spacing, enclosing, spacing.
+				"\u0301", "\u0301abc", "\u20ddx", "\u0903x",
 				"a".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH + 1))) {
 			assertEquals(Optional.of(ConsoleGlobalUserWriteRefusal.Reason.INVALID_CUSTOM_ENDORSEMENT),
 					ConsoleGlobalUserEndorsementsRequest.customTokenRefusal(invalid), invalid);
