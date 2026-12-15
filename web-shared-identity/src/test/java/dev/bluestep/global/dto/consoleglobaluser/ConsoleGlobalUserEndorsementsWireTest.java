@@ -20,7 +20,7 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The 6.20.0 Console endorsement write shape. Every fixture is fictional. */
+/** The 6.20.0 Console endorsement write shape, and its 6.52.0 custom-token add. Every fixture is fictional. */
 @DisplayName("6.20.0 Console endorsement write shape")
 class ConsoleGlobalUserEndorsementsWireTest {
 
@@ -116,5 +116,90 @@ class ConsoleGlobalUserEndorsementsWireTest {
 		}
 		assertEquals(ConsoleGlobalUserWriteRefusal.Reason.UNKNOWN,
 				ConsoleGlobalUserWriteRefusal.Reason.fromWire("ENDORSE_REQUIRED_SOMEDAY"));
+	}
+	@Test
+	@DisplayName("6.52.0: a request adding custom tokens has exactly the documented wire and round trips")
+	void addWire() {
+		ConsoleGlobalUserEndorsementsRequest request = new ConsoleGlobalUserEndorsementsRequest("4-2",
+				List.of("TECH"), List.of(), List.of("FICTIONAL_ONE", "fictional-two"));
+		String json = JSON.writeValueAsString(request);
+
+		assertEquals("{\"expectedVersion\":\"4-2\",\"endorsements\":[\"TECH\"],\"keepUnrecognized\":[],"
+				+ "\"addUnrecognized\":[\"FICTIONAL_ONE\",\"fictional-two\"]}", json);
+		assertEquals(request, JSON.readValue(json, ConsoleGlobalUserEndorsementsRequest.class));
+	}
+
+	@Test
+	@DisplayName("6.52.0: addUnrecognized absent, null or empty adds none, and an empty one stays off the wire")
+	void addAbsentIsNone() {
+		ConsoleGlobalUserEndorsementsRequest none = new ConsoleGlobalUserEndorsementsRequest("7", List.of("TECH"),
+				List.of("kept"));
+		assertEquals(List.of(), none.addUnrecognized());
+		assertEquals(none, new ConsoleGlobalUserEndorsementsRequest("7", List.of("TECH"), List.of("kept"), null));
+		assertEquals(none, JSON.readValue("{\"expectedVersion\":\"7\",\"endorsements\":[\"TECH\"],"
+				+ "\"keepUnrecognized\":[\"kept\"],\"addUnrecognized\":null}", ConsoleGlobalUserEndorsementsRequest.class));
+		assertEquals(none, JSON.readValue("{\"expectedVersion\":\"7\",\"endorsements\":[\"TECH\"],"
+				+ "\"keepUnrecognized\":[\"kept\"],\"addUnrecognized\":[]}", ConsoleGlobalUserEndorsementsRequest.class));
+		assertEquals("{\"expectedVersion\":\"7\",\"endorsements\":[\"TECH\"],\"keepUnrecognized\":[\"kept\"]}",
+				JSON.writeValueAsString(none));
+		assertEquals(List.of(), new ConsoleGlobalUserEndorsementsRequest("7", List.of()).addUnrecognized());
+	}
+
+	@Test
+	@DisplayName("6.52.0: a null added token is refused; the added list is copied")
+	void addNullEntryRefusedAndCopied() {
+		assertThrows(RuntimeException.class, () -> JSON.readValue(
+				"{\"expectedVersion\":\"4\",\"endorsements\":[],\"addUnrecognized\":[null]}",
+				ConsoleGlobalUserEndorsementsRequest.class));
+		List<String> added = new ArrayList<>(List.of("FICTIONAL_ONE"));
+		ConsoleGlobalUserEndorsementsRequest request = new ConsoleGlobalUserEndorsementsRequest("1", List.of(), null,
+				added);
+		added.add("FICTIONAL_TWO");
+		assertEquals(List.of("FICTIONAL_ONE"), request.addUnrecognized());
+	}
+
+	@Test
+	@DisplayName("6.52.0: more than MAX_ADDED added tokens fail validation")
+	void addValidated() {
+		Validator validator = validator();
+		assertTrue(validator.validate(new ConsoleGlobalUserEndorsementsRequest("1", List.of(), null,
+				Collections.nCopies(ConsoleGlobalUserEndorsementsRequest.MAX_ADDED, "x"))).isEmpty());
+		assertEquals(1, validator.validate(new ConsoleGlobalUserEndorsementsRequest("1", List.of(), null,
+				Collections.nCopies(ConsoleGlobalUserEndorsementsRequest.MAX_ADDED + 1, "x"))).size());
+	}
+
+	@Test
+	@DisplayName("6.52.0: a custom token is anything without whitespace or a control character, at most 50"
+			+ " characters, and never exactly a catalog id")
+	void customTokenRule() {
+		for (String allowed : List.of("FICTIONAL", "engineer", "Engineer", "a", "x-y_z.1", "caf\u00e9",
+				"no\u00a0break", "\ud83d\ude00", "a".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH),
+				"\ud83d\ude00".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH))) {
+			assertEquals(Optional.empty(), ConsoleGlobalUserEndorsementsRequest.customTokenRefusal(allowed), allowed);
+		}
+		for (String invalid : List.of("", " ", "a b", "a\tb", "a\nb", "a\u000bb", "a\fb", "a\rb", " a", "a ",
+				"a\u0000b", "a\u001fb", "a\u007fb", "a\u0085b", "\ud800", "a\udc00",
+				"a".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH + 1))) {
+			assertEquals(Optional.of(ConsoleGlobalUserWriteRefusal.Reason.INVALID_CUSTOM_ENDORSEMENT),
+					ConsoleGlobalUserEndorsementsRequest.customTokenRefusal(invalid), invalid);
+		}
+		for (String catalog : List.of("ENGINEER", "TECH", "ENDORSE", "CONSOLE_ACCESS")) {
+			assertEquals(Optional.of(ConsoleGlobalUserWriteRefusal.Reason.CUSTOM_ENDORSEMENT_IS_CATALOG),
+					ConsoleGlobalUserEndorsementsRequest.customTokenRefusal(catalog), catalog);
+		}
+	}
+
+	@Test
+	@DisplayName("the 6.52.0 reasons round trip by their names; a 6.51.0 reader's forward binding reads them as UNKNOWN")
+	void customReasons() {
+		for (ConsoleGlobalUserWriteRefusal.Reason reason : List.of(
+				ConsoleGlobalUserWriteRefusal.Reason.INVALID_CUSTOM_ENDORSEMENT,
+				ConsoleGlobalUserWriteRefusal.Reason.CUSTOM_ENDORSEMENT_IS_CATALOG)) {
+			assertEquals(reason.name(), reason.wire());
+			ConsoleGlobalUserWriteRefusal refusal = new ConsoleGlobalUserWriteRefusal(reason, "No.");
+			assertEquals(refusal, JSON.readValue(JSON.writeValueAsString(refusal), ConsoleGlobalUserWriteRefusal.class));
+		}
+		assertEquals(ConsoleGlobalUserWriteRefusal.Reason.UNKNOWN,
+				ConsoleGlobalUserWriteRefusal.Reason.fromWire("CUSTOM_ENDORSEMENT_SOMEDAY"));
 	}
 }

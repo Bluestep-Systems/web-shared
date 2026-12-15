@@ -6,6 +6,9 @@ import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import dev.bluestep.global.dto.endorsement.PlatformEndorsement;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -19,10 +22,19 @@ import jakarta.validation.constraints.Size;
  * super flag, reseller, e-mail, username or linked sign-ins. Nor the stored ciphertext: web-global reads and writes it
  * itself.</p>
  *
- * <p><b>No free text, ever.</b> {@code endorsements} names catalog ids only ({@code PlatformEndorsement} ids, matched
- * exactly; any other is refused {@link ConsoleGlobalUserWriteRefusal.Reason#UNKNOWN_ENDORSEMENT}).
- * {@code keepUnrecognized} can only keep or drop tokens the account already holds (any other is refused
- * {@link ConsoleGlobalUserWriteRefusal.Reason#KEEP_NOT_STORED}).</p>
+ * <p><b>Catalog ids, kept tokens, and (from 6.52.0) custom tokens.</b> {@code endorsements} names catalog ids only
+ * ({@code PlatformEndorsement} ids, matched exactly; any other is refused
+ * {@link ConsoleGlobalUserWriteRefusal.Reason#UNKNOWN_ENDORSEMENT}). {@code keepUnrecognized} keeps or drops tokens the
+ * account already holds (any other is refused {@link ConsoleGlobalUserWriteRefusal.Reason#KEEP_NOT_STORED}).
+ * {@code addUnrecognized} (6.52.0, CU-1k5g91bvrw4) is the one free-text input: custom tokens the account is to hold
+ * afterwards, each held to {@link #customTokenRefusal}. Only an acting account holding ENDORSE may send a non-empty
+ * one; a grant right never covers a custom token
+ * ({@link ConsoleGlobalUserWriteRefusal.Reason#ENDORSE_REQUIRED}).</p>
+ *
+ * <p><b>An added token the keep list leaves out is held.</b> The tokens held afterwards are those of
+ * {@code keepUnrecognized} (or every stored one, when it is absent) together with every one of
+ * {@code addUnrecognized}: the add wins over the keep list, so a token added and not kept is held, not refused. Adding a
+ * token the account already holds changes nothing for that token.</p>
  *
  * @param expectedVersion  the {@link ConsoleGlobalUser#version} the Console read the account at, unchanged; a write
  *                         against any other version is refused
@@ -34,11 +46,17 @@ import jakarta.validation.constraints.Size;
  *                         keep: absent (null, or left off the wire) keeps every one now stored; a list keeps exactly
  *                         those, each of which must be stored now (an empty one keeps none). Order carries no meaning
  *                         and a repeat is tolerated
+ * @param addUnrecognized  (6.52.0) custom tokens to add, each held to {@link #customTokenRefusal}: absent (null, or
+ *                         left off the wire) or empty adds none, and an empty list is left off the wire, so a request
+ *                         that adds nothing reads exactly as it did before 6.52.0. Order carries no meaning and a
+ *                         repeat is tolerated. A web-global before 6.52.0 ignores the member, so a sender sends a
+ *                         non-empty one only to a web-global that negotiates 6.52.0
  */
 public record ConsoleGlobalUserEndorsementsRequest(
 		@NotBlank @Size(max = ConsoleGlobalUserDisabledRequest.MAX_VERSION) String expectedVersion,
 		@Size(max = MAX_ENDORSEMENTS) List<String> endorsements,
-		@Size(max = MAX_KEPT) @Nullable List<String> keepUnrecognized) {
+		@Size(max = MAX_KEPT) @Nullable List<String> keepUnrecognized,
+		@JsonInclude(JsonInclude.Include.NON_EMPTY) @Size(max = MAX_ADDED) List<String> addUnrecognized) {
 
 	/** The most ids {@link #endorsements} may list, repeats included: the catalog several times over. */
 	public static final int MAX_ENDORSEMENTS = 100;
@@ -50,23 +68,78 @@ public record ConsoleGlobalUserEndorsementsRequest(
 	public static final int MAX_KEPT = 1500;
 
 	/**
-	 * Requires the version and the list (an omitted one binds to null whatever the null-marking says), and refuses a
-	 * null entry in either list.
+	 * The most tokens {@link #addUnrecognized} may list, repeats included (6.52.0). A person adds a few at a time; the
+	 * stored text's 2991 bytes still bound what the account can hold
+	 * ({@link ConsoleGlobalUserWriteRefusal.Reason#TOO_LONG}).
+	 */
+	public static final int MAX_ADDED = 100;
+
+	/** The most characters (Unicode code points) one custom token may have (6.52.0). */
+	public static final int MAX_TOKEN_LENGTH = 50;
+
+	/** The ASCII whitespace the monolith splits the stored text on ({@code \s}: space, tab, LF, VT, FF, CR). */
+	private static final String ASCII_WHITESPACE = " \t\n\u000B\f\r";
+
+	/**
+	 * Requires the version and the list (an omitted one binds to null whatever the null-marking says), reads an
+	 * omitted {@code addUnrecognized} as none, and refuses a null entry in any list.
 	 */
 	public ConsoleGlobalUserEndorsementsRequest {
 		Objects.requireNonNull(expectedVersion, "expectedVersion");
 		Objects.requireNonNull(endorsements, "endorsements");
 		endorsements = List.copyOf(endorsements);
 		keepUnrecognized = keepUnrecognized == null ? null : List.copyOf(keepUnrecognized);
+		addUnrecognized = addUnrecognized == null ? List.of() : List.copyOf(addUnrecognized);
 	}
 
-	/** A change that keeps every unrecognized token now stored. */
+	/** A change that adds no custom token: the shape before 6.52.0. */
+	public ConsoleGlobalUserEndorsementsRequest(String expectedVersion, List<String> endorsements,
+			@Nullable List<String> keepUnrecognized) {
+		this(expectedVersion, endorsements, keepUnrecognized, List.of());
+	}
+
+	/** A change that keeps every unrecognized token now stored and adds none. */
 	public ConsoleGlobalUserEndorsementsRequest(String expectedVersion, List<String> endorsements) {
-		this(expectedVersion, endorsements, null);
+		this(expectedVersion, endorsements, null, List.of());
 	}
 
 	/** {@link #keepUnrecognized}, as an {@code Optional}: empty keeps every unrecognized token now stored. */
 	public Optional<List<String>> optKeepUnrecognized() {
 		return Optional.ofNullable(keepUnrecognized);
+	}
+
+	/**
+	 * Why {@code token} cannot be added as a custom endorsement (6.52.0), or empty when it can. The one rule web-global
+	 * and the gateway both hold an added token to:
+	 *
+	 * <ul>
+	 *   <li>{@link ConsoleGlobalUserWriteRefusal.Reason#INVALID_CUSTOM_ENDORSEMENT}: empty; longer than
+	 *       {@link #MAX_TOKEN_LENGTH} code points; or holding ASCII whitespace (the monolith's {@code \s}, which would
+	 *       split it into several tokens), another control character (the stored text may hold none), or an unpaired
+	 *       surrogate (not UTF-8). Anything else is allowed, a no-break space and case variants of catalog ids
+	 *       ({@code engineer}) included.</li>
+	 *   <li>{@link ConsoleGlobalUserWriteRefusal.Reason#CUSTOM_ENDORSEMENT_IS_CATALOG}: exactly a catalog id
+	 *       ({@link PlatformEndorsement#fromId}), which would read back as that endorsement; it belongs in
+	 *       {@link #endorsements}.</li>
+	 * </ul>
+	 *
+	 * @param token one entry of {@link #addUnrecognized}
+	 * @return the refusal reason, or empty for a token that may be added
+	 */
+	public static Optional<ConsoleGlobalUserWriteRefusal.Reason> customTokenRefusal(String token) {
+		if (token.isEmpty() || token.codePointCount(0, token.length()) > MAX_TOKEN_LENGTH
+				|| token.codePoints().anyMatch(ConsoleGlobalUserEndorsementsRequest::unusable)) {
+			return Optional.of(ConsoleGlobalUserWriteRefusal.Reason.INVALID_CUSTOM_ENDORSEMENT);
+		}
+		if (PlatformEndorsement.fromId(token).isPresent()) {
+			return Optional.of(ConsoleGlobalUserWriteRefusal.Reason.CUSTOM_ENDORSEMENT_IS_CATALOG);
+		}
+		return Optional.empty();
+	}
+
+	/** ASCII whitespace, any other control character, or an unpaired surrogate. */
+	private static boolean unusable(int codePoint) {
+		int type = Character.getType(codePoint);
+		return ASCII_WHITESPACE.indexOf(codePoint) >= 0 || type == Character.CONTROL || type == Character.SURROGATE;
 	}
 }
