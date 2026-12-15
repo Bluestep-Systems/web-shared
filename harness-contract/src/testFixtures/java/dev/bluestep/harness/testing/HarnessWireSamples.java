@@ -350,7 +350,25 @@ public enum HarnessWireSamples {
 	REPOSITORIES_CREATE_CUSTOM_APP_NO_ADMINISTRATOR("repositories-create-custom-app-no-administrator.json"),
 
 	/** 1.9.0: a deploy to a new site refused, the tenant has no primary administrator; nothing written. */
-	REPOSITORIES_DEPLOY_NO_ADMINISTRATOR("repositories-deploy-no-administrator.json");
+	REPOSITORIES_DEPLOY_NO_ADMINISTRATOR("repositories-deploy-no-administrator.json"),
+
+	/** 1.10.0: delete-custom-app's body, a BlueStep super user (222222, 31): the Volunteer signup site 120062___7. */
+	REPOSITORIES_DELETE_CUSTOM_APP_REQUEST("repositories-delete-custom-app-request.json"),
+
+	/** 1.10.0: deleted: the site, its one host, and the repository it deployed from. */
+	REPOSITORIES_DELETE_CUSTOM_APP_CHANGED("repositories-delete-custom-app-changed.json"),
+
+	/** 1.10.0: deleted, but the forge could not delete the repository: still CHANGED, repositoryDeleted false. */
+	REPOSITORIES_DELETE_CUSTOM_APP_REPOSITORY_KEPT("repositories-delete-custom-app-repository-kept.json"),
+
+	/** 1.10.0: refused, no such site, or not a GitSite (Console: NOT_FOUND site-not-found); nothing deleted. */
+	REPOSITORIES_DELETE_CUSTOM_APP_SITE_NOT_FOUND("repositories-delete-custom-app-site-not-found.json"),
+
+	/** 1.10.0: refused, another site deploys from the same repository (Console: CONFLICT gitsite-references). */
+	REPOSITORIES_DELETE_CUSTOM_APP_REFERENCES("repositories-delete-custom-app-references.json"),
+
+	/** 1.10.0: refused, the site id is malformed (Console: invalid-request on siteId); nothing deleted. */
+	REPOSITORIES_DELETE_CUSTOM_APP_INVALID_SITE_ID("repositories-delete-custom-app-invalid-site-id.json");
 
 	private final String resource;
 

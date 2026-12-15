@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"REFUSED","siteId":[],"removedHosts":[],"repositoryName":[],"repositoryDeleted":false,"refusal":[{"code":"SITE_NOT_FOUND","field":[],"message":"This tenant has no Custom App with that id."}]}

@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","state":"REFUSED","siteId":[],"removedHosts":[],"repositoryName":[],"repositoryDeleted":false,"refusal":[{"code":"INVALID_REQUEST","field":["siteId"],"message":"That is not a site id."}]}

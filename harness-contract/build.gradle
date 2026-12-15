@@ -134,7 +134,23 @@ plugins {
 // stays served under 1.7.0 and 1.8.0, and only create-custom-app needs a web on 1.9.0. The number is the hub's
 // expectation, confirmed with it before publishing: it is spelled here, in `version`, and in the 1.9.0 javadocs and
 // sample javadocs only.
-version = '1.9.0'
+//
+// 1.10.0 (CU-1k5g91bvg4v, Console Repositories: delete a Custom App): POST /harness/repositories/{tenantId}/delete-custom-app
+// with B6P-Contract: 1.10.0, body HarnessDeleteCustomAppRequest (actor, siteId <classId>___<seqNum>), answer
+// HarnessDeleteCustomAppOutcome (tenant, state, siteId, removedHosts, repositoryName, repositoryDeleted, refusal; the ids
+// and the repository name at most one element). Not idempotent (a second call is SITE_NOT_FOUND, never UNCHANGED). web
+// checks first (siteId shape, a GitSite of the tenant, no other site deploying from the same repository), then deletes
+// as one operation: the site and every domain filed under it in one transaction (domains through the DAO that routes to
+// web-global when the domain gateway switch is on, so the hosts are free at once), then the forge repository. A forge
+// failure after that is still CHANGED with repositoryDeleted false: the site is never brought back, and the repository
+// is left in the list. REFUSED therefore always means nothing was deleted, FORGE_UNAVAILABLE included (the forge could
+// not be asked first). New refusal code SITE_NOT_FOUND (Console NOT_FOUND site-not-found; the first NOT_FOUND code);
+// GITSITE_REFERENCES (CONFLICT gitsite-references) and INVALID_REQUEST on siteId are reused. Audited by web with its
+// actor, naming the site, hosts and repository. HarnessPaths REPOSITORIES_DELETE_CUSTOM_APP; fixtures
+// REPOSITORIES_DELETE_CUSTOM_APP_*. ADDITIVE: every earlier wire is unchanged; an older reader binds the new code as
+// UNKNOWN; only delete-custom-app needs a web on 1.10.0. The number is the hub's expectation: it is spelled here, in
+// `version`, and in the 1.10.0 javadocs and sample javadocs only.
+version = '1.10.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.

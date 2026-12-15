@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 public enum HarnessRepositoryRefusalCode {
 
 	/**
-	 * A GitSite deploys from the repository ({@code forge:<name>}), so a rename or delete would strand it. A
+	 * A GitSite deploys from the repository ({@code forge:<name>}), so a rename or delete would strand it; for {@code delete-custom-app} (1.10.0), another site deploys from the repository the deleted site does. A
 	 * default-branch move is never refused for this. Console: {@code CONFLICT}, {@code gitsite-references}.
 	 */
 	GITSITE_REFERENCES("CONFLICT", "gitsite-references"),
@@ -68,6 +68,12 @@ public enum HarnessRepositoryRefusalCode {
 	NO_TENANT_ADMINISTRATOR("PRECONDITION", "no-tenant-administrator"),
 
 	/**
+	 * 1.10.0, {@code delete-custom-app}: the tenant has no site of that id, or the site is not a GitSite (an unknown id
+	 * and a site of another kind answer the same). Nothing was deleted. Console: {@code NOT_FOUND}, {@code site-not-found}.
+	 */
+	SITE_NOT_FOUND("NOT_FOUND", "site-not-found"),
+
+	/**
 	 * A value this reader's contract does not know: what one added after the repositories wire's first version binds
 	 * as. Never sent by web; a reader treats the write as refused for a reason it cannot name.
 	 */
@@ -85,7 +91,7 @@ public enum HarnessRepositoryRefusalCode {
 	/**
 	 * The Console GraphQL error code this refusal is served as.
 	 *
-	 * @return {@code CONFLICT}, {@code PRECONDITION} or {@code UNAVAILABLE}; empty for {@link #UNKNOWN}, which a
+	 * @return {@code CONFLICT}, {@code PRECONDITION}, {@code UNAVAILABLE} or {@code NOT_FOUND}; empty for {@link #UNKNOWN}, which a
 	 *         gateway serves as its own generic failure
 	 */
 	public Optional<String> consoleCode() {
