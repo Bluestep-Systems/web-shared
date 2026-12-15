@@ -1,5 +1,6 @@
 package dev.bluestep.global.dto.consoleglobaluser;
 
+import java.text.Normalizer;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -78,7 +79,7 @@ public record ConsoleGlobalUserEndorsementsRequest(
 	 */
 	public static final int MAX_ADDED = 100;
 
-	/** The most characters (Unicode code points) one custom token may have (6.52.0). */
+	/** The most Unicode code points one custom token may have (6.52.0). */
 	public static final int MAX_TOKEN_LENGTH = 50;
 
 	/** The ASCII whitespace the monolith splits the stored text on ({@code \s}: space, tab, LF, VT, FF, CR). */
@@ -117,22 +118,29 @@ public record ConsoleGlobalUserEndorsementsRequest(
 	 * and the gateway both hold an added token to:
 	 *
 	 * <ul>
-	 *   <li>{@link ConsoleGlobalUserWriteRefusal.Reason#INVALID_CUSTOM_ENDORSEMENT}: empty; longer than
-	 *       {@link #MAX_TOKEN_LENGTH} code points; or holding ASCII whitespace (the monolith's {@code \s}, which would
-	 *       split it into several tokens), another control character (the stored text may hold none), or an unpaired
-	 *       surrogate (not UTF-8). Anything else is allowed, a no-break space and case variants of catalog ids
-	 *       ({@code engineer}) included.</li>
+	 *   <li>{@link ConsoleGlobalUserWriteRefusal.Reason#INVALID_CUSTOM_ENDORSEMENT}: not 1 to {@link #MAX_TOKEN_LENGTH}
+	 *       code points; holding whitespace or an invisible character: ASCII whitespace (the monolith's {@code \s},
+	 *       which would split it into several tokens), any other control character (the stored text may hold none),
+	 *       any space separator (a no-break space included), a line or paragraph separator, or a format character
+	 *       (zero-width characters, bidirectional controls, U+FEFF, the soft hyphen); an unpaired surrogate (not
+	 *       UTF-8); or not in Unicode normalization form NFC, so two tokens that look alike are stored alike (ruling
+	 *       2026-12-15, "Refuse invisible + NFC"). Case variants of catalog ids ({@code engineer}) are allowed.</li>
 	 *   <li>{@link ConsoleGlobalUserWriteRefusal.Reason#CUSTOM_ENDORSEMENT_IS_CATALOG}: exactly a catalog id
 	 *       ({@link PlatformEndorsement#fromId}), which would read back as that endorsement; it belongs in
 	 *       {@link #endorsements}.</li>
 	 * </ul>
+	 *
+	 * <p><b>The catalog is this library's.</b> A web-global built on a web-shared older than the web it serves does not
+	 * know an id web catalogued since, so it accepts that id as a custom token, which web then reads as the endorsement
+	 * itself. Ship web-global promptly after any catalog addition (ruling 2026-12-15, "Document the window").</p>
 	 *
 	 * @param token one entry of {@link #addUnrecognized}
 	 * @return the refusal reason, or empty for a token that may be added
 	 */
 	public static Optional<ConsoleGlobalUserWriteRefusal.Reason> customTokenRefusal(String token) {
 		if (token.isEmpty() || token.codePointCount(0, token.length()) > MAX_TOKEN_LENGTH
-				|| token.codePoints().anyMatch(ConsoleGlobalUserEndorsementsRequest::unusable)) {
+				|| token.codePoints().anyMatch(ConsoleGlobalUserEndorsementsRequest::unusable)
+				|| !Normalizer.isNormalized(token, Normalizer.Form.NFC)) {
 			return Optional.of(ConsoleGlobalUserWriteRefusal.Reason.INVALID_CUSTOM_ENDORSEMENT);
 		}
 		if (PlatformEndorsement.fromId(token).isPresent()) {
@@ -141,9 +149,14 @@ public record ConsoleGlobalUserEndorsementsRequest(
 		return Optional.empty();
 	}
 
-	/** ASCII whitespace, any other control character, or an unpaired surrogate. */
+	/**
+	 * Whitespace or an invisible character: ASCII whitespace, any other control character, a space, line or paragraph
+	 * separator, a format character, or an unpaired surrogate.
+	 */
 	private static boolean unusable(int codePoint) {
 		int type = Character.getType(codePoint);
-		return ASCII_WHITESPACE.indexOf(codePoint) >= 0 || type == Character.CONTROL || type == Character.SURROGATE;
+		return ASCII_WHITESPACE.indexOf(codePoint) >= 0 || type == Character.CONTROL || type == Character.SURROGATE
+				|| type == Character.FORMAT || type == Character.SPACE_SEPARATOR || type == Character.LINE_SEPARATOR
+				|| type == Character.PARAGRAPH_SEPARATOR;
 	}
 }

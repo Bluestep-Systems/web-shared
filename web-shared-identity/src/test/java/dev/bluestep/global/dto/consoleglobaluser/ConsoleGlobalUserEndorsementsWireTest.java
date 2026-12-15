@@ -169,16 +169,24 @@ class ConsoleGlobalUserEndorsementsWireTest {
 	}
 
 	@Test
-	@DisplayName("6.52.0: a custom token is anything without whitespace or a control character, at most 50"
-			+ " characters, and never exactly a catalog id")
+	@DisplayName("6.52.0: a custom token has no whitespace or invisible characters, is NFC, 1 to 50 code points, and"
+			+ " never exactly a catalog id")
 	void customTokenRule() {
 		for (String allowed : List.of("FICTIONAL", "engineer", "Engineer", "a", "x-y_z.1", "caf\u00e9",
-				"no\u00a0break", "\ud83d\ude00", "a".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH),
+				"\ud83d\ude00", "\u00c5ngstr\u00f6m", "a".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH),
 				"\ud83d\ude00".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH))) {
 			assertEquals(Optional.empty(), ConsoleGlobalUserEndorsementsRequest.customTokenRefusal(allowed), allowed);
 		}
 		for (String invalid : List.of("", " ", "a b", "a\tb", "a\nb", "a\u000bb", "a\fb", "a\rb", " a", "a ",
 				"a\u0000b", "a\u001fb", "a\u007fb", "a\u0085b", "\ud800", "a\udc00",
+				// Space separators, the no-break space included.
+				"no\u00a0break", "a\u2003b", "a\u3000b", "a\u202fb",
+				// Line and paragraph separators.
+				"a\u2028b", "a\u2029b",
+				// Format characters: zero-width, bidirectional controls, the byte-order mark, the soft hyphen.
+				"a\u200bb", "a\u200db", "a\u202eb", "a\u2066b", "\ufeffa", "a\u00adb",
+				// Not NFC: e and a combining acute, and the Angstrom sign (NFC is U+00C5).
+				"cafe\u0301", "\u212bngstrom",
 				"a".repeat(ConsoleGlobalUserEndorsementsRequest.MAX_TOKEN_LENGTH + 1))) {
 			assertEquals(Optional.of(ConsoleGlobalUserWriteRefusal.Reason.INVALID_CUSTOM_ENDORSEMENT),
 					ConsoleGlobalUserEndorsementsRequest.customTokenRefusal(invalid), invalid);

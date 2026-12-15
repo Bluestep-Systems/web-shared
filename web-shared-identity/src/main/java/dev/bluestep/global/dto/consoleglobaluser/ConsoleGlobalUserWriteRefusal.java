@@ -177,10 +177,10 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 */
 		TRUE_SUPER_SIGN_IN_REQUIRED,
 		/**
-		 * 422 (6.52.0, CU-1k5g91bvrw4): a custom token the endorsement write asks to add is empty, longer than
-		 * {@link ConsoleGlobalUserEndorsementsRequest#MAX_TOKEN_LENGTH} characters, or holds whitespace, a control
-		 * character or an unpaired surrogate ({@link ConsoleGlobalUserEndorsementsRequest#customTokenRefusal}). Only a
-		 * request that adds sends it, and only a 6.52.0 sender adds.
+		 * 422 (6.52.0, CU-1k5g91bvrw4): a custom token the endorsement write asks to add is not 1 to
+		 * {@link ConsoleGlobalUserEndorsementsRequest#MAX_TOKEN_LENGTH} code points, holds whitespace or an invisible
+		 * character, or is not NFC ({@link ConsoleGlobalUserEndorsementsRequest#customTokenRefusal}). Only a request that
+		 * adds sends it, and only a 6.52.0 sender adds.
 		 */
 		INVALID_CUSTOM_ENDORSEMENT,
 		/**
