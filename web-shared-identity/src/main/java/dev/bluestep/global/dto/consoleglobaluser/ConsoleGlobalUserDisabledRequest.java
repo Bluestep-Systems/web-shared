@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * The Console's enable or disable of one global user (from 6.18.0): the body of
- * {@code PUT /console-global-users/{classid}/{seqnum}/disabled}. The acting fleet super rides in
+ * {@code PUT /console-global-users/{classid}/{seqnum}/disabled}. The acting true-super rides in
  * {@code B6P-Acting-Global-User} ({@code MyAccountHeaders.ACTING_GLOBAL_USER_HEADER}) and their step-up ticket in
  * {@code B6P-Step-Up-Ticket} ({@code StepUpHeaders.STEP_UP_TICKET_HEADER}), never in the body.
  *

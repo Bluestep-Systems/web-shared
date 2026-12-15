@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param code    the reason, for a client to branch on; {@link HarnessProvisioningRefusalCode#UNKNOWN} only as a
  *                reader's binding of a newer one
- * @param message the reason as one line of plain text for a fleet super, at most {@value #MAX_MESSAGE} characters:
+ * @param message the reason as one line of plain text for a true-super, at most {@value #MAX_MESSAGE} characters:
  *                never HTML, a stack trace, a SQL statement or a credential ({@link #SENTENCE})
  */
 public record HarnessProvisioningRefusal(

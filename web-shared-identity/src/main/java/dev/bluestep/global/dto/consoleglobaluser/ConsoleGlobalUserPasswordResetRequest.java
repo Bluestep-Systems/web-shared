@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * The Console's "Send password reset" (from 6.42.0, CU-1k5g91buy2y): the body of
- * {@code POST /console-global-users/{classid}/{seqnum}/password-reset}, which had none before. The acting fleet super
+ * {@code POST /console-global-users/{classid}/{seqnum}/password-reset}, which had none before. The acting true-super
  * rides in {@code B6P-Acting-Global-User} ({@code MyAccountHeaders.ACTING_GLOBAL_USER_HEADER}) and their step-up ticket
  * in {@code B6P-Step-Up-Ticket} ({@code StepUpHeaders.STEP_UP_TICKET_HEADER}), never in the body.
  *

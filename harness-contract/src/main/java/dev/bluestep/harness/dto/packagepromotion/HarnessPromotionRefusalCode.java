@@ -11,7 +11,7 @@ public enum HarnessPromotionRefusalCode {
 	/** The global user has no account in the tenant, so nothing can run as them. */
 	ACTING_USER_UNKNOWN,
 
-	/** The acting account may not do this: a frozen script is changed only by a fleet super (R-80). */
+	/** The acting account may not do this: a frozen script is changed only by a true-super (R-80). */
 	NOT_PERMITTED,
 
 	/** The script reference names no script in the tenant. */

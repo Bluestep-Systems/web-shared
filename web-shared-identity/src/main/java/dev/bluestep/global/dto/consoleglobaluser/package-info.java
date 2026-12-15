@@ -1,6 +1,6 @@
 /**
  * Wire shapes for the Console's global-user directory (from 6.13.0): what the gateway's Console reads about global
- * users, read only, for fleet supers.
+ * users, read only, for true-supers.
  *
  * <ul>
  *   <li>{@link ConsoleGlobalUserPage} is one page of the directory: {@link ConsoleGlobalUser} accounts in surname then
@@ -14,7 +14,7 @@
  *   <li>{@link GlobalUserFilter} and {@link GlobalUserKind} (from 6.17.0) narrow the page on the server: the query
  *       parameters, and the one rule that says what kind of account a record is.</li>
  *   <li>{@link ConsoleGlobalUserDisabledRequest} and {@link ConsoleGlobalUserWriteRefusal} (from 6.18.0) are the
- *       Console's first writes: a fleet super turns one account off or on (behind a step-up), or revokes one of its
+ *       Console's first writes: a true-super turns one account off or on (behind a step-up), or revokes one of its
  *       tokens by id. The acting account rides in a header, never the body.</li>
  *   <li>{@link ConsoleGlobalUserEndorsementsRequest} (from 6.20.0) changes one account's platform endorsements: the
  *       catalog ids to hold and which of its unrecognized tokens to keep. Never free text, never the ciphertext.</li>

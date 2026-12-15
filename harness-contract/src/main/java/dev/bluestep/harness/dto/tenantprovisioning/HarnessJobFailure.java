@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Why a job failed (1.3.0), fit to show a fleet super. web classifies the failure by its exception's type, and writes a
+ * Why a job failed (1.3.0), fit to show a true-super. web classifies the failure by its exception's type, and writes a
  * fixed sentence or one it builds from names and sizes only ("Cannot copy U… into b6p-07: its database volume has
  * 41.2 GiB free of 500.0 GiB, …"). Never web's stored error column, never a stack trace.
  *

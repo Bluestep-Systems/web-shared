@@ -90,7 +90,7 @@ class GlobalUserInviteWireTest {
 	@Test
 	@DisplayName("a create request reads omitted lists as empty and binds a reseller")
 	void createRequestDefaults() {
-		GlobalUserInviteCreateRequest bare = JSON.readValue("{\"kind\":\"FLEET_SUPER\",\"expiresInSeconds\":3600}",
+		GlobalUserInviteCreateRequest bare = JSON.readValue("{\"kind\":\"TRUE_SUPER\",\"expiresInSeconds\":3600}",
 				GlobalUserInviteCreateRequest.class);
 		assertEquals(List.of(), bare.organizationIds());
 		assertEquals(List.of(), bare.administratorOrganizationIds());
@@ -196,7 +196,7 @@ class GlobalUserInviteWireTest {
 	@Test
 	@DisplayName("6.30.0: the invitee's view carries hints and proofs, never the full address or number")
 	void boundInvitationView() {
-		GlobalUserInvitation view = new GlobalUserInvitation(GlobalUserKind.FLEET_SUPER, null, List.of(), List.of(),
+		GlobalUserInvitation view = new GlobalUserInvitation(GlobalUserKind.TRUE_SUPER, null, List.of(), List.of(),
 				"Sam Rivera", AT, "n***@bluestep.net", null, false, new InvitationRequiredSignIn("microsoft", "BlueStep"),
 				false, false, false, GlobalUserInviteStatus.PENDING);
 		String written = JSON.writeValueAsString(view);
@@ -235,7 +235,7 @@ class GlobalUserInviteWireTest {
 		assertTrue(VALIDATOR.validate(bound).isEmpty());
 		assertFalse(bound.toString().contains(EMAIL), bound.toString());
 		assertFalse(bound.toString().contains("555-0147"), bound.toString());
-		GlobalUserInviteCreateRequest old = new GlobalUserInviteCreateRequest(GlobalUserKind.FLEET_SUPER, null, List.of(),
+		GlobalUserInviteCreateRequest old = new GlobalUserInviteCreateRequest(GlobalUserKind.TRUE_SUPER, null, List.of(),
 				List.of(), List.of(), 600L, null);
 		assertFalse(old.optEmail().isPresent());
 		JsonNode tree = JSON.readTree(JSON.writeValueAsString(old));
@@ -260,7 +260,7 @@ class GlobalUserInviteWireTest {
 		assertEquals(429, GlobalUserInviteRefusal.Reason.RESEND_TOO_SOON.status());
 		assertEquals(429, GlobalUserInviteRefusal.Reason.TEXT_LIMIT.status());
 		assertEquals(503, GlobalUserInviteRefusal.Reason.TEXTS_UNAVAILABLE.status());
-		assertEquals(503, GlobalUserInviteRefusal.Reason.FLEET_SUPER_SSO_UNCONFIGURED.status());
+		assertEquals(503, GlobalUserInviteRefusal.Reason.TRUE_SUPER_SSO_UNCONFIGURED.status());
 		assertEquals(422, GlobalUserInviteRefusal.Reason.CODE_INVALID.status());
 		assertEquals(409, GlobalUserInviteRefusal.Reason.WRONG_TENANT.status());
 		assertEquals(409, GlobalUserInviteRefusal.Reason.NOT_AWAITING_CONFIRMATION.status());
@@ -304,15 +304,15 @@ class GlobalUserInviteWireTest {
 	@DisplayName("6.32.0: the options say per kind whether a phone is collected; an unknown requirement binds UNKNOWN")
 	void phoneKindsRoundTrip() {
 		GlobalUserInviteOptions options = new GlobalUserInviteOptions(List.of(GlobalUserKind.values()),
-				List.of(new InviteKindEmailDomain(GlobalUserKind.FLEET_SUPER, "bluestep.net")), List.of(),
-				List.of(new InviteKindPhone(GlobalUserKind.FLEET_SUPER, InvitePhoneRequirement.REFUSED),
+				List.of(new InviteKindEmailDomain(GlobalUserKind.TRUE_SUPER, "bluestep.net")), List.of(),
+				List.of(new InviteKindPhone(GlobalUserKind.TRUE_SUPER, InvitePhoneRequirement.REFUSED),
 						new InviteKindPhone(GlobalUserKind.RESELLER_SUPER, InvitePhoneRequirement.NOT_COLLECTED),
 						new InviteKindPhone(GlobalUserKind.USER, InvitePhoneRequirement.NOT_COLLECTED)));
 		String written = JSON.writeValueAsString(options);
 		assertEquals(options, JSON.readValue(written, GlobalUserInviteOptions.class));
 		assertEquals("NOT_COLLECTED", JSON.readTree(written).get("phoneKinds").get(2).get("requirement").asString());
 		assertEquals(InvitePhoneRequirement.NOT_COLLECTED, options.phoneFor(GlobalUserKind.USER));
-		assertEquals(InvitePhoneRequirement.REFUSED, options.phoneFor(GlobalUserKind.FLEET_SUPER));
+		assertEquals(InvitePhoneRequirement.REFUSED, options.phoneFor(GlobalUserKind.TRUE_SUPER));
 		assertFalse(InvitePhoneRequirement.NOT_COLLECTED.collected());
 		assertTrue(InvitePhoneRequirement.REQUIRED.collected());
 		assertEquals(InvitePhoneRequirement.UNKNOWN, JSON.readValue("{\"kind\":\"USER\",\"requirement\":\"LATER\"}",
@@ -328,11 +328,11 @@ class GlobalUserInviteWireTest {
 		GlobalUserInviteSummary summary = new GlobalUserInviteSummary(3, 1);
 		assertEquals(summary, JSON.readValue(JSON.writeValueAsString(summary), GlobalUserInviteSummary.class));
 		GlobalUserInviteOptions options = new GlobalUserInviteOptions(List.of(GlobalUserKind.values()),
-				List.of(new InviteKindEmailDomain(GlobalUserKind.FLEET_SUPER, "bluestep.net")),
+				List.of(new InviteKindEmailDomain(GlobalUserKind.TRUE_SUPER, "bluestep.net")),
 				List.of(new ResellerKey(1L, 2L)));
 		assertEquals(options, JSON.readValue(JSON.writeValueAsString(options), GlobalUserInviteOptions.class));
 		assertFalse(JSON.readTree(JSON.writeValueAsString(options)).has("phoneKinds"));
-		assertEquals(InvitePhoneRequirement.REFUSED, options.phoneFor(GlobalUserKind.FLEET_SUPER));
+		assertEquals(InvitePhoneRequirement.REFUSED, options.phoneFor(GlobalUserKind.TRUE_SUPER));
 		assertEquals(InvitePhoneRequirement.REQUIRED, options.phoneFor(GlobalUserKind.USER));
 		GlobalUserInviteAwaiting awaiting = new GlobalUserInviteAwaiting(true, "Sam Rivera");
 		assertEquals(awaiting, JSON.readValue(JSON.writeValueAsString(awaiting), GlobalUserInviteAwaiting.class));

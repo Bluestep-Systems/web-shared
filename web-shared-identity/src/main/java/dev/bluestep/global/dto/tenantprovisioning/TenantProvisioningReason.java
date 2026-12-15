@@ -6,7 +6,7 @@ package dev.bluestep.global.dto.tenantprovisioning;
  * the destination's web gave one, web-global's otherwise.
  *
  * @param code    the reason; {@link TenantProvisioningReasonCode#UNKNOWN} for one this consumer does not know
- * @param message the sentence for a fleet super
+ * @param message the sentence for a true-super
  */
 public record TenantProvisioningReason(TenantProvisioningReasonCode code, String message) {
 

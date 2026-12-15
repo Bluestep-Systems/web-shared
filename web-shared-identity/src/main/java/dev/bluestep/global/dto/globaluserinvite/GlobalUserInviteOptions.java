@@ -18,7 +18,7 @@ import dev.bluestep.global.dto.tenantaccess.ResellerKey;
  * @param emailDomains for each kind that binds its address to a domain, the domain
  * @param resellers    the resellers it may invite a RESELLER_SUPER for
  * @param phoneKinds   6.32.0 (CU-1k5g91btxx4): for each kind in {@code kinds}, whether a create gives a phone; absent
- *                     from a 6.30.0 answer, where every kind but FLEET_SUPER requires one
+ *                     from a 6.30.0 answer, where every kind but TRUE_SUPER requires one
  */
 public record GlobalUserInviteOptions(List<GlobalUserKind> kinds, List<InviteKindEmailDomain> emailDomains,
 		List<ResellerKey> resellers,
@@ -45,14 +45,14 @@ public record GlobalUserInviteOptions(List<GlobalUserKind> kinds, List<InviteKin
 
 	/**
 	 * What a create gives for {@code kind}'s phone: {@link #phoneKinds}' entry, or for a 6.30.0 answer (none), REFUSED for
-	 * a fleet super and REQUIRED for every other kind.
+	 * a true-super and REQUIRED for every other kind.
 	 *
 	 * @param kind the kind
 	 * @return the requirement
 	 */
 	public InvitePhoneRequirement phoneFor(GlobalUserKind kind) {
 		if (phoneKinds == null) {
-			return kind == GlobalUserKind.FLEET_SUPER ? InvitePhoneRequirement.REFUSED : InvitePhoneRequirement.REQUIRED;
+			return kind == GlobalUserKind.TRUE_SUPER ? InvitePhoneRequirement.REFUSED : InvitePhoneRequirement.REQUIRED;
 		}
 		return phoneKinds.stream().filter(entry -> entry.kind() == kind).map(InviteKindPhone::requirement).findFirst()
 				.orElse(InvitePhoneRequirement.UNKNOWN);

@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * The Console's change to one global user's platform endorsements (from 6.20.0): the body of
- * {@code PUT /console-global-users/{classid}/{seqnum}/endorsements}. The acting fleet super rides in
+ * {@code PUT /console-global-users/{classid}/{seqnum}/endorsements}. The acting true-super rides in
  * {@code B6P-Acting-Global-User} ({@code MyAccountHeaders.ACTING_GLOBAL_USER_HEADER}) and their step-up ticket in
  * {@code B6P-Step-Up-Ticket} ({@code StepUpHeaders.STEP_UP_TICKET_HEADER}), never in the body.
  *

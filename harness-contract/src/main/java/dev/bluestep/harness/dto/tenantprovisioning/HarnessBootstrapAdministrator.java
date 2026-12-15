@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
  * credentials. The person who will administer the tenant comes through web-global (invitation or grant), never through
  * this account. There is no password member, and there never will be.
  *
- * @param username the account's username: {@code administrator} unless the fleet super typed one, held to web's
+ * @param username the account's username: {@code administrator} unless the true-super typed one, held to web's
  *                 username rule; taken is refused, never renamed
  */
 public record HarnessBootstrapAdministrator(@NotBlank @Size(max = MAX_USERNAME) String username) {
@@ -20,7 +20,7 @@ public record HarnessBootstrapAdministrator(@NotBlank @Size(max = MAX_USERNAME) 
 	/** The longest username the wire carries; web's own rule may be stricter. */
 	public static final int MAX_USERNAME = 100;
 
-	/** The username web-global sends when the fleet super typed none. */
+	/** The username web-global sends when the true-super typed none. */
 	public static final String DEFAULT_USERNAME = "administrator";
 
 	/** Requires the username. */

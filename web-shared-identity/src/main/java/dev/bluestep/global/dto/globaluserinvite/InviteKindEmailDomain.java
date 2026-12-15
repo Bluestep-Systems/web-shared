@@ -5,7 +5,7 @@ import java.util.Objects;
 import dev.bluestep.global.dto.consoleglobaluser.GlobalUserKind;
 
 /**
- * An invitation kind that binds its address to one domain (6.30.0, CU-1k5g91btxjk): today a fleet super's, to
+ * An invitation kind that binds its address to one domain (6.30.0, CU-1k5g91btxjk): today a true-super's, to
  * {@code bluestep.net}.
  *
  * @param kind   the kind

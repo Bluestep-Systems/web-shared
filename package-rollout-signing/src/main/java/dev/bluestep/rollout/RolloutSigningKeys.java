@@ -11,7 +11,7 @@ import java.util.Optional;
  * <p><b>Where the key lives.</b> One Bitwarden secret, {@code WEB_GLOBAL_PACKAGE_ROLLOUT_SIGNING_KEY}, mounted into both
  * the gateway and web-global by their charts (as the gateway's registry key is web-global's
  * {@code WEB_GLOBAL_REGISTRY_KEY}), and followed live by each side's rotating-secret registry. It is not the registry
- * key: a leaked gateway key alone then cannot ask web-global to act as a fleet super.</p>
+ * key: a leaked gateway key alone then cannot ask web-global to act as a true-super.</p>
  *
  * <p><b>Format and rotation.</b> The secret is one key, or several separated by commas: the FIRST signs, and every key
  * verifies. A rotation is three edits of the one secret, each left to reach every pod (ESO's refresh plus the kubelet's

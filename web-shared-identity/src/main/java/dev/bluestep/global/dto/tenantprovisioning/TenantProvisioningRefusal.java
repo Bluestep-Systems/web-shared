@@ -45,9 +45,9 @@ public record TenantProvisioningRefusal(Reason reason, String message, @Nullable
 
 	/** One thing that stands in the way, and the status web-global answers it with. */
 	public enum Reason {
-		/** 403: the acting account is not an enabled fleet super, read fresh. */
+		/** 403: the acting account is not an enabled true-super, read fresh. */
 		NOT_PERMITTED(403),
-		/** 403: the acting fleet super's own endorsements lack CONSOLE_ACCESS while web-global requires it. */
+		/** 403: the acting true-super's own endorsements lack CONSOLE_ACCESS while web-global requires it. */
 		CONSOLE_ACCESS_REQUIRED(403),
 		/** 403: a write with no step-up ticket, or one web-global no longer honours. */
 		STEP_UP_REQUIRED(403),

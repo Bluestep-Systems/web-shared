@@ -29,7 +29,7 @@ import java.util.stream.Stream;
  * stored, and granted, on its own.</p>
  *
  * <p><b>The {@code GRANT_} ids are grant rights</b> (from 6.43.0, {@link #optGrantRight}): each lets its holder, a global user, give one other
- * endorsement to someone else and take it away, and nothing else: on a tenant's users, and, for a fleet super in the
+ * endorsement to someone else and take it away, and nothing else: on a tenant's users, and, for a true-super in the
  * Console, on global users. No grant right grants another, so a holder cannot pass theirs on.</p>
  *
  * <p>Labels and groups: U-PLAN §2.2 as Brendan approved it (2026-11-19); a marker with no drafted label is labelled
@@ -53,11 +53,11 @@ public enum PlatformEndorsement {
 			"Setting a tenant user's platform endorsements field."),
 	/**
 	 * The temporary Console gate (6.22.0, CU-1k5g91br5v7): while the gateway's {@code gateway.console.require-endorsement}
-	 * is on, a fleet super reaches the Console only holding this. <b>web-shared's own id, not the monolith's</b>: web's
+	 * is on, a true-super reaches the Console only holding this. <b>web-shared's own id, not the monolith's</b>: web's
 	 * {@code myassn.security.Endorsement} has no such constant, and keeps it as free text (it matches no gate there).
 	 */
 	CONSOLE_ACCESS("Console access", EndorsementGroup.ADMINISTRATION,
-			"Temporary gate on the Console: a fleet super reaches it only holding this, while the gateway requires it."),
+			"Temporary gate on the Console: a true-super reaches it only holding this, while the gateway requires it."),
 	GRANT_ENDPOINT("Grant Endpoints", EndorsementGroup.ADMINISTRATION,
 			"Adding the Endpoints endorsement to other users, or removing it, and no other endorsement. Covers tenant"
 					+ " users, and global users in the Console. Honoured on global identities only."),
@@ -170,7 +170,7 @@ public enum PlatformEndorsement {
 	/**
 	 * Every endorsement, in catalog order, {@link #WEB_SHARED_ONLY} ones included. For the Console's side: web-global's
 	 * codec and endorsement write (which keep and grant CONSOLE_ACCESS), and the gateway's {@code endorsementCatalog},
-	 * where a fleet super grants it.
+	 * where a true-super grants it.
 	 */
 	public static List<PlatformEndorsement> catalog() {
 		return List.of(values());
