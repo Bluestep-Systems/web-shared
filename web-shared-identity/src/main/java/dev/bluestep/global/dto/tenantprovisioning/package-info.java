@@ -1,6 +1,6 @@
 /**
  * Wire shapes for creating and copying tenants from the Console (6.38.0, CU-1k5g91bucgw, umbrella CU-1k5g91bucgv):
- * web-global's routes the gateway calls, fleet supers only, the acting global user in {@code B6P-Acting-Global-User} on
+ * web-global's routes the gateway calls, true-supers only, the acting global user in {@code B6P-Acting-Global-User} on
  * every call and the step-up ticket in {@code B6P-Step-Up-Ticket} on every write. web-global answers what it owns
  * (domains, resellers, invitees) itself, and asks each namespace's web the rest over the harness's 1.3.0
  * ({@code dev.bluestep:harness-contract}, package {@code dev.bluestep.harness.dto.tenantprovisioning}). These shapes are

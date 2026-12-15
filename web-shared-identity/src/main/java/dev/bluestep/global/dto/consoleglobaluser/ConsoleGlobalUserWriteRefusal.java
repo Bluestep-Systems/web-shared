@@ -1,6 +1,7 @@
 package dev.bluestep.global.dto.consoleglobaluser;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Why web-global refused one of the Console's global-user writes (from 6.18.0): the body of the 403, 409 or 412 that
@@ -29,16 +30,16 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 
 	/** One thing that stands in the way, and the status web-global answers it with. */
 	public enum Reason {
-		/** 403: the acting account is not an enabled fleet super (a super with no reseller), read fresh. */
+		/** 403: the acting account is not an enabled true-super (a super with no reseller), read fresh. */
 		NOT_PERMITTED,
 		/**
-		 * 403: the acting account named itself; a second fleet super must enable or disable it. From 6.46.0 also its own
-		 * profile or kind: its own profile is changed from My Account, its kind by another fleet super.
+		 * 403: the acting account named itself; a second true-super must enable or disable it. From 6.46.0 also its own
+		 * profile or kind: its own profile is changed from My Account, its kind by another true-super.
 		 */
 		SELF_MODIFICATION,
 		/**
-		 * 409: turning this account off would leave no enabled fleet super; or (6.20.0) removing its ENDORSE, or turning
-		 * off an enabled fleet super who holds it, would leave no enabled fleet super holding ENDORSE. From 6.46.0 also a
+		 * 409: turning this account off would leave no enabled true-super; or (6.20.0) removing its ENDORSE, or turning
+		 * off an enabled true-super who holds it, would leave no enabled true-super holding ENDORSE. From 6.46.0 also a
 		 * kind change that would leave either.
 		 */
 		LAST_HOLDER,
@@ -57,8 +58,8 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		/**
 		 * 403 (6.20.0): the acting account's own endorsements, read fresh, do not include ENDORSE. Changing another
 		 * account's endorsements needs it, as in the monolith. From web-global's 6.42.0 release, under every
-		 * tag, also a password reset sent to another fleet super (CU-1k5g91buy2y); from 6.46.0 another fleet super's
-		 * profile change, and any kind change into or out of fleet super.
+		 * tag, also a password reset sent to another true-super (CU-1k5g91buy2y); from 6.46.0 another true-super's
+		 * profile change, and any kind change into or out of true-super.
 		 */
 		ENDORSE_REQUIRED,
 		/** 422 (6.20.0): an id the change asks the account to hold is not a catalog endorsement. */
@@ -76,16 +77,16 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		/**
 		 * 503 (6.20.0): web-global cannot read or write endorsements safely now: it holds no key, the account's or the
 		 * acting account's stored endorsements do not decrypt to text, or the new value did not read back as written.
-		 * Also a disable of an enabled fleet super with stored endorsements when no other enabled fleet super's
+		 * Also a disable of an enabled true-super with stored endorsements when no other enabled true-super's
 		 * endorsements read as holding ENDORSE: without that proof of a remaining holder (and of the key), it might be
 		 * the last holder, whatever its own value reads as. Nothing was written. From web-global's 6.42.0 release also a
-		 * password reset to another fleet super, when the acting account's endorsements cannot be read; from 6.46.0 the
-		 * same for a profile or kind change that needs ENDORSE, or a kind change out of fleet super when no other enabled
-		 * fleet super's endorsements read as holding ENDORSE.
+		 * password reset to another true-super, when the acting account's endorsements cannot be read; from 6.46.0 the
+		 * same for a profile or kind change that needs ENDORSE, or a kind change out of true-super when no other enabled
+		 * true-super's endorsements read as holding ENDORSE.
 		 */
 		ENDORSEMENTS_UNAVAILABLE,
 		/**
-		 * 403 (6.22.0, CU-1k5g91br5v7): the acting fleet super's own endorsements, read fresh, do not hold
+		 * 403 (6.22.0, CU-1k5g91br5v7): the acting true-super's own endorsements, read fresh, do not hold
 		 * {@code CONSOLE_ACCESS}, the temporary Console gate, while web-global requires it
 		 * ({@code global.console-access.required}). Any Console write.
 		 *
@@ -154,7 +155,7 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		EMAIL_TAKEN,
 		/**
 		 * 422 (6.46.0): the account's kind, as it is or as the change would make it, binds its address to a domain (a
-		 * fleet super's, while one is configured) and the address is outside it. The message names the domain.
+		 * true-super's, while one is configured) and the address is outside it. The message names the domain.
 		 */
 		EMAIL_DOMAIN_REQUIRED,
 		/**
@@ -164,16 +165,43 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		/** 422 (6.46.0): the reseller a kind change names is not one web-global knows. */
 		RESELLER_NOT_FOUND,
 		/**
-		 * 409 (6.46.0): making an account a fleet super needs a sign-in that meets a fleet super invitation's: a linked
+		 * 409 (6.46.0): making an account a true-super needs a sign-in that meets a true-super invitation's: a linked
 		 * Microsoft sign-in from BlueStep's own tenant. The account has none, or no tenant is configured.
+		 *
+		 * <p>Named {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} before 6.51.0 (the true-super rename): written by that
+		 * name still ({@link #wire()}), since a gateway before 6.51.0 binds only it, and read by either.</p>
 		 */
-		FLEET_SUPER_SIGN_IN_REQUIRED,
+		TRUE_SUPER_SIGN_IN_REQUIRED,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 
-		/** The reason a wire value names, by exact constant name; anything else is {@link #UNKNOWN}. */
+		/**
+		 * {@link #TRUE_SUPER_SIGN_IN_REQUIRED}'s name before 6.51.0: what this release writes for it, and what every
+		 * release reads as it.
+		 */
+		public static final String LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED = "FLEET_SUPER_SIGN_IN_REQUIRED";
+
+		/**
+		 * The name this reason is written with: {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} for
+		 * {@link #TRUE_SUPER_SIGN_IN_REQUIRED}, which every gateway before 6.51.0 binds, and the constant's name for the
+		 * others.
+		 *
+		 * @return the wire name
+		 */
+		@JsonValue
+		public String wire() {
+			return this == TRUE_SUPER_SIGN_IN_REQUIRED ? LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED : name();
+		}
+
+		/**
+		 * The reason a wire value names, by exact constant name, or {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} for
+		 * {@link #TRUE_SUPER_SIGN_IN_REQUIRED}; anything else is {@link #UNKNOWN}.
+		 */
 		@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 		public static Reason fromWire(String name) {
+			if (LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED.equals(name)) {
+				return TRUE_SUPER_SIGN_IN_REQUIRED;
+			}
 			for (Reason reason : values()) {
 				if (reason.name().equals(name)) {
 					return reason;

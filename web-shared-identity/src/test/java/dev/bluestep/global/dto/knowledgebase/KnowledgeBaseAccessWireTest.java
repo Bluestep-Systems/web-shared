@@ -46,7 +46,7 @@ class KnowledgeBaseAccessWireTest {
 	private static final List<ObjectMapper> MAPPERS = List.of(JSON, LOOSE, STRICT);
 	/** Every kind this release knows. */
 	private static final List<Access> KNOWN =
-			List.of(Access.PUBLIC, Access.PRIVATE, Access.FLEET_SUPERS, Access.SUPERS);
+			List.of(Access.PUBLIC, Access.PRIVATE, Access.TRUE_SUPERS, Access.SUPERS);
 
 	private static final GlobalKnowledgeBaseId ID =
 			new GlobalKnowledgeBaseId(UUID.fromString("0f8fad5b-d9cb-469f-a165-70867728950e"));
@@ -69,10 +69,10 @@ class KnowledgeBaseAccessWireTest {
 		for (ObjectMapper mapper : MAPPERS) {
 			assertEquals("{\"kind\":\"public\"}", mapper.writeValueAsString(Access.PUBLIC));
 			assertEquals("{\"kind\":\"private\"}", mapper.writeValueAsString(Access.PRIVATE));
-			assertEquals("{\"kind\":\"fleet-supers\"}", mapper.writeValueAsString(Access.FLEET_SUPERS));
+			assertEquals("{\"kind\":\"fleet-supers\"}", mapper.writeValueAsString(Access.TRUE_SUPERS));
 			assertEquals("{\"kind\":\"supers\"}", mapper.writeValueAsString(Access.SUPERS));
 			assertTrue(mapper.writeValueAsString(kb(Access.PUBLIC)).endsWith(",\"access\":{\"kind\":\"public\"}}"));
-			assertTrue(mapper.writeValueAsString(kb(Access.FLEET_SUPERS))
+			assertTrue(mapper.writeValueAsString(kb(Access.TRUE_SUPERS))
 					.endsWith(",\"access\":{\"kind\":\"fleet-supers\"}}"));
 			for (Access access : KNOWN) {
 				assertEquals(access, mapper.readValue(mapper.writeValueAsString(access), Access.class));
@@ -82,9 +82,9 @@ class KnowledgeBaseAccessWireTest {
 		}
 		assertTrue(Access.PUBLIC.isPublic());
 		assertFalse(Access.PRIVATE.isPublic());
-		assertFalse(Access.FLEET_SUPERS.isPublic());
+		assertFalse(Access.TRUE_SUPERS.isPublic());
 		assertFalse(Access.SUPERS.isPublic());
-		assertInstanceOf(Access.FleetSupers.class, Access.FLEET_SUPERS);
+		assertInstanceOf(Access.TrueSupers.class, Access.TRUE_SUPERS);
 		assertInstanceOf(Access.Supers.class, Access.SUPERS);
 	}
 
@@ -107,9 +107,12 @@ class KnowledgeBaseAccessWireTest {
 		for (ObjectMapper mapper : MAPPERS) {
 			assertEquals(Access.PUBLIC, read(mapper, "{\"kind\":\"public\"}"));
 			assertEquals(Access.PRIVATE, read(mapper, "{\"kind\":\"private\"}"));
-			assertEquals(Access.FLEET_SUPERS, read(mapper, "{\"kind\":\"fleet-supers\"}"));
+			assertEquals(Access.TRUE_SUPERS, read(mapper, "{\"kind\":\"fleet-supers\"}"));
+			assertEquals(Access.TRUE_SUPERS, read(mapper, "{\"kind\":\"true-supers\"}"));
 			assertEquals(Access.SUPERS, read(mapper, "{\"kind\":\"supers\"}"));
-			for (String near : List.of("{\"kind\":\"PUBLIC\"}", "{\"kind\":\"Public\"}", "{\"kind\":\"public \"}",
+			for (String near : List.of("{\"kind\":\"TRUE-SUPERS\"}", "{\"kind\":\"true_supers\"}",
+					"{\"kind\":\"trueSupers\"}", "{\"kind\":\"true-super\"}", "{\"kind\":\"True-Supers\"}",
+					"{\"kind\":\"true-supers\",\"reseller\":null}","{\"kind\":\"PUBLIC\"}", "{\"kind\":\"Public\"}", "{\"kind\":\"public \"}",
 					"{\"kind\":\"\"}", "{\"kind\":\"public\",\"extra\":1}", "{\"kind\":\"private\",\"permissions\":[]}",
 					"{\"kind\":\"FLEET-SUPERS\"}", "{\"kind\":\"fleet_supers\"}", "{\"kind\":\"fleetSupers\"}",
 					"{\"kind\":\"fleet-super\"}", "{\"kind\":\" supers\"}", "{\"kind\":\"Supers\"}",
@@ -181,10 +184,30 @@ class KnowledgeBaseAccessWireTest {
 		GlobalKnowledgeBaseListEntry newer = JSON.readValue(members, GlobalKnowledgeBaseListEntry.class);
 		assertInstanceOf(Access.Unknown.class, newer.access());
 		assertEquals(members, JSON.writeValueAsString(newer));
-		for (Access access : List.of(Access.FLEET_SUPERS, Access.SUPERS)) {
+		for (Access access : List.of(Access.TRUE_SUPERS, Access.SUPERS)) {
 			GlobalKnowledgeBaseListEntry internal = GlobalKnowledgeBaseListEntry.of(kb(access), 3, List.of());
 			String written = JSON.writeValueAsString(internal);
 			assertEquals(internal, JSON.readValue(written, GlobalKnowledgeBaseListEntry.class));
+		}
+	}
+
+	/**
+	 * The true-super rename (6.51.0): the kind is read by its new spelling as well as its old, but still written by the
+	 * old one, which every earlier reader, web-global's stored CHECK and the b6p command line know; a reader before
+	 * 6.51.0 holds the new spelling as Unknown, so nothing may write it yet.
+	 */
+	@Test
+	void trueSupersIsReadByEitherSpellingAndWrittenByTheOld() throws Exception {
+		assertEquals("fleet-supers", Access.LEGACY_TRUE_SUPERS_KIND);
+		assertEquals("true-supers", Access.TRUE_SUPERS_KIND);
+		for (ObjectMapper mapper : MAPPERS) {
+			for (String kind : List.of("fleet-supers", "true-supers")) {
+				Access access = read(mapper, "{\"kind\":\"" + kind + "\"}");
+				assertEquals(Access.TRUE_SUPERS, access, kind);
+				assertEquals("{\"kind\":\"fleet-supers\"}", mapper.writeValueAsString(access), kind);
+			}
+			assertEquals(Access.TRUE_SUPERS, mapper.readValue("{\"access\":{\"kind\":\"true-supers\"}}",
+					GlobalKnowledgeBasePatchRequest.class).access());
 		}
 	}
 
@@ -214,7 +237,7 @@ class KnowledgeBaseAccessWireTest {
 		assertTrue(JSON.readValue("{\"title\":\"Docs\"}", GlobalKnowledgeBasePatchRequest.class).optAccess().isEmpty());
 		assertEquals(Access.PRIVATE, JSON.readValue("{\"access\":{\"kind\":\"private\"}}",
 				GlobalKnowledgeBasePatchRequest.class).access());
-		assertEquals(Access.FLEET_SUPERS, JSON.readValue("{\"name\":\"fleet\",\"access\":{\"kind\":\"fleet-supers\"}}",
+		assertEquals(Access.TRUE_SUPERS, JSON.readValue("{\"name\":\"fleet\",\"access\":{\"kind\":\"fleet-supers\"}}",
 				GlobalKnowledgeBaseCreateRequest.class).access());
 		assertEquals(Access.SUPERS, JSON.readValue("{\"access\":{\"kind\":\"supers\"}}",
 				GlobalKnowledgeBasePatchRequest.class).access());

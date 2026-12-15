@@ -30,18 +30,18 @@ import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
  * @param label                     who the inviter said it is for; the Console's only, never the invitee's; may be empty
  * @param status                    where it stands now
  * @param createdAt                 when it was made
- * @param createdBy                 the fleet super who made it
+ * @param createdBy                 the true-super who made it
  * @param expiresAt                 when its link stops working; absent for a link that never expires (USER only)
  * @param acceptedAt                when its link made the account; absent until then
  * @param acceptedUser              the account it made; absent until then
  * @param revokedAt                 when it was withdrawn; absent unless it was
  * @param revokedBy                 who withdrew it; absent unless it was withdrawn
  * @param email                     6.30.0: the address the invitation is bound to
- * @param phone                     6.30.0: the phone it is bound to, {@code +1XXXXXXXXXX}; absent for a fleet super
+ * @param phone                     6.30.0: the phone it is bound to, {@code +1XXXXXXXXXX}; absent for a true-super
  * @param emailProvenAt             6.30.0: when the invitee proved the address; absent until then
  * @param emailProvenVia            6.30.0: how; absent until then
- * @param phoneProvenAt             6.30.0: when the invitee proved the phone; absent until then (always, for a fleet
- *                                  super)
+ * @param phoneProvenAt             6.30.0: when the invitee proved the phone; absent until then (always, for a
+ *                                  true-super)
  * @param confirmedAt               6.30.0: when its account was turned on; absent until then
  * @param confirmedBy               6.30.0: who turned it on; absent until then
  * @param allowedActions            6.30.0: what the acting account may do with it now, by the invite policy

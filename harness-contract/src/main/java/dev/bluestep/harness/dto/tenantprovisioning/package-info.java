@@ -28,7 +28,7 @@
  * <p>No password, in any direction: the engine makes the tenant's bootstrap administrator a locked account with a
  * random password it generates and discards, and the first person to administer the tenant comes through web-global's
  * invitation or grant. No stack trace, SQL statement or credential: every message is one line of plain text for a
- * fleet super ({@link HarnessProvisioningRefusal#SENTENCE}). A profile's contact details print redacted.</p>
+ * true-super ({@link HarnessProvisioningRefusal#SENTENCE}). A profile's contact details print redacted.</p>
  *
  * <p>Null-marked: every type in this package is non-null unless explicitly annotated
  * {@link org.jspecify.annotations.Nullable}. Nothing on this wire is absent: an optional value is a list of at most one

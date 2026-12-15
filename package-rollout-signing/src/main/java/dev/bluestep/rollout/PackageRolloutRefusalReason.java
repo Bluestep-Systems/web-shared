@@ -27,7 +27,7 @@ public enum PackageRolloutRefusalReason {
 	CLAIMS_MISMATCH,
 
 	/**
-	 * The pusher is no longer an enabled fleet super, or the token the push came with is no longer live, theirs, or
+	 * The pusher is no longer an enabled true-super, or the token the push came with is no longer live, theirs, or
 	 * holding {@code registry:push}. 403. The gateway shows it as "pusher authority lost" and aborts the rollout (R-106).
 	 */
 	PUSHER_AUTHORITY_LOST,

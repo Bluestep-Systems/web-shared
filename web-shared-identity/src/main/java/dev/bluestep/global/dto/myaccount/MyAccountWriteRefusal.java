@@ -93,11 +93,11 @@ public record MyAccountWriteRefusal(Reason reason, String message,
 		 */
 		SSO_REQUIRED(422),
 		/**
-		 * 422: this account signs in only through its required single sign-on (a fleet super: ruling 39), so it may not
+		 * 422: this account signs in only through its required single sign-on (a true-super: ruling 39), so it may not
 		 * set a first password. One it already holds can still be changed.
 		 */
 		PASSWORD_NOT_ALLOWED(422),
-		/** 422: this account's address must stay in its required domain (a fleet super's: ruling 39). */
+		/** 422: this account's address must stay in its required domain (a true-super's: ruling 39). */
 		EMAIL_DOMAIN_REQUIRED(422),
 		/** 429: web-global's password hashing is saturated; nothing was written ({@link #retryAfterSeconds}). */
 		HASHING_BUSY(429),

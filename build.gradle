@@ -1120,7 +1120,7 @@ bluestepLibrary {
 // descriptions and javadoc only. And PlatformEndorsement.optGrantRight, the right that covers an endorsement, which
 // web-global's app and gateway both decide by. ADDITIVE, source- and wire-compatible.
 // A PATCH. RELEASE ORDER: as 6.43.0, whose place it takes: nothing uses 6.43.0.
-// 6.46.0 (number PROVISIONAL: the web-global hub assigns it; 6.44.0 and 6.45.0 are web-global's) lets a fleet super correct another account's names, username and address, and change its kind (super flag
+// 6.46.0 (number PROVISIONAL: the web-global hub assigns it; 6.44.0 and 6.45.0 are web-global's) lets a true-super correct another account's names, username and address, and change its kind (super flag
 // and reseller together), which only the removed legacy Global Users page could do (CU-1k5g91buy2y, gaps 2 and 3).
 // ADDITIVE, source- and wire-compatible:
 //   * dto.consoleglobaluser, new: ConsoleGlobalUserProfileRequest (expectedVersion, firstName, lastName, username,
@@ -1132,7 +1132,31 @@ bluestepLibrary {
 //     new routes answer them, so an older gateway never meets one.
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_46_0) with the gateway built on it, then bluestep-net.
-version = '6.46.0'
+// 6.51.0 (number PROVISIONAL: the web-global hub assigns it; 6.47.0 to 6.50.0 are web-global's contract tags alone, cut
+// without a web-shared release) renames the fleet-super names this library owns to true-super (CU-1k5g91bvqm1, the
+// true-super rename's Phase 4; ruling 2026-12-11: "fleet super" is now "true-super" everywhere). SOURCE-INCOMPATIBLE,
+// WIRE-COMPATIBLE: every name below is still WRITTEN as before, since a peer before 6.51.0 binds only the old one and
+// web-global and the gateway roll out separately; each is READ by both names.
+//   * GlobalUserKind.FLEET_SUPER is TRUE_SUPER. On the wire, and in any string (the directory's kind query parameter,
+//     a stored column), wire() writes "FLEET_SUPER" (LEGACY_TRUE_SUPER) and fromWire(String), the @JsonCreator,
+//     reads "FLEET_SUPER" or "TRUE_SUPER"; any other name is refused, as before. Callers that used name() or
+//     valueOf() for a string use wire() and fromWire() instead.
+//   * Access.FleetSupers is Access.TrueSupers and Access.FLEET_SUPERS is Access.TRUE_SUPERS. Written
+//     {"kind":"fleet-supers"} (LEGACY_TRUE_SUPERS_KIND) and read as that or {"kind":"true-supers"} (TRUE_SUPERS_KIND),
+//     each exactly, with no other member; any other near miss stays Unknown. web-global stores the kind as written
+//     (its CHECK admits only "fleet-supers"), and b6p-core and b6p-cli match "fleet-supers" exactly, so the written
+//     spelling waits for them. Access$TrueSupers replaces Access$FleetSupers in config/class-set/new-in-6.6.0.txt.
+//   * GlobalUserInviteRefusal.Reason.FLEET_SUPER_SSO_UNCONFIGURED is TRUE_SUPER_SSO_UNCONFIGURED, and
+//     ConsoleGlobalUserWriteRefusal.Reason.FLEET_SUPER_SIGN_IN_REQUIRED is TRUE_SUPER_SIGN_IN_REQUIRED. Each enum gains
+//     wire() (@JsonValue, the old name for the renamed reason) and its fromWire reads both; anything else is UNKNOWN,
+//     as before.
+//   * Prose: "fleet super" is "true-super" in the javadoc, harness-contract's and package-rollout-signing's included
+//     (javadoc only: neither needs a release for it).
+// A MINOR, as 6.26.0's source-incompatible change was: web-global (app and gateway) is the only Java consumer, and it
+// moves with this release. RELEASE ORDER: this artifact, then web-global (V6_51_0) with the gateway built on it. A
+// LATER release writes the new names (TRUE_SUPER, the two reasons) once no web-global or gateway before 6.51.0 serves;
+// "true-supers" waits as well for b6p-core and b6p-cli to read it and for web-global's CHECK to admit it.
+version = '6.51.0'
 
 repositories {
     mavenLocal()

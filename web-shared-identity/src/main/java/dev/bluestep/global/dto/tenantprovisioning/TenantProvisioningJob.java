@@ -34,8 +34,8 @@ import dev.bluestep.global.dto.consoleglobaluser.ConsoleActor;
  *                      absent otherwise
  * @param warnings      what a finalized job left undone ({@code FORGE_FORKS_LEFT})
  * @param administrator the first administrator, and what became of them
- * @param createdAt     when the fleet super submitted it
- * @param createdBy     the fleet super who submitted it
+ * @param createdAt     when the true-super submitted it
+ * @param createdBy     the true-super who submitted it
  * @param queuedAt      when the destination accepted it; absent while {@code SUBMITTING} or if it was refused
  * @param finishedAt    when it reached {@code DONE}, {@code REFUSED}, {@code FAILED} or {@code TRASHED}; absent before
  * @param trashable     whether a trash would be accepted now

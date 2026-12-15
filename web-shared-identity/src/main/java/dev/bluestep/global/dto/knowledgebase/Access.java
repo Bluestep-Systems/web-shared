@@ -18,14 +18,22 @@ import com.fasterxml.jackson.annotation.JsonValue;
 /**
  * Who may read a global knowledge base (from 6.11.0): {@link Public}, anyone, signed out included, may read its live
  * branch; {@link Private}, only the signed-in readers its access rules admit, as before 6.11.0 (any enabled global
- * user); {@link FleetSupers} (from 6.26.0), only fleet supers; {@link Supers} (from 6.26.0), fleet supers and reseller
+ * user); {@link TrueSupers} (from 6.26.0), only true-supers; {@link Supers} (from 6.26.0), true-supers and reseller
  * supers; {@link Unknown}, a kind this release does not know (a newer peer's), held as it was read.
  *
  * <p>On the wire the kind is the {@code "kind"} member: {@code {"kind":"public"}}, {@code {"kind":"private"}},
- * {@code {"kind":"fleet-supers"}} or {@code {"kind":"supers"}}. A member carrying permissions will be added later, as
- * another kind with members of its own.</p>
+ * {@code {"kind":"fleet-supers"}} (for {@link TrueSupers}; see below) or {@code {"kind":"supers"}}. A member carrying
+ * permissions will be added later, as another kind with members of its own.</p>
  *
- * <p>Who counts as which super is web-global's rule, not this type's: a fleet super is a global user who is a super,
+ * <h2>{@link TrueSupers} is still written {@value #LEGACY_TRUE_SUPERS_KIND} (6.51.0, the true-super rename)</h2>
+ *
+ * <p>From 6.51.0 the kind is also read as {@value #TRUE_SUPERS_KIND}, but it is still written
+ * {@value #LEGACY_TRUE_SUPERS_KIND}: every reader before 6.51.0 binds {@value #TRUE_SUPERS_KIND} as {@link Unknown},
+ * web-global stores the kind as written (its CHECK admits only the old spelling), and the b6p command line and its
+ * core library match {@value #LEGACY_TRUE_SUPERS_KIND} exactly. The written spelling moves only once every one of
+ * them reads the new one.</p>
+ *
+ * <p>Who counts as which super is web-global's rule, not this type's: a true-super is a global user who is a super,
  * enabled and not restricted to a reseller; a reseller super is a super, enabled and restricted to one. This type only
  * names the kind; each reader enforces it.</p>
  *
@@ -45,7 +53,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * reading is this file's code over the members as the parser met them.</p>
  * <ul>
  *   <li>Each known kind only for exactly its object: {@link Public} for {@code {"kind":"public"}}, {@link Private} for
- *       {@code {"kind":"private"}}, {@link FleetSupers} for {@code {"kind":"fleet-supers"}} and {@link Supers} for
+ *       {@code {"kind":"private"}}, {@link TrueSupers} for {@code {"kind":"fleet-supers"}} and (from 6.51.0)
+ *       {@code {"kind":"true-supers"}}, and {@link Supers} for
  *       {@code {"kind":"supers"}}: the string compared as it is, case and spaces included, and no other member.</li>
  *   <li>Any other object with one string {@code kind} is {@link Unknown}: never public, and written back as it was
  *       read, so a reader on this release that writes a record back cannot rewrite a newer peer's access.</li>
@@ -58,10 +67,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * and no caller can build one: a writer sets only a kind it knows. A record holding an absent {@code access} (an older
  * peer's, which never sends it) reads it as {@link Private}.</p>
  *
- * <p><b>New kinds and switches.</b> 6.26.0 added {@link FleetSupers} and {@link Supers} to the permitted kinds, so an
+ * <p><b>New kinds and switches.</b> 6.26.0 added {@link TrueSupers} and {@link Supers} to the permitted kinds, so an
  * exhaustive {@code switch} over an {@code Access} must name them (or match them by a default) to compile.</p>
  */
-public sealed interface Access permits Access.Public, Access.Private, Access.FleetSupers, Access.Supers,
+public sealed interface Access permits Access.Public, Access.Private, Access.TrueSupers, Access.Supers,
 		Access.Unknown {
 
 	/** The discriminating member's name. */
@@ -73,8 +82,14 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Fle
 	/** {@link Private}'s one value: the default. */
 	Access PRIVATE = new Private();
 
-	/** {@link FleetSupers}'s one value (from 6.26.0). */
-	Access FLEET_SUPERS = new FleetSupers();
+	/** {@link TrueSupers}'s one value (from 6.26.0; named {@code FLEET_SUPERS} before 6.51.0). */
+	Access TRUE_SUPERS = new TrueSupers();
+
+	/** {@link TrueSupers}'s kind as written, and as every release reads it (from 6.26.0). */
+	String LEGACY_TRUE_SUPERS_KIND = "fleet-supers";
+
+	/** {@link TrueSupers}'s kind under the true-super rename: read from 6.51.0, not yet written. */
+	String TRUE_SUPERS_KIND = "true-supers";
 
 	/** {@link Supers}'s one value (from 6.26.0). */
 	Access SUPERS = new Supers();
@@ -91,7 +106,7 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Fle
 		return switch (this) {
 			case Public p -> Map.of(KIND, "public");
 			case Private p -> Map.of(KIND, "private");
-			case FleetSupers f -> Map.of(KIND, "fleet-supers");
+			case TrueSupers f -> Map.of(KIND, LEGACY_TRUE_SUPERS_KIND);
 			case Supers s -> Map.of(KIND, "supers");
 			case Unknown u -> u.raw();
 		};
@@ -129,8 +144,8 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Fle
 		if (raw.size() == 1 && named.equals("private")) {
 			return PRIVATE;
 		}
-		if (raw.size() == 1 && named.equals("fleet-supers")) {
-			return FLEET_SUPERS;
+		if (raw.size() == 1 && (named.equals(LEGACY_TRUE_SUPERS_KIND) || named.equals(TRUE_SUPERS_KIND))) {
+			return TRUE_SUPERS;
 		}
 		if (raw.size() == 1 && named.equals("supers")) {
 			return SUPERS;
@@ -145,13 +160,15 @@ public sealed interface Access permits Access.Public, Access.Private, Access.Fle
 	record Private() implements Access {}
 
 	/**
-	 * Only fleet supers (from 6.26.0): signed-in global users who are supers, enabled and not restricted to a reseller.
+	 * Only true-supers (from 6.26.0; named {@code FleetSupers} before 6.51.0): signed-in global users who are supers,
+	 * enabled and not restricted to a reseller. Written {@value #LEGACY_TRUE_SUPERS_KIND}, read as that or
+	 * {@value #TRUE_SUPERS_KIND}.
 	 * Set it only once every reader enforces it (see the class comment).
 	 */
-	record FleetSupers() implements Access {}
+	record TrueSupers() implements Access {}
 
 	/**
-	 * Fleet supers and reseller supers (from 6.26.0): signed-in global users who are supers and enabled, restricted to
+	 * True-supers and reseller supers (from 6.26.0): signed-in global users who are supers and enabled, restricted to
 	 * a reseller or not. Set it only once every reader enforces it (see the class comment).
 	 */
 	record Supers() implements Access {}

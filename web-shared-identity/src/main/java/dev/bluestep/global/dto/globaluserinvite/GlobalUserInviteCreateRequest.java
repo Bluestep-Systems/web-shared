@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * The Console's {@code POST /console-global-user-invites} (6.23.0): what the account an invitation makes will be. The
- * acting fleet super rides in {@code B6P-Acting-Global-User} and their step-up ticket in {@code B6P-Step-Up-Ticket},
+ * acting true-super rides in {@code B6P-Acting-Global-User} and their step-up ticket in {@code B6P-Step-Up-Ticket},
  * never in the body.
  *
  * <p>Bean validation bounds only the sizes a parser should not have to hold; every rule the Console words is
@@ -38,10 +38,10 @@ import jakarta.validation.constraints.Size;
  * @param label                     who it is for, at most {@value #MAX_LABEL} characters; absent is empty
  * @param email                     6.30.0: the invitee's address, which the invitation is bound to; required (a
  *                                  request without one is {@code INVALID_REQUEST}, field {@code email}, which is how a
- *                                  6.23.0 caller's request is refused); a fleet super's must end in the invite
+ *                                  6.23.0 caller's request is refused); a true-super's must end in the invite
  *                                  policy's domain
  * @param phone                     6.30.0: the invitee's US or Canada mobile number in any common format, stored as
- *                                  {@code +1XXXXXXXXXX}; required for RESELLER_SUPER and USER, refused for FLEET_SUPER
+ *                                  {@code +1XXXXXXXXXX}; required for RESELLER_SUPER and USER, refused for TRUE_SUPER
  *
  * <p>6.30.0 (CU-1k5g91btxjk) adds {@code email} and {@code phone}, both omitted from the wire when absent; the 6.23.0
  * constructor stays. {@link #toString()} never prints the address or the number.</p>

@@ -29,7 +29,7 @@ import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
  *                             here it is reported as it stands, so {@code disabled} still comes first
  * @param consoleAccess        (6.22.0, CU-1k5g91br5v7) the account's stored endorsements, decoded by web-global, hold
  *                             {@code CONSOLE_ACCESS}: the endorsement half of the gateway's temporary Console gate
- *                             (a fleet super AND this, while {@code gateway.console.require-endorsement} is on). A
+ *                             (a true-super AND this, while {@code gateway.console.require-endorsement} is on). A
  *                             fact, not a verdict: reported for any account, super or not. False when web-global holds
  *                             no key or the value does not decode (fail closed); absent from the wire of a web-global
  *                             before 6.22.0, which binds as false ({@link #fromWire}; ruling "bind absent as

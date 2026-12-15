@@ -1,10 +1,10 @@
 /**
- * Wire shapes for global-user invitations (from 6.23.0, CU-1k5g91btqy3, GI0): a fleet super sets up what an account
+ * Wire shapes for global-user invitations (from 6.23.0, CU-1k5g91btqy3, GI0): a true-super sets up what an account
  * will be and gets a single-use link; the person who opens it chooses their own names and signs in with single
  * sign-on, and only then does the account exist.
  *
  * <ul>
- *   <li>The Console's side (the gateway's key, a fleet super acting in {@code B6P-Acting-Global-User}):
+ *   <li>The Console's side (the gateway's key, a true-super acting in {@code B6P-Acting-Global-User}):
  *       {@link GlobalUserInvite} as the Console lists it, {@link GlobalUserInviteCreateRequest} and the
  *       {@link GlobalUserInviteCreated} answer that carries the link's secret once, and
  *       {@link AdministratorGrantAvailabilityRequest} / {@link AdministratorGrantAvailability}: which organizations'
@@ -23,9 +23,9 @@
  * global user, their US or Canada mobile ({@link GlobalUserInviteCreateRequest#phone}). The invitee proves both: the
  * phone by a texted code ({@code /texts} answers {@link GlobalUserInvitationCodeSent}, {@code /text-checks} takes
  * {@link GlobalUserInvitationCodeRequest}), the address by single sign-on whose verified address is the bound one (or,
- * once the mail relay works, a mailed code, {@link GlobalUserInvitationCodeAcceptRequest}). A fleet super's invitation
+ * once the mail relay works, a mailed code, {@link GlobalUserInvitationCodeAcceptRequest}). A true-super's invitation
  * needs single sign-on in the tenant the invite policy stamped instead, and no phone. Both proofs done, the account is
- * made switched off; a fleet super then confirms it ({@code /{id}/confirm}), or it lapses at the invitation's expiry.
+ * made switched off; a true-super then confirms it ({@code /{id}/confirm}), or it lapses at the invitation's expiry.
  * The Console corrects a bound address ({@link GlobalUserInviteEmailCorrection}, a new link) or phone
  * ({@link GlobalUserInvitePhoneCorrection}), reads {@link GlobalUserInviteSummary} and {@link GlobalUserInviteOptions},
  * and each row carries {@link GlobalUserInviteActions}. The gateway asks {@link GlobalUserInviteAwaitingRequest} for a
@@ -36,7 +36,7 @@
  * <p>{@link GlobalUserInviteOptions#phoneKinds} says, for each kind, whether a create gives a phone
  * ({@link InvitePhoneRequirement#REQUIRED}), gives none for now ({@link InvitePhoneRequirement#NOT_COLLECTED}: texts are
  * off, so the email proof and the inviter's confirmation stand alone) or never gives one
- * ({@link InvitePhoneRequirement#REFUSED}, a fleet super's). An invitation keeps what it was made with: one bound to a
+ * ({@link InvitePhoneRequirement#REFUSED}, a true-super's). An invitation keeps what it was made with: one bound to a
  * phone still needs its proof after the requirement changes.</p>
  *
  * <h2>What never travels here</h2>

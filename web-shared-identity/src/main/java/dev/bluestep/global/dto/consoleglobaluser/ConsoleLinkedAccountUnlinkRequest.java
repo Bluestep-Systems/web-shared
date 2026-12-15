@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 /**
  * The Console's unlink of one linked sign-in identity from a global user (from 6.22.0, CU-1k5g91bqj9m): the body of
  * {@code POST /console-global-users/{classid}/{seqnum}/linked-accounts/{id}/unlink}, where {@code id} is the link's
- * {@link ConsoleLinkedAccount#id}. The acting fleet super rides in {@code B6P-Acting-Global-User}
+ * {@link ConsoleLinkedAccount#id}. The acting true-super rides in {@code B6P-Acting-Global-User}
  * ({@code MyAccountHeaders.ACTING_GLOBAL_USER_HEADER}) and their step-up ticket in {@code B6P-Step-Up-Ticket}
  * ({@code StepUpHeaders.STEP_UP_TICKET_HEADER}), never in the body.
  *
