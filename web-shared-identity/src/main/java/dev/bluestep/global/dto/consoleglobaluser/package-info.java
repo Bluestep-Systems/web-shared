@@ -17,7 +17,8 @@
  *       Console's first writes: a true-super turns one account off or on (behind a step-up), or revokes one of its
  *       tokens by id. The acting account rides in a header, never the body.</li>
  *   <li>{@link ConsoleGlobalUserEndorsementsRequest} (from 6.20.0) changes one account's platform endorsements: the
- *       catalog ids to hold and which of its unrecognized tokens to keep. Never free text, never the ciphertext.</li>
+ *       catalog ids to hold and which of its unrecognized tokens to keep; from 6.52.0 also custom tokens to add (free
+ *       text held to {@link ConsoleGlobalUserEndorsementsRequest#customTokenRefusal}). Never the ciphertext.</li>
  *   <li>{@link ConsoleLinkedAccountUnlinkRequest} (from 6.22.0) unlinks one linked sign-in identity, named by its
  *       opaque {@link ConsoleLinkedAccount#id} in the path; {@link ConsoleLinkedAccountUnlinked} answers the account as
  *       it now stands and the {@link SignInMethod}s that remain.</li>

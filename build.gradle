@@ -1158,7 +1158,29 @@ bluestepLibrary {
 // moves with this release. RELEASE ORDER: this artifact, then web-global (V6_51_0) with the gateway built on it. A
 // LATER release writes the new names (TRUE_SUPER, the two reasons) once no web-global or gateway before 6.51.0 serves;
 // "true-supers" waits as well for b6p-core and b6p-cli to read it and for web-global's CHECK to admit it.
-version = '6.51.0'
+// 6.52.0 (number PROVISIONAL: the web-global hub assigns it; web-global's contract tag of the same number) lets the
+// Console add custom endorsement tokens (CU-1k5g91bvrw4, umbrella CU-1k5g91bvrw3; ruling 2026-12-15: "anything without
+// whitespace", ENDORSE holders only; "Refuse invisible + NFC"). ADDITIVE, source- and wire-compatible:
+//   * ConsoleGlobalUserEndorsementsRequest gains addUnrecognized (absent, null or empty adds none, and an empty one is
+//     left off the wire, so a request that adds nothing is byte-for-byte the 6.20.0 body), MAX_ADDED (100),
+//     MAX_TOKEN_LENGTH (50 code points) and customTokenRefusal(String), the one token rule web-global and the gateway
+//     both apply: no whitespace or invisible characters, NFC, 1 to 50 code points, never exactly a catalog id.
+//     Invisible includes Unicode's Default_Ignorable_Code_Point set (15.1.0), the Hangul fillers, U+2800 BRAILLE
+//     PATTERN BLANK and a leading combining mark (ruling 2026-12-15, "Fix before merge"). The three-argument
+//     constructor stays (adds none).
+//   * ConsoleGlobalUserWriteRefusal.Reason gains three reasons, sent only for a request that adds (which only a 6.52.0
+//     sender makes); an older reader binds them UNKNOWN:
+//       - INVALID_CUSTOM_ENDORSEMENT, 422: a token the rule refuses.
+//       - CUSTOM_ENDORSEMENT_IS_CATALOG, 422: a token exactly a catalog id.
+//       - CONTRADICTORY_ENDORSEMENTS, 409: a stored token both added and left out of an explicit keep list (ruling
+//         2026-12-15).
+//     ENDORSE_REQUIRED also answers an add by an actor without ENDORSE (a grant right never covers a custom token).
+//   * No new class, so config/class-set is unchanged.
+//   * Catalog window: a web-global on an older web-shared than web's accepts an id catalogued since as a custom token;
+//     ship web-global promptly after any catalog addition.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_52_0) with the gateway built on it, then bluestep-net. A
+// web-global before 6.52.0 ignores addUnrecognized, so the gateway sends a non-empty one only when it negotiates 6.52.0.
+version = '6.52.0'
 
 repositories {
     mavenLocal()

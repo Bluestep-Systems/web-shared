@@ -11,8 +11,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * 409, 412 or 503 of {@code POST /console-global-users/{classid}/{seqnum}/linked-accounts/{id}/unlink} (and
  * {@link Reason#CONSOLE_ACCESS_REQUIRED} on every Console write), and from 6.33.0 the refusals of
  * {@code POST /console-global-users/{classid}/{seqnum}/password-reset}, and from 6.46.0 the refusals of
- * {@code PUT /console-global-users/{classid}/{seqnum}/profile} and {@code PUT .../kind}. Nothing was written. A plain 404 (no body) is an
- * account no global user carries.
+ * {@code PUT /console-global-users/{classid}/{seqnum}/profile} and {@code PUT .../kind}, and from 6.52.0 the
+ * endorsement write's custom-token refusals. Nothing was written. A plain 404 (no body) is an account no global user
+ * carries.
  *
  * <p>Forward binding, as {@code MyAccountRefusal}'s: a reason a newer app adds binds as {@link Reason#UNKNOWN}, which
  * the gateway answers as web-global being unavailable, never as a refusal it understood.</p>
@@ -59,14 +60,17 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * 403 (6.20.0): the acting account's own endorsements, read fresh, do not include ENDORSE. Changing another
 		 * account's endorsements needs it, as in the monolith. From web-global's 6.42.0 release, under every
 		 * tag, also a password reset sent to another true-super (CU-1k5g91buy2y); from 6.46.0 another true-super's
-		 * profile change, and any kind change into or out of true-super.
+		 * profile change, and any kind change into or out of true-super. From 6.52.0 also an endorsement write that adds
+		 * a custom token ({@link ConsoleGlobalUserEndorsementsRequest#addUnrecognized}): only ENDORSE allows that, never a
+		 * grant right.
 		 */
 		ENDORSE_REQUIRED,
 		/** 422 (6.20.0): an id the change asks the account to hold is not a catalog endorsement. */
 		UNKNOWN_ENDORSEMENT,
 		/**
-		 * 422 (6.20.0): a token the change asks to keep is not one of the account's unrecognized tokens now. Tokens can
-		 * be kept or removed, never added.
+		 * 422 (6.20.0): a token the change asks to keep is not one of the account's unrecognized tokens now. A token is
+		 * added through {@link ConsoleGlobalUserEndorsementsRequest#addUnrecognized} (6.52.0), never through the keep
+		 * list.
 		 */
 		KEEP_NOT_STORED,
 		/**
@@ -172,6 +176,24 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * name still ({@link #wire()}), since a gateway before 6.51.0 binds only it, and read by either.</p>
 		 */
 		TRUE_SUPER_SIGN_IN_REQUIRED,
+		/**
+		 * 422 (6.52.0, CU-1k5g91bvrw4): a custom token the endorsement write asks to add is not 1 to
+		 * {@link ConsoleGlobalUserEndorsementsRequest#MAX_TOKEN_LENGTH} code points, holds whitespace or an invisible
+		 * character, or is not NFC ({@link ConsoleGlobalUserEndorsementsRequest#customTokenRefusal}). Only a request that
+		 * adds sends it, and only a 6.52.0 sender adds.
+		 */
+		INVALID_CUSTOM_ENDORSEMENT,
+		/**
+		 * 422 (6.52.0): a custom token the endorsement write asks to add is exactly a catalog id; it is granted through
+		 * {@link ConsoleGlobalUserEndorsementsRequest#endorsements} instead.
+		 */
+		CUSTOM_ENDORSEMENT_IS_CATALOG,
+		/**
+		 * 409 (6.52.0): a custom token the endorsement write asks to add is one the account already holds, and an
+		 * explicit {@link ConsoleGlobalUserEndorsementsRequest#keepUnrecognized} list leaves it out: kept and dropped at
+		 * once. Nothing changed (ruling 2026-12-15).
+		 */
+		CONTRADICTORY_ENDORSEMENTS,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 
