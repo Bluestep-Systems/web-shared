@@ -10,11 +10,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
  *
  * <h2>The wire name of {@link #TRUE_SUPER} (6.51.0, the true-super rename)</h2>
  *
- * <p>Before 6.51.0 this kind was named {@value #LEGACY_TRUE_SUPER}, and every peer before 6.51.0 binds only that name.
- * web-global and the gateway roll out separately, so 6.51.0 and 6.52.0 <b>wrote</b> {@value #LEGACY_TRUE_SUPER} and
- * <b>read</b> both names. From 6.54.0 {@link #wire()} <b>writes</b> {@code TRUE_SUPER}, which every peer from 6.51.0
- * reads, and {@link #fromWire(String)} still <b>reads</b> both, since a peer on 6.51.0 or 6.52.0 may still be writing
- * the old name while this one rolls out. A later release may stop reading the old name.</p>
+ * <p>Before 6.51.0 this kind was named {@code FLEET_SUPER}. 6.51.0 and 6.52.0 wrote that name and read both; from
+ * 6.54.0 {@link #wire()} writes {@code TRUE_SUPER}, and from 6.55.0 {@link #fromWire(String)} reads only the
+ * constants' names, so the old name is refused (no peer writes it any more).</p>
  *
  * <p>Code that puts a kind in a value a peer reads (a REST body, the directory's {@code kind} query parameter,
  * web-global's queued mail parameters) uses {@link #wire()} and {@link #fromWire(String)}; {@link #valueOf(String)}
@@ -22,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
  */
 public enum GlobalUserKind {
 
-	/** A super with no reseller key (a true-super): sees the whole fleet. Read by its old name too. */
+	/** A super with no reseller key (a true-super): sees the whole fleet. */
 	TRUE_SUPER,
 
 	/** A super whose reseller key is set (named or not): restricted to that reseller. */
@@ -30,12 +28,6 @@ public enum GlobalUserKind {
 
 	/** Not a super. */
 	USER;
-
-	/**
-	 * {@link #TRUE_SUPER}'s name before 6.51.0: what 6.51.0 and 6.52.0 write for it, and what every release so far
-	 * reads as it.
-	 */
-	public static final String LEGACY_TRUE_SUPER = "FLEET_SUPER";
 
 	/**
 	 * The kind of an account.
@@ -51,8 +43,7 @@ public enum GlobalUserKind {
 	}
 
 	/**
-	 * The name this kind is written with: the constant's name, {@code TRUE_SUPER} included (from 6.54.0; 6.51.0 and
-	 * 6.52.0 wrote {@value #LEGACY_TRUE_SUPER} for it).
+	 * The name this kind is written with: the constant's name, {@code TRUE_SUPER} included (from 6.54.0).
 	 *
 	 * @return the wire name
 	 */
@@ -62,7 +53,7 @@ public enum GlobalUserKind {
 	}
 
 	/**
-	 * The kind a wire name names: a constant's exact name, or {@value #LEGACY_TRUE_SUPER} for {@link #TRUE_SUPER}.
+	 * The kind a wire name names: a constant's exact name.
 	 *
 	 * @param name the wire name
 	 * @return the kind
@@ -70,9 +61,6 @@ public enum GlobalUserKind {
 	 */
 	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	public static GlobalUserKind fromWire(String name) {
-		if (LEGACY_TRUE_SUPER.equals(name)) {
-			return TRUE_SUPER;
-		}
 		for (GlobalUserKind kind : values()) {
 			if (kind.name().equals(name)) {
 				return kind;
