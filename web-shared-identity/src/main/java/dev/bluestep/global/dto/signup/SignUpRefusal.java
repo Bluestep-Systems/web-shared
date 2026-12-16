@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Why web-global did not start or complete a sign-up (6.51.0). Nothing was written but a wrong try. The status is the
+ * Why web-global did not start or complete a sign-up (6.56.0). Nothing was written but a wrong try. The status is the
  * reason's ({@link Reason#status()}).
  *
  * <p>Forward binding: a reason a newer app adds binds as {@link Reason#UNKNOWN}, which the gateway answers as sign-up

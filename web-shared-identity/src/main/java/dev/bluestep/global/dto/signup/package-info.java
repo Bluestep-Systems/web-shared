@@ -1,5 +1,5 @@
 /**
- * Wire shapes for self sign-up by email (6.51.0, CU-1k5g91bvd81): a person with no invitation makes their own account
+ * Wire shapes for self sign-up by email (6.56.0, CU-1k5g91bvd81): a person with no invitation makes their own account
  * with a six-digit code mailed to their address. web-global serves it to the gateway's key only, under
  * {@code /sign-ups}. The account is a plain user: enabled, its address confirmed, no tenant, no reseller, not a super.
  *

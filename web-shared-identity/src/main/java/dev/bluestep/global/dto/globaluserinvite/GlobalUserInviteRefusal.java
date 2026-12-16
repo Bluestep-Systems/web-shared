@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
  * Why web-global refused an invitation route (6.23.0), with nothing written but this: a single sign-on ticket presented
@@ -96,9 +97,9 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 
 	/** One thing that stands in the way, and the status web-global answers it with. */
 	public enum Reason {
-		/** 403: the acting account is not an enabled fleet super, read fresh. */
+		/** 403: the acting account is not an enabled true-super, read fresh. */
 		NOT_PERMITTED(403),
-		/** 403: the acting fleet super's own endorsements lack CONSOLE_ACCESS while web-global requires it. */
+		/** 403: the acting true-super's own endorsements lack CONSOLE_ACCESS while web-global requires it. */
 		CONSOLE_ACCESS_REQUIRED(403),
 		/** 403: no step-up ticket, or one web-global no longer honours. */
 		STEP_UP_REQUIRED(403),
@@ -130,7 +131,7 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		/** 409: the invitation's link already made its account. */
 		INVITE_USED(409),
 		/**
-		 * 409: the invitation was withdrawn, or its inviter no longer stands behind it (no longer an enabled fleet super,
+		 * 409: the invitation was withdrawn, or its inviter no longer stands behind it (no longer an enabled true-super,
 		 * without CONSOLE_ACCESS while web-global requires it, or gone), or web-global's Console writes are off.
 		 */
 		INVITE_REVOKED(409),
@@ -154,8 +155,13 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		PHONE_NOT_ALLOWED(422),
 		/** 422 (6.30.0): the address is not in the domain the invite policy binds this kind to. */
 		EMAIL_DOMAIN_REQUIRED(422),
-		/** 503 (6.30.0): a fleet super's invitation while web-global holds no BlueStep sign-in tenant: refused closed. */
-		FLEET_SUPER_SSO_UNCONFIGURED(503),
+		/**
+		 * 503 (6.30.0): a true-super's invitation while web-global holds no BlueStep sign-in tenant: refused closed.
+		 * Named {@code FLEET_SUPER_SSO_UNCONFIGURED} before 6.51.0 (the true-super rename): written by that name until
+		 * 6.54.0, written {@code TRUE_SUPER_SSO_UNCONFIGURED} from 6.54.0, and from 6.55.0 the old name reads
+		 * {@link #UNKNOWN}.
+		 */
+		TRUE_SUPER_SSO_UNCONFIGURED(503),
 		/** 503 (6.30.0): an invitation needing a phone proof while texts are switched off: one that could not finish. */
 		TEXTS_UNAVAILABLE(503),
 		/** 409 (6.30.0): another live invitation is bound to this address. Correct or revoke that one. */
@@ -164,7 +170,7 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		INVITE_AWAITING_CONFIRMATION(409),
 		/** 409 (6.30.0): the phone is already proven. */
 		PHONE_PROVEN(409),
-		/** 409 (6.30.0): this invitation needs no phone proof (a fleet super's). */
+		/** 409 (6.30.0): this invitation needs no phone proof (a true-super's). */
 		PHONE_NOT_NEEDED(409),
 		/** 409 (6.30.0): the mailed-code email proof needs the phone proven first. */
 		PHONE_UNPROVEN(409),
@@ -197,7 +203,7 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		/** 409 (6.30.0): the email is already proven; a ticket is spent. */
 		EMAIL_PROVEN(409),
 		/**
-		 * 409 (6.30.0): the mailed-code email proof on an invitation whose policy requires a sign-in (a fleet super's:
+		 * 409 (6.30.0): the mailed-code email proof on an invitation whose policy requires a sign-in (a true-super's:
 		 * single sign-on in BlueStep's own tenant only).
 		 */
 		SIGN_IN_REQUIRED(409),
@@ -244,7 +250,19 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		}
 
 		/**
-		 * The reason a wire value names, by exact constant name; anything else is {@link #UNKNOWN}.
+		 * The name this reason is written with: the constant's name, {@code TRUE_SUPER_SSO_UNCONFIGURED} included (from
+		 * 6.54.0).
+		 *
+		 * @return the wire name
+		 */
+		@JsonValue
+		public String wire() {
+			return name();
+		}
+
+		/**
+		 * The reason a wire value names, by exact constant name; anything else, the pre-6.51.0 name included, is
+		 * {@link #UNKNOWN}.
 		 *
 		 * @param name the wire value
 		 * @return the reason

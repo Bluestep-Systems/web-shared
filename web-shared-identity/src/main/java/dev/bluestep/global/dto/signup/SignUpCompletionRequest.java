@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * {@code POST /sign-ups/completions} (6.51.0): the code mailed by a sign-up request, who the person is, and their
+ * {@code POST /sign-ups/completions} (6.56.0): the code mailed by a sign-up request, who the person is, and their
  * password. The code is single use, lives ten minutes, and takes ten wrong tries before it locks. The sizes here are
  * only how much is read at all; the rules are web-global's, answered as a {@link SignUpRefusal}. {@link #toString()}
  * prints none of its members.

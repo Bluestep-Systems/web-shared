@@ -5,7 +5,7 @@ import java.util.Objects;
 import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
 
 /**
- * The answer of a completed sign-up (6.51.0): the account that was made, so the gateway can sign the person in. Only the
+ * The answer of a completed sign-up (6.56.0): the account that was made, so the gateway can sign the person in. Only the
  * gateway sees it.
  *
  * @param user the new account

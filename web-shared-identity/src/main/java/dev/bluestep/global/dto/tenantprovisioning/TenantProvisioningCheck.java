@@ -10,7 +10,7 @@ import java.util.Objects;
  *                   {@code DISK_SPACE}, {@code CROSS_NAMESPACE}, {@code LARGE_FILES}, or {@code UNKNOWN} for one
  *                   web-global's harness contract does not know
  * @param verdict    its verdict
- * @param message    one line of plain text for a fleet super
+ * @param message    one line of plain text for a true-super
  * @param files      {@code LARGE_FILES} only: the largest files the copy carries across databases, at most 50; empty
  *                   otherwise
  * @param filesTotal {@code LARGE_FILES} only: how many such files there are in all; 0 otherwise

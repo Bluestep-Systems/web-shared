@@ -19,8 +19,8 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The 6.51.0 self sign-up shapes (CU-1k5g91bvd81). Every fixture is fictional. */
-@DisplayName("6.51.0 sign-up shapes")
+/** The 6.56.0 self sign-up shapes (CU-1k5g91bvd81). Every fixture is fictional. */
+@DisplayName("6.56.0 sign-up shapes")
 class SignUpWireTest {
 
 	private static final ObjectMapper JSON = JsonMapper.builder()

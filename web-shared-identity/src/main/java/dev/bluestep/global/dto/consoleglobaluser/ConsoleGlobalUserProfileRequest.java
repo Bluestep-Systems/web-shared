@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 
 /**
  * The Console's correction of another account's names, username and address (from 6.46.0, CU-1k5g91buy2y): the body
- * of {@code PUT /console-global-users/{classid}/{seqnum}/profile}. The acting fleet super rides in
+ * of {@code PUT /console-global-users/{classid}/{seqnum}/profile}. The acting true-super rides in
  * {@code B6P-Acting-Global-User} ({@code MyAccountHeaders.ACTING_GLOBAL_USER_HEADER}) and their step-up ticket in
  * {@code B6P-Step-Up-Ticket} ({@code StepUpHeaders.STEP_UP_TICKET_HEADER}), never in the body. The answer is the
  * account's {@link ConsoleGlobalUserDetail} as it now stands.
@@ -25,7 +25,7 @@ import jakarta.validation.constraints.Size;
  * address and the new one are told, every live reset code ends, and the acting super then gets the holder in with
  * {@link ConsoleGlobalUserPasswordResetRequest#confirmsEmail}. A new username is told to the account's address.</p>
  *
- * <p>Another fleet super's profile needs ENDORSE on the acting account
+ * <p>Another true-super's profile needs ENDORSE on the acting account
  * ({@link ConsoleGlobalUserWriteRefusal.Reason#ENDORSE_REQUIRED}), as a reset to one does: changing a super's address
  * and then sending it a reset would take the account over. An account an invitation made and is waiting to have
  * confirmed is refused ({@link ConsoleGlobalUserWriteRefusal.Reason#AWAITING_INVITE_CONFIRMATION}): the invitation

@@ -1,14 +1,27 @@
 package dev.bluestep.global.dto.consoleglobaluser;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+
 /**
  * What kind of account a global user is, as the Console's directory filters it (from 6.17.0): decided from two
  * facts of the record alone, whether it is a super and whether it names a reseller. The one rule, so the filter
  * web-global evaluates and the {@code resellerRestricted} flag the gateway derives cannot disagree.
+ *
+ * <h2>The wire name of {@link #TRUE_SUPER} (6.51.0, the true-super rename)</h2>
+ *
+ * <p>Before 6.51.0 this kind was named {@code FLEET_SUPER}. 6.51.0 and 6.52.0 wrote that name and read both; from
+ * 6.54.0 {@link #wire()} writes {@code TRUE_SUPER}, and from 6.55.0 {@link #fromWire(String)} reads only the
+ * constants' names, so the old name is refused (no peer writes it any more).</p>
+ *
+ * <p>Code that puts a kind in a value a peer reads (a REST body, the directory's {@code kind} query parameter,
+ * web-global's queued mail parameters) uses {@link #wire()} and {@link #fromWire(String)}; {@link #valueOf(String)}
+ * would refuse the old name an older peer still sends.</p>
  */
 public enum GlobalUserKind {
 
-	/** A super with no reseller key: sees the whole fleet. */
-	FLEET_SUPER,
+	/** A super with no reseller key (a true-super): sees the whole fleet. */
+	TRUE_SUPER,
 
 	/** A super whose reseller key is set (named or not): restricted to that reseller. */
 	RESELLER_SUPER,
@@ -26,6 +39,33 @@ public enum GlobalUserKind {
 		if (!superUser) {
 			return USER;
 		}
-		return hasReseller ? RESELLER_SUPER : FLEET_SUPER;
+		return hasReseller ? RESELLER_SUPER : TRUE_SUPER;
+	}
+
+	/**
+	 * The name this kind is written with: the constant's name, {@code TRUE_SUPER} included (from 6.54.0).
+	 *
+	 * @return the wire name
+	 */
+	@JsonValue
+	public String wire() {
+		return name();
+	}
+
+	/**
+	 * The kind a wire name names: a constant's exact name.
+	 *
+	 * @param name the wire name
+	 * @return the kind
+	 * @throws IllegalArgumentException any other name, case and spaces included
+	 */
+	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+	public static GlobalUserKind fromWire(String name) {
+		for (GlobalUserKind kind : values()) {
+			if (kind.name().equals(name)) {
+				return kind;
+			}
+		}
+		throw new IllegalArgumentException("no global-user kind is named " + name);
 	}
 }

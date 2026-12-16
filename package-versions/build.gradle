@@ -1,0 +1,22 @@
+plugins {
+    // The repository's library conventions (build-logic/src/main/groovy/bluestep.library.gradle). Released by a
+    // `package-versions-<version>` tag.
+    id 'bluestep.library'
+}
+
+// This artifact's own version line (see settings.gradle).
+//
+// 1.0.0 (CU-1k5g91bvy8c, R-169): SemVer and VersionReq, moved unchanged in behaviour from web's
+// myassn.schemaapply.pkg (web b2cc9d16b1), where web-global's gateway kept a "keep in step" copy. Public API is what
+// the two consumers call: SemVer (parse, ofTag, tag, isPrerelease, ordering, TAG_PREFIX) and VersionReq (parse,
+// matches, text).
+version = '1.0.0'
+
+dependencies {
+    // NO runtime dependencies. The annotations are compileOnly, as in deadline-http: a consumer running NullAway has
+    // jspecify on its own classpath.
+    compileOnly 'org.jspecify:jspecify:1.0.1'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

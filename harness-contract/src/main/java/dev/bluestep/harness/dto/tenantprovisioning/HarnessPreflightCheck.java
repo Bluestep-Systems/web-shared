@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param code       the check; UNKNOWN only as a reader's binding of a newer one
  * @param verdict    its verdict; UNKNOWN only as a reader's binding of a newer one
- * @param message    the verdict as one line of plain text for a fleet super ({@link HarnessProvisioningRefusal#SENTENCE})
+ * @param message    the verdict as one line of plain text for a true-super ({@link HarnessProvisioningRefusal#SENTENCE})
  * @param files      {@code LARGE_FILES} only: the largest files the copy carries across databases, largest first, at
  *                   most {@value #MAX_FILES}, each a file's name as plain text; empty for every other check
  * @param filesTotal {@code LARGE_FILES} only: how many such files there are in all, at least {@code files}' size; 0 for

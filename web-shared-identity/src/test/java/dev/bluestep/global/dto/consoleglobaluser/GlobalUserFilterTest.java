@@ -54,9 +54,9 @@ class GlobalUserFilterTest {
 	}
 
 	@Test
-	@DisplayName("a super with no reseller key is a fleet super, with one a reseller super, and a non-super a user")
+	@DisplayName("a super with no reseller key is a true-super, with one a reseller super, and a non-super a user")
 	void kind() {
-		assertEquals(GlobalUserKind.FLEET_SUPER, GlobalUserKind.of(true, false));
+		assertEquals(GlobalUserKind.TRUE_SUPER, GlobalUserKind.of(true, false));
 		assertEquals(GlobalUserKind.RESELLER_SUPER, GlobalUserKind.of(true, true));
 		assertEquals(GlobalUserKind.USER, GlobalUserKind.of(false, false));
 		assertEquals(GlobalUserKind.USER, GlobalUserKind.of(false, true));
@@ -78,7 +78,7 @@ class GlobalUserFilterTest {
 		Set<GlobalUserKind> kinds = new java.util.HashSet<>(Set.of(GlobalUserKind.USER));
 		GlobalUserFilter filter = new GlobalUserFilter(kinds, null, false, null, false,
 				null, false);
-		kinds.add(GlobalUserKind.FLEET_SUPER);
+		kinds.add(GlobalUserKind.TRUE_SUPER);
 		assertEquals(Set.of(GlobalUserKind.USER), filter.kind());
 	}
 }

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * The Console's delete of one global user (from 6.51.0, CU-1k5g91bvd81): the body of
+ * The Console's delete of one global user (from 6.56.0, CU-1k5g91bvd81): the body of
  * {@code POST /console-global-users/{classid}/{seqnum}/deletion}. The acting true super rides in
  * {@code B6P-Acting-Global-User} ({@code MyAccountHeaders.ACTING_GLOBAL_USER_HEADER}) and their step-up ticket in
  * {@code B6P-Step-Up-Ticket} ({@code StepUpHeaders.STEP_UP_TICKET_HEADER}), never in the body. {@code 204} when the

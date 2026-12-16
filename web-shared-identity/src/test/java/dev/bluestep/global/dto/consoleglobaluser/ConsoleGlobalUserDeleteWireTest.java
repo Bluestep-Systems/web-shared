@@ -11,8 +11,8 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The 6.51.0 Console delete shapes (CU-1k5g91bvd81). Every fixture is fictional. */
-@DisplayName("6.51.0 console delete shapes")
+/** The 6.56.0 Console delete shapes (CU-1k5g91bvd81). Every fixture is fictional. */
+@DisplayName("6.56.0 console delete shapes")
 class ConsoleGlobalUserDeleteWireTest {
 
 	private static final ObjectMapper JSON = JsonMapper.builder()

@@ -18,7 +18,7 @@ import jakarta.validation.constraints.Size;
  *
  * @param code  the phase, for a client to branch on: upper-case letters, digits and {@code _} ({@link #CODE_PATTERN});
  *              web names its engine's phases, so a client shows {@link #label} for one it does not know
- * @param label the phase in words for a fleet super, one line of plain text
+ * @param label the phase in words for a true-super, one line of plain text
  * @param index how many phases are done, 0 to {@code total}
  * @param total how many phases this kind of job has
  */

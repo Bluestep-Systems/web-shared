@@ -1,6 +1,6 @@
 /**
  * Wire shapes for the Console's fleet status (from 6.21.0): what each namespace's web said about itself when
- * web-global last asked, beside web-global's own record of the namespace, for the gateway's fleet supers.
+ * web-global last asked, beside web-global's own record of the namespace, for the gateway's true-supers.
  *
  * <ul>
  *   <li>{@link ConsoleFleetResponse} is the answer: when the round of checks started, and one

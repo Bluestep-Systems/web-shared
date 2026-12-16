@@ -114,7 +114,7 @@ class ConsoleGlobalUserEditWireTest {
 	void reasons() {
 		for (String name : new String[] {"INVALID_NAME", "INVALID_USERNAME", "INVALID_EMAIL", "USERNAME_TAKEN",
 				"EMAIL_TAKEN", "EMAIL_DOMAIN_REQUIRED", "RESELLER_INVALID", "RESELLER_NOT_FOUND",
-				"FLEET_SUPER_SIGN_IN_REQUIRED"}) {
+				"TRUE_SUPER_SIGN_IN_REQUIRED"}) {
 			ConsoleGlobalUserWriteRefusal refusal = JSON.readValue(
 					"{\"reason\":\"" + name + "\",\"message\":\"m\"}", ConsoleGlobalUserWriteRefusal.class);
 			assertEquals(name, refusal.reason().name());

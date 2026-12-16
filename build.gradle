@@ -1132,7 +1132,100 @@ bluestepLibrary {
 //     new routes answer them, so an older gateway never meets one.
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_46_0) with the gateway built on it, then bluestep-net.
-// 6.51.0 (number PROVISIONAL: the web-global hub assigns it; 6.47.0 to 6.50.0 are web-global's) is self sign-up by
+// 6.51.0 (number PROVISIONAL: the web-global hub assigns it; 6.47.0 to 6.50.0 are web-global's contract tags alone, cut
+// without a web-shared release) renames the fleet-super names this library owns to true-super (CU-1k5g91bvqm1, the
+// true-super rename's Phase 4; ruling 2026-12-11: "fleet super" is now "true-super" everywhere). SOURCE-INCOMPATIBLE,
+// WIRE-COMPATIBLE: every name below is still WRITTEN as before, since a peer before 6.51.0 binds only the old one and
+// web-global and the gateway roll out separately; each is READ by both names.
+//   * GlobalUserKind.FLEET_SUPER is TRUE_SUPER. In every value a peer before 6.51.0 reads (REST bodies, the
+//     directory's kind query parameter, web-global's queued mail parameters), wire() writes "FLEET_SUPER"
+//     (LEGACY_TRUE_SUPER) and fromWire(String), the @JsonCreator, reads "FLEET_SUPER" or "TRUE_SUPER"; any other name
+//     is refused, as before. NOTE: name() now answers "TRUE_SUPER" for the true-super, so a caller that used name() or
+//     valueOf() for such a value uses wire() and fromWire() instead. A column only web-global reads (its
+//     global_user_invite.kind) is web-global's to switch, separately (its changeset 066).
+//   * Access.FleetSupers is Access.TrueSupers and Access.FLEET_SUPERS is Access.TRUE_SUPERS. Written
+//     {"kind":"fleet-supers"} (LEGACY_TRUE_SUPERS_KIND) and read as that or {"kind":"true-supers"} (TRUE_SUPERS_KIND),
+//     each exactly, with no other member; any other near miss stays Unknown. web-global stores the kind as written
+//     (its CHECK admits only "fleet-supers"), and b6p-core and b6p-cli match "fleet-supers" exactly, so the written
+//     spelling waits for them. Access$TrueSupers replaces Access$FleetSupers in config/class-set/new-in-6.6.0.txt.
+//   * GlobalUserInviteRefusal.Reason.FLEET_SUPER_SSO_UNCONFIGURED is TRUE_SUPER_SSO_UNCONFIGURED, and
+//     ConsoleGlobalUserWriteRefusal.Reason.FLEET_SUPER_SIGN_IN_REQUIRED is TRUE_SUPER_SIGN_IN_REQUIRED. Each enum gains
+//     wire() (@JsonValue, the old name for the renamed reason) and its fromWire reads both; anything else is UNKNOWN,
+//     as before.
+//   * Prose: "fleet super" is "true-super" in the javadoc, harness-contract's and package-rollout-signing's included
+//     (javadoc only: each records it in its own version comment and needs no release for it).
+// A MINOR, as 6.26.0's source-incompatible change was: web-global (app and gateway) is the only Java consumer, and it
+// moves with this release. RELEASE ORDER: this artifact, then web-global (V6_51_0) with the gateway built on it. A
+// LATER release writes the new names (TRUE_SUPER, the two reasons) once no web-global or gateway before 6.51.0 serves;
+// "true-supers" waits as well for b6p-core and b6p-cli to read it and for web-global's CHECK to admit it.
+// 6.52.0 (number PROVISIONAL: the web-global hub assigns it; web-global's contract tag of the same number) lets the
+// Console add custom endorsement tokens (CU-1k5g91bvrw4, umbrella CU-1k5g91bvrw3; ruling 2026-12-15: "anything without
+// whitespace", ENDORSE holders only; "Refuse invisible + NFC"). ADDITIVE, source- and wire-compatible:
+//   * ConsoleGlobalUserEndorsementsRequest gains addUnrecognized (absent, null or empty adds none, and an empty one is
+//     left off the wire, so a request that adds nothing is byte-for-byte the 6.20.0 body), MAX_ADDED (100),
+//     MAX_TOKEN_LENGTH (50 code points) and customTokenRefusal(String), the one token rule web-global and the gateway
+//     both apply: no whitespace or invisible characters, NFC, 1 to 50 code points, never exactly a catalog id.
+//     Invisible includes Unicode's Default_Ignorable_Code_Point set (15.1.0), the Hangul fillers, U+2800 BRAILLE
+//     PATTERN BLANK and a leading combining mark (ruling 2026-12-15, "Fix before merge"). The three-argument
+//     constructor stays (adds none).
+//   * ConsoleGlobalUserWriteRefusal.Reason gains three reasons, sent only for a request that adds (which only a 6.52.0
+//     sender makes); an older reader binds them UNKNOWN:
+//       - INVALID_CUSTOM_ENDORSEMENT, 422: a token the rule refuses.
+//       - CUSTOM_ENDORSEMENT_IS_CATALOG, 422: a token exactly a catalog id.
+//       - CONTRADICTORY_ENDORSEMENTS, 409: a stored token both added and left out of an explicit keep list (ruling
+//         2026-12-15).
+//     ENDORSE_REQUIRED also answers an add by an actor without ENDORSE (a grant right never covers a custom token).
+//   * No new class, so config/class-set is unchanged.
+//   * Catalog window: a web-global on an older web-shared than web's accepts an id catalogued since as a custom token;
+//     ship web-global promptly after any catalog addition.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_52_0) with the gateway built on it, then bluestep-net. A
+// web-global before 6.52.0 ignores addUnrecognized, so the gateway sends a non-empty one only when it negotiates 6.52.0.
+// 6.54.0 (number assigned by the web-global hub, 2026-12-16: web-global's contract tag of the same number; 6.53.0 is web-global's package-rollout tag, with no web-shared release) WRITES the
+// true-super names 6.51.0 began reading (CU-1k5g91bvqp1, the true-super rename after Phase 4). WIRE-CHANGING for the
+// writer, compatible for every reader that runs: no web-global or gateway before 6.51.0 serves anywhere (checked
+// 2026-12-15: dev, ut and az all on 26.12.15.04, web-shared 6.52.0), and every release from 6.51.0 reads both names.
+//   * GlobalUserKind.wire() (@JsonValue) writes "TRUE_SUPER" for TRUE_SUPER; fromWire still reads "FLEET_SUPER"
+//     (LEGACY_TRUE_SUPER) as well, since a peer on 6.51.0 or 6.52.0 may write it while this release rolls out.
+//   * GlobalUserInviteRefusal.Reason.wire() writes "TRUE_SUPER_SSO_UNCONFIGURED" and
+//     ConsoleGlobalUserWriteRefusal.Reason.wire() writes "TRUE_SUPER_SIGN_IN_REQUIRED"; each fromWire still reads the
+//     old name (the LEGACY_ constants).
+//   * Access is unchanged: {"kind":"fleet-supers"} is still written, since b6p-core, b6p-cli and web-global's CHECK
+//     (changeset 047) know only that spelling (CU-1k5g91bvqp2).
+//   * No new class, so config/class-set is unchanged.
+// A MINOR (a written value changes). RELEASE ORDER: this artifact, then web-global (V6_53_0) with the gateway built on
+// it. A later release may stop reading the old names.
+// 6.55.0 (number assigned by the WEB-GLOBAL ARBITER, 2026-12-16) makes a grant right imply the endorsement it covers
+// (CU-1k5g91bvu64; ruling 2026-12-15: "Can grant" requires holding the endorsement, resolved as the grant right implying it, so an account that held the right alone keeps working and
+// nothing stored changes). Rulings 2026-12-15, after review: the right opens the gate ONLY on a super user's account,
+// a true-super or a reseller super, read from the account's record (web: User.isGlobalAdmin(); never from the
+// subject's class: a tenant user elevated to run formulas as super gets nothing). Whoever may give an endorsement
+// through a grant right may use it; a global non-super or a tenant user gets nothing from a grant right. impliedBy()
+// cannot carry that condition, so the javadoc and the descriptions state it, and a reader (the Console) shows the
+// endorsement as held through a grant right only for a super user's account. ADDITIVE, source- and wire-compatible:
+//   * PlatformEndorsement.impliedBy(): ENDPOINT gains GRANT_ENDPOINT (beside ENGINEER), GIT_GENERAL gains
+//     GRANT_GIT_GENERAL and KNOWLEDGE_BASE gains GRANT_KNOWLEDGE_BASE. Each GRANT_ description ends "Also opens the
+//     <endorsement> gate on a super user's account."; the javadoc no longer calls an implication a hint (a reader may
+//     show it as held, a grant right's only for a super user).
+//   * No new class and no new wire member, so config/class-set is unchanged. The gateway's endorsementCatalog serves
+//     impliedBy as it stands, so a web-global built on this release lists the rights there; the Console shows the lock
+//     only once it does.
+// A MINOR (a behaviour of the catalog, not a fix). RELEASE ORDER: web's EndorsementGate opens the three gates for the
+// rights (it is the gate; this artifact only describes it), and this artifact, then web-global (TokenGitGeneralGate,
+// the gateway built on it), then bluestep-net. A catalog that lists an implication before web's gate honours it would
+// claim access the gate does not give, so release this no earlier than web's gate change is deployed or ready to be (web#2185, merged 2026-12-16 as 2f46868a).
+// 6.55.0 ALSO STOPS READING the old true-super names (CU-1k5g91bvu2j), released together with the grant change above in
+// one release (Brendan, 2026-12-16). WIRE-CHANGING for the reader: every web-global and gateway on dev, ut and az runs
+// 26.12.16.03 (contract 6.54.0, web-shared 6.54.0), which writes only the new names, and no web ring uses
+// GlobalUserKind or the refusal types.
+//   * GlobalUserKind.fromWire no longer reads "FLEET_SUPER": an old kind is refused (IllegalArgumentException, a
+//     DatabindException from the @JsonCreator). The LEGACY_TRUE_SUPER constant is gone.
+//   * GlobalUserInviteRefusal.Reason.fromWire and ConsoleGlobalUserWriteRefusal.Reason.fromWire no longer read
+//     "FLEET_SUPER_SSO_UNCONFIGURED" / "FLEET_SUPER_SIGN_IN_REQUIRED": an old reason reads UNKNOWN. The LEGACY_
+//     constants are gone.
+//   * Access is unchanged ({"kind":"fleet-supers"}, CU-1k5g91bvqp2). No new class, so config/class-set is unchanged.
+// A MINOR (a read narrows, source-incompatible for code naming the removed constants). RELEASE ORDER: this artifact,
+// then web-global on it, then the gateway.
+// 6.56.0 (number PROVISIONAL: the web-global hub assigns it at merge; 6.55.0 is the last released) is self sign-up by
 // email, and the delete that undoes a test sign-up (CU-1k5g91bvd81). ADDITIVE, source- and wire-compatible:
 //   * dto.signup, new package: SignUpStartRequest (email) and SignUpStarted (expiresAt), the body and the 202 of
 //     POST /sign-ups/requests; SignUpCompletionRequest (email, code, username, firstName, lastName, password) and
@@ -1144,7 +1237,7 @@ bluestepLibrary {
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (its next contract tag) with the gateway built on it, then
 // bluestep-net.
-version = '6.51.0'
+version = '6.56.0'
 
 repositories {
     mavenLocal()

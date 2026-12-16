@@ -22,7 +22,7 @@ import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
  * @param username            the login name; the column is nullable
  * @param email               the account's e-mail address
  * @param emailValidated      whether that address has been confirmed
- * @param superUser           the {@code super} column: set for fleet supers and reseller supers alike, so
+ * @param superUser           the {@code super} column: set for true-supers and reseller supers alike, so
  *                            {@link #reseller} says which
  * @param reseller            the reseller the account is restricted to; absent for one that is not
  * @param disabled            whether the account is turned off

@@ -95,13 +95,35 @@ class PlatformEndorsementTest {
 	}
 
 	@Test
+	@DisplayName("a grant right implies the endorsement it covers, and nothing else, and says so")
+	void grantRightImpliesItsEndorsement() {
+		for (PlatformEndorsement endorsement : PlatformEndorsement.values()) {
+			endorsement.optGrantRight().ifPresent(right -> {
+				assertTrue(endorsement.impliedBy().contains(right), endorsement + " is implied by " + right);
+				assertTrue(right.description()
+						.endsWith(" Also opens the " + endorsement.label() + " gate on a super user's account."),
+						right + " says which gate it opens, and on whose account");
+			});
+			for (PlatformEndorsement implier : endorsement.impliedBy()) {
+				if (implier.id().startsWith("GRANT_")) {
+					assertEquals(Optional.of(implier), endorsement.optGrantRight(),
+							implier + " implies only the endorsement it grants");
+				}
+			}
+		}
+	}
+
+	@Test
 	@DisplayName("implications are the monolith's gates, in catalog order, and never self-referential")
 	void impliedBy() {
 		assertEquals(List.of(), PlatformEndorsement.ENGINEER.impliedBy());
 		assertEquals(List.of(PlatformEndorsement.ENGINEER), PlatformEndorsement.UBERTECH.impliedBy());
 		assertEquals(List.of(PlatformEndorsement.ENGINEER, PlatformEndorsement.UBERTECH),
 				PlatformEndorsement.TECH.impliedBy());
-		assertEquals(List.of(PlatformEndorsement.ENGINEER), PlatformEndorsement.ENDPOINT.impliedBy());
+		assertEquals(List.of(PlatformEndorsement.ENGINEER, PlatformEndorsement.GRANT_ENDPOINT),
+				PlatformEndorsement.ENDPOINT.impliedBy());
+		assertEquals(List.of(PlatformEndorsement.GRANT_GIT_GENERAL), PlatformEndorsement.GIT_GENERAL.impliedBy());
+		assertEquals(List.of(PlatformEndorsement.GRANT_KNOWLEDGE_BASE), PlatformEndorsement.KNOWLEDGE_BASE.impliedBy());
 		assertEquals(List.of(PlatformEndorsement.ENGINEER, PlatformEndorsement.UBERTECH, PlatformEndorsement.TECH,
 				PlatformEndorsement.ENDORSE), PlatformEndorsement.GLOBALUSERS.impliedBy());
 		for (PlatformEndorsement endorsement : PlatformEndorsement.values()) {

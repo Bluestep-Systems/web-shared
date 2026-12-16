@@ -98,8 +98,8 @@ dev/bluestep/global/dto/globaluserinvite/package-info.class
 dev/bluestep/global/dto/selftoken/SelfTokenRefreshable.class
 dev/bluestep/global/dto/selftoken/SelfTokenRefreshableRequest.class
 dev/bluestep/global/dto/selftoken/SelfTokenRotateRequest.class
-# 6.26.0 (CU-1k5g91btrqk): internal knowledge-base access kinds
-dev/bluestep/global/dto/knowledgebase/Access$FleetSupers.class
+# 6.26.0 (CU-1k5g91btrqk): internal knowledge-base access kinds (the first renamed by 6.51.0, CU-1k5g91bvqm1)
+dev/bluestep/global/dto/knowledgebase/Access$TrueSupers.class
 dev/bluestep/global/dto/knowledgebase/Access$Supers.class
 # 6.28.0 (CU-1k5g91btrnp): tenant users' platform tokens and the tenant-host scopes
 dev/bluestep/global/dto/accesstoken/TenantHostTokenResponse.class
@@ -227,7 +227,7 @@ dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserPasswordResetRequest.
 # 6.46.0 (CU-1k5g91buy2y): the Console corrects another account's profile and changes its kind
 dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserProfileRequest.class
 dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserKindRequest.class
-# 6.51.0 (CU-1k5g91bvd81): self sign-up by email, and the delete that undoes a test sign-up
+# 6.56.0 (CU-1k5g91bvd81): self sign-up by email, and the delete that undoes a test sign-up
 dev/bluestep/global/dto/signup/package-info.class
 dev/bluestep/global/dto/signup/SignUpStartRequest.class
 dev/bluestep/global/dto/signup/SignUpStarted.class

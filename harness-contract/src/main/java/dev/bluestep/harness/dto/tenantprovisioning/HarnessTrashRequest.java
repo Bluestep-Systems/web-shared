@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
  * {@code TRASHED}. The job is the path's, never the body's. web refuses a job that is running with a heartbeat younger
  * than 15 minutes ({@code JOB_RUNNING}) or whose tenant is live ({@code JOB_FINALIZED}).
  *
- * @param actingUser the fleet super who asked, for web's audit
+ * @param actingUser the true-super who asked, for web's audit
  */
 public record HarnessTrashRequest(@NotNull @Valid HarnessActingUser actingUser) {
 

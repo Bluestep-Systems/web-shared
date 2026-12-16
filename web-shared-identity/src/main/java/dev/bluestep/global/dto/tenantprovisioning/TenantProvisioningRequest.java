@@ -20,9 +20,9 @@ import jakarta.validation.constraints.Size;
 
 /**
  * {@code POST /tenant-provisioning/requests} (6.38.0, 201): create a tenant from the template (no {@link #source}), or
- * copy one whole ({@link #unitSeqnums} empty, or naming every unit of the source) or by units. The acting fleet super
+ * copy one whole ({@link #unitSeqnums} empty, or naming every unit of the source) or by units. The acting true-super
  * and their step-up ticket ride in headers. Answers the {@link TenantProvisioningJob}; a repeated
- * {@link #idempotencyKey} from the same fleet super with the same request answers the first job, with a different one
+ * {@link #idempotencyKey} from the same true-super with the same request answers the first job, with a different one
  * {@code IDEMPOTENCY_KEY_REUSED}.
  *
  * <p>No password: the tenant's bootstrap administrator is a locked account no one signs in to, and the person who

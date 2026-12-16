@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
  * link to an address the Console names. web-global keeps only the secret's hash, so the Console hands back the secret it
  * was just given ({@link GlobalUserInviteCreated}); web-global sends nothing unless it is this invitation's. The address
  * may be the bound one or any other: sending elsewhere moves no binding, and the invitee must still prove the bound
- * address. The acting fleet super and their step-up ticket ride in headers.
+ * address. The acting true-super and their step-up ticket ride in headers.
  *
  * @param secret the link's secret, as {@link GlobalUserInviteCreated#secret()} answered it
  * @param email  where to mail the link

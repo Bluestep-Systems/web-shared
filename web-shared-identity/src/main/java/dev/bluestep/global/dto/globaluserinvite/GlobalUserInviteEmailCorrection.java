@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
  * {@code POST /console-global-user-invites/{id}/email} (6.30.0, CU-1k5g91btxjk): a new bound address. web-global
  * replaces the link's secret (the old link opens nothing; the answer is {@link GlobalUserInviteCreated}, the new secret
  * once), resets the email proof and drops any single sign-on ticket or identity it held. The phone proof stays. The
- * acting fleet super and their step-up ticket ride in headers.
+ * acting true-super and their step-up ticket ride in headers.
  *
  * @param email the new address
  */

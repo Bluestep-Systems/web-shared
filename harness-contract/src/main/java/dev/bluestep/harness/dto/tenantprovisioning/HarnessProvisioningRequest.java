@@ -32,9 +32,9 @@ import jakarta.validation.constraints.Size;
  *
  * @param requestId              web-global's request id, a lowercase UUID; web makes it the job's id
  * @param kind                   what to make; never UNKNOWN in a request
- * @param actingUser             the fleet super who asked, for web's audit; not resolved to an account (the tenant does
+ * @param actingUser             the true-super who asked, for web's audit; not resolved to an account (the tenant does
  *                               not exist yet), and the job runs as a server subject over the new tenant
- * @param actingUserName         that fleet super's name, for the "created by" line of web's support mail
+ * @param actingUserName         that true-super's name, for the "created by" line of web's support mail
  * @param tenant                 the new tenant's id, {@code U<number>}: the key web-global reserved
  * @param source                 at most one element: the tenant copied from; empty for {@code TEMPLATE}
  * @param unitSeqnums            {@code SELECTIVE_COPY} only: the source's units to keep, distinct, at most

@@ -24,12 +24,12 @@ import dev.bluestep.global.dto.consoleglobaluser.GlobalUserKind;
  * @param invitedBy                 the inviting account's name
  * @param expiresAt                 when the link stops working; absent for one that never does (6.23.0 only)
  * @param emailHint                 6.30.0: the bound address, masked: {@code b***@example.com}
- * @param phoneHint                 6.30.0: the bound phone, masked: {@code (•••) •••-1234}; absent for a fleet super
- * @param needsPhone                6.30.0: whether the invitation needs a phone proof (not for a fleet super)
+ * @param phoneHint                 6.30.0: the bound phone, masked: {@code (•••) •••-1234}; absent for a true-super
+ * @param needsPhone                6.30.0: whether the invitation needs a phone proof (not for a true-super)
  * @param requiredSignIn            6.30.0: the single sign-on the email proof insists on, from the policy stamped at
  *                                  create; absent when any provider's verified address will do
  * @param mailedCodeOffered         6.30.0: whether the mailed-code email proof is offered (false while the mail relay
- *                                  is off, and always for a fleet super)
+ *                                  is off, and always for a true-super)
  * @param emailProven               6.30.0: whether the email is proven
  * @param phoneProven               6.30.0: whether the phone is proven
  * @param status                    6.30.0: where the invitation stands

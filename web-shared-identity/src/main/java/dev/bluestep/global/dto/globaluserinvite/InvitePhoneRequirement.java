@@ -19,7 +19,7 @@ public enum InvitePhoneRequirement {
 	 */
 	NOT_COLLECTED,
 
-	/** Never a phone for this kind (a fleet super's: single sign-on with BlueStep's own tenant instead). */
+	/** Never a phone for this kind (a true-super's: single sign-on with BlueStep's own tenant instead). */
 	REFUSED,
 
 	/** A requirement this reader's contract does not know. Never sent by web-global. */
