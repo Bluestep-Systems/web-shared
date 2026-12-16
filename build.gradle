@@ -1230,7 +1230,9 @@ bluestepLibrary {
 //   * dto.signup, new package: SignUpStartRequest (email) and SignUpStarted (expiresAt), the body and the 202 of
 //     POST /sign-ups/requests; SignUpCompletionRequest (email, code, username, firstName, lastName, password) and
 //     SignUpCompleted (user), the body and the 200 of POST /sign-ups/completions; SignUpRefusal (reason with its
-//     status; an unknown value binds UNKNOWN). Only the gateway's key reaches either route.
+//     status; an unknown value binds UNKNOWN; RATE_LIMITED, 429 with retryAfterSeconds, is the fleet's start
+//     ceiling). Only the gateway's key reaches either route. SignUpAddresses.normal, the one normal form of an
+//     address (strip, NFC, lower-case ROOT), shared by web-global's InviteEmails and the gateway's sign-up lockout.
 //   * dto.consoleglobaluser: ConsoleGlobalUserDeleteRequest (expectedVersion), new, the body of
 //     POST /console-global-users/{classid}/{seqnum}/deletion; ConsoleGlobalUserWriteRefusal.Reason gains NOT_REMOVABLE
 //     (forward-bound: an older gateway reads it UNKNOWN, and only the new route answers it).

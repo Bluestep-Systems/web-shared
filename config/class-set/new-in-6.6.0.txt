@@ -235,4 +235,5 @@ dev/bluestep/global/dto/signup/SignUpCompletionRequest.class
 dev/bluestep/global/dto/signup/SignUpCompleted.class
 dev/bluestep/global/dto/signup/SignUpRefusal.class
 dev/bluestep/global/dto/signup/SignUpRefusal$Reason.class
+dev/bluestep/global/dto/signup/SignUpAddresses.class
 dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserDeleteRequest.class

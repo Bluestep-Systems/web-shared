@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  *
  * @param reason            what stands in the way
  * @param message           a sentence for the person, naming no account and no address
- * @param retryAfterSeconds how long until a retry can succeed ({@code HASHING_BUSY})
+ * @param retryAfterSeconds how long until a retry can succeed ({@code HASHING_BUSY}, {@code RATE_LIMITED})
  * @param minLength         the shortest password allowed ({@code PASSWORD_TOO_SHORT})
  */
 public record SignUpRefusal(Reason reason, String message,
@@ -71,6 +71,12 @@ public record SignUpRefusal(Reason reason, String message,
 		USERNAME_TAKEN(409),
 		/** 429: web-global's password hashing is saturated; the code is not spent ({@link #retryAfterSeconds}). */
 		HASHING_BUSY(429),
+		/**
+		 * 429, a start only: too many sign-ups were started across web-global's replicas in the last minutes, or the
+		 * replica's mail queue is full ({@link #retryAfterSeconds}). Decided before the address is looked at, so every
+		 * address is answered alike. Nothing is mailed. An older consumer binds it {@link #UNKNOWN}.
+		 */
+		RATE_LIMITED(429),
 		/** 503: sign-up is switched off, or the relay or the code key is not in place. */
 		SIGN_UP_UNAVAILABLE(503),
 		/** A reason this consumer's contract does not know. Never sent by the app. */

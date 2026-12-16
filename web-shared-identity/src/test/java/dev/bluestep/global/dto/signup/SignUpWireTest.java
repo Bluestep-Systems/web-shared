@@ -108,6 +108,10 @@ class SignUpWireTest {
 		SignUpRefusal busy = new SignUpRefusal(SignUpRefusal.Reason.HASHING_BUSY, "Busy.", 2L, null);
 		assertEquals(2L, busy.optRetryAfterSeconds().getAsLong());
 		assertEquals(429, busy.reason().status());
+		SignUpRefusal limited = new SignUpRefusal(SignUpRefusal.Reason.RATE_LIMITED, "Later.", 60L, null);
+		assertEquals("{\"reason\":\"RATE_LIMITED\",\"message\":\"Later.\",\"retryAfterSeconds\":60}",
+				JSON.writeValueAsString(limited));
+		assertEquals(429, limited.reason().status());
 		assertEquals(409, SignUpRefusal.Reason.USERNAME_TAKEN.status());
 		assertEquals(503, SignUpRefusal.Reason.SIGN_UP_UNAVAILABLE.status());
 		for (SignUpRefusal.Reason reason : new SignUpRefusal.Reason[] {SignUpRefusal.Reason.EMAIL_INVALID,
@@ -120,5 +124,14 @@ class SignUpWireTest {
 		assertEquals(SignUpRefusal.Reason.UNKNOWN, SignUpRefusal.Reason.fromWire("CODE_LOCKED"));
 		assertEquals(SignUpRefusal.Reason.UNKNOWN,
 				JSON.readValue("{\"reason\":\"LATER\",\"message\":\"\"}", SignUpRefusal.class).reason());
+	}
+
+	@Test
+	@DisplayName("an address's normal form: stripped, NFC, lower-cased; a Kelvin sign and any case are one address")
+	void normalForm() {
+		assertEquals("kelvin@example.test", SignUpAddresses.normal("  KELVIN@Example.TEST "));
+		assertEquals("kelvin@example.test", SignUpAddresses.normal("\u212Aelvin@example.test"));
+		assertEquals(SignUpAddresses.normal("Jos\u00E9@example.test"), SignUpAddresses.normal("JOSE\u0301@example.test"));
+		assertEquals("i@example.test", SignUpAddresses.normal("I@example.test"), "ROOT, never a Turkish dotless i");
 	}
 }

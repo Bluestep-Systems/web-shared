@@ -8,7 +8,9 @@
  *       address is, as long as it is shaped like one. An address no account holds confirmed is mailed a code; one an
  *       enabled account holds confirmed is mailed "you already have an account" in its place; one only a turned-off
  *       account holds, or one whose mails for now are used up, is mailed nothing. The work happens after the answer, so
- *       its timing says nothing either.</li>
+ *       its timing says nothing either. Past web-global's fleet-wide ceiling on starts, every address alike is
+ *       {@code 429} {@link SignUpRefusal.Reason#RATE_LIMITED} with a retry-after, decided before the address is looked
+ *       at.</li>
  *   <li>{@code POST /sign-ups/completions} ({@link SignUpCompletionRequest}): {@code 200} {@link SignUpCompleted}, the
  *       account made, its password stored one way, the code spent; or a {@link SignUpRefusal}. No code asked for, a
  *       wrong one, and an address that has an account all answer alike ({@code CODE_INVALID}).</li>
