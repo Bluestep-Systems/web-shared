@@ -24,13 +24,21 @@ import java.util.stream.Stream;
  * groups, then as the Console lists each group. A reader that shows a held set shows it in this order; a later release
  * adds an id at the end of its group and never reorders.</p>
  *
- * <p><b>Implications are hints.</b> {@link #impliedBy()} names the endorsements that also open this one's gate in the
- * monolith ({@code EndorsementGate}: {@code CUSTOM_TECH} grants to ENGINEER, UBERTECH or TECH). Each id is still
- * stored, and granted, on its own.</p>
+ * <p><b>Implications are gates.</b> {@link #impliedBy()} names the endorsements that also open this one's gate in the
+ * monolith ({@code EndorsementGate}: {@code CUSTOM_TECH} grants to ENGINEER, UBERTECH or TECH), and from 6.55.0 the
+ * grant right for it. A reader may show an implied endorsement as held, since its holder passes the gate, with one
+ * condition: <b>a grant right's implication holds only on a super user's account</b>, a true-super or a reseller super,
+ * read from the account's record, so a reader shows the endorsement as held through a grant right only for a super
+ * user. Each id is still stored, and granted, on its own.</p>
  *
  * <p><b>The {@code GRANT_} ids are grant rights</b> (from 6.43.0, {@link #optGrantRight}): each lets its holder, a global user, give one other
  * endorsement to someone else and take it away, and nothing else: on a tenant's users, and, for a true-super in the
- * Console, on global users. No grant right grants another, so a holder cannot pass theirs on.</p>
+ * Console, on global users. No grant right grants another, so a holder cannot pass theirs on. From 6.55.0 a grant
+ * right also opens its endorsement's gate ({@link #impliedBy()}), only on a super user's account (a true-super or a
+ * reseller super, read from the account's record): whoever may give an endorsement through a grant right may use it.
+ * Its holder passes that gate whether or not the endorsement is stored, so a super user that held the right alone
+ * keeps working and nothing stored changes. A tenant user, a global user who is not a super user, or a tenant user
+ * elevated to run formulas as super gets nothing from a grant right.</p>
  *
  * <p>Labels and groups: U-PLAN §2.2 as Brendan approved it (2026-11-19); a marker with no drafted label is labelled
  * with its id. Descriptions follow the monolith's javadoc where it has one.</p>
@@ -60,13 +68,16 @@ public enum PlatformEndorsement {
 			"Temporary gate on the Console: a true-super reaches it only holding this, while the gateway requires it."),
 	GRANT_ENDPOINT("Grant Endpoints", EndorsementGroup.ADMINISTRATION,
 			"Adding the Endpoints endorsement to other users, or removing it, and no other endorsement. Covers tenant"
-					+ " users, and global users in the Console. Honoured on global identities only."),
+					+ " users, and global users in the Console. Honoured on global identities only. Also opens the"
+					+ " Endpoints gate on a super user's account."),
 	GRANT_GIT_GENERAL("Grant Tenant git repos", EndorsementGroup.ADMINISTRATION,
 			"Adding the Tenant git repos endorsement to other users, or removing it, and no other endorsement. Covers"
-					+ " tenant users, and global users in the Console. Honoured on global identities only."),
+					+ " tenant users, and global users in the Console. Honoured on global identities only. Also opens the"
+					+ " Tenant git repos gate on a super user's account."),
 	GRANT_KNOWLEDGE_BASE("Grant Tenant knowledge bases", EndorsementGroup.ADMINISTRATION,
 			"Adding the Tenant knowledge bases endorsement to other users, or removing it, and no other endorsement."
-					+ " Covers tenant users, and global users in the Console. Honoured on global identities only."),
+					+ " Covers tenant users, and global users in the Console. Honoured on global identities only. Also"
+					+ " opens the Tenant knowledge bases gate on a super user's account."),
 
 	AITOOLS("AI tools", EndorsementGroup.CAPABILITIES,
 			"The MCP transport, AI chat and the surfaces that advertise them. Honoured on global identities only."),
@@ -81,12 +92,13 @@ public enum PlatformEndorsement {
 			"Triaging a tenant's feedback: an item's status, type and external reference, and answering its reporter."
 					+ " Honoured on global identities only."),
 	KNOWLEDGE_BASE("Tenant knowledge bases", EndorsementGroup.CAPABILITIES,
-			"Managing a tenant's knowledge bases and pushing to their repos."),
+			"Managing a tenant's knowledge bases and pushing to their repos.", "GRANT_KNOWLEDGE_BASE"),
 	GIT_GENERAL("Tenant git repos", EndorsementGroup.CAPABILITIES,
-			"A tenant's general-purpose git repos (the /git/general proxy and git management), both directions."),
+			"A tenant's general-purpose git repos (the /git/general proxy and git management), both directions.",
+			"GRANT_GIT_GENERAL"),
 	GIT_FULL("Git full", EndorsementGroup.CAPABILITIES,
 			"Mounting a tenant's git repos from outside that tenant. Widens which organization, never which repos."),
-	ENDPOINT("Endpoints", EndorsementGroup.CAPABILITIES, "The Endpoints gate.", "ENGINEER"),
+	ENDPOINT("Endpoints", EndorsementGroup.CAPABILITIES, "The Endpoints gate.", "ENGINEER", "GRANT_ENDPOINT"),
 	TABLE_PARTITIONING("Table partitioning", EndorsementGroup.CAPABILITIES,
 			"Changing a form's partition configuration and running partition migrations."),
 	FORMHISTORY("Edit form history", EndorsementGroup.CAPABILITIES, "Editing a Relate form's change history."),
@@ -148,7 +160,12 @@ public enum PlatformEndorsement {
 		return description;
 	}
 
-	/** The endorsements that also open this one's gate, in catalog order; a hint, never a grant. */
+	/**
+	 * The endorsements that also open this one's gate, in catalog order: from 6.55.0 its grant right ({@link
+	 * #optGrantRight()}) among them, which opens it only on a super user's account (a true-super or a reseller super,
+	 * read from the account's record); a reader shows this one as held through a grant right only for a super user.
+	 * Each is stored on its own; holding one does not store this one.
+	 */
 	public List<PlatformEndorsement> impliedBy() {
 		return impliedByIds.stream().map(PlatformEndorsement::valueOf).sorted().toList();
 	}
@@ -156,7 +173,8 @@ public enum PlatformEndorsement {
 	/**
 	 * The grant right for this endorsement (6.43.1): the one whose holder may give this endorsement to someone else and
 	 * take it away, without holding {@link #ENDORSE}. Empty for an endorsement only ENDORSE may grant, which every grant
-	 * right is.
+	 * right is. From 6.55.0 the right is also in this endorsement's {@link #impliedBy()}, an implication that holds only
+	 * on a super user's account (a true-super or a reseller super, by the record).
 	 */
 	public Optional<PlatformEndorsement> optGrantRight() {
 		return Optional.ofNullable(GRANT_RIGHTS.get(this));

@@ -1194,7 +1194,26 @@ bluestepLibrary {
 //   * No new class, so config/class-set is unchanged.
 // A MINOR (a written value changes). RELEASE ORDER: this artifact, then web-global (V6_53_0) with the gateway built on
 // it. A later release may stop reading the old names.
-version = '6.54.0'
+// 6.55.0 (number assigned by the WEB-GLOBAL ARBITER, 2026-12-16) makes a grant right imply the endorsement it covers
+// (CU-1k5g91bvu64; ruling 2026-12-15: "Can grant" requires holding the endorsement, resolved as the grant right implying it, so an account that held the right alone keeps working and
+// nothing stored changes). Rulings 2026-12-15, after review: the right opens the gate ONLY on a super user's account,
+// a true-super or a reseller super, read from the account's record (web: User.isGlobalAdmin(); never from the
+// subject's class: a tenant user elevated to run formulas as super gets nothing). Whoever may give an endorsement
+// through a grant right may use it; a global non-super or a tenant user gets nothing from a grant right. impliedBy()
+// cannot carry that condition, so the javadoc and the descriptions state it, and a reader (the Console) shows the
+// endorsement as held through a grant right only for a super user's account. ADDITIVE, source- and wire-compatible:
+//   * PlatformEndorsement.impliedBy(): ENDPOINT gains GRANT_ENDPOINT (beside ENGINEER), GIT_GENERAL gains
+//     GRANT_GIT_GENERAL and KNOWLEDGE_BASE gains GRANT_KNOWLEDGE_BASE. Each GRANT_ description ends "Also opens the
+//     <endorsement> gate on a super user's account."; the javadoc no longer calls an implication a hint (a reader may
+//     show it as held, a grant right's only for a super user).
+//   * No new class and no new wire member, so config/class-set is unchanged. The gateway's endorsementCatalog serves
+//     impliedBy as it stands, so a web-global built on this release lists the rights there; the Console shows the lock
+//     only once it does.
+// A MINOR (a behaviour of the catalog, not a fix). RELEASE ORDER: web's EndorsementGate opens the three gates for the
+// rights (it is the gate; this artifact only describes it), and this artifact, then web-global (TokenGitGeneralGate,
+// the gateway built on it), then bluestep-net. A catalog that lists an implication before web's gate honours it would
+// claim access the gate does not give, so release this no earlier than web's gate change is deployed or ready to be (web#2185, merged 2026-12-16 as 2f46868a).
+version = '6.55.0'
 
 repositories {
     mavenLocal()
