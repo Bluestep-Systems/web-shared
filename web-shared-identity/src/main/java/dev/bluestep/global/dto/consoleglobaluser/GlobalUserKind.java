@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
  *
  * <p>Before 6.51.0 this kind was named {@value #LEGACY_TRUE_SUPER}, and every peer before 6.51.0 binds only that name.
  * web-global and the gateway roll out separately, so 6.51.0 and 6.52.0 <b>wrote</b> {@value #LEGACY_TRUE_SUPER} and
- * <b>read</b> both names. From 6.53.0 {@link #wire()} <b>writes</b> {@code TRUE_SUPER}, which every peer from 6.51.0
+ * <b>read</b> both names. From 6.54.0 {@link #wire()} <b>writes</b> {@code TRUE_SUPER}, which every peer from 6.51.0
  * reads, and {@link #fromWire(String)} still <b>reads</b> both, since a peer on 6.51.0 or 6.52.0 may still be writing
  * the old name while this one rolls out. A later release may stop reading the old name.</p>
  *
@@ -51,7 +51,7 @@ public enum GlobalUserKind {
 	}
 
 	/**
-	 * The name this kind is written with: the constant's name, {@code TRUE_SUPER} included (from 6.53.0; 6.51.0 and
+	 * The name this kind is written with: the constant's name, {@code TRUE_SUPER} included (from 6.54.0; 6.51.0 and
 	 * 6.52.0 wrote {@value #LEGACY_TRUE_SUPER} for it).
 	 *
 	 * @return the wire name

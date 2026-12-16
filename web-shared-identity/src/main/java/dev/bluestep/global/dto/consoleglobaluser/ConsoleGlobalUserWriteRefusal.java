@@ -173,7 +173,7 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * Microsoft sign-in from BlueStep's own tenant. The account has none, or no tenant is configured.
 		 *
 		 * <p>Named {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} before 6.51.0 (the true-super rename): written by that
-		 * name until 6.53.0, written {@code TRUE_SUPER_SIGN_IN_REQUIRED} from 6.53.0 (every gateway from 6.51.0 reads
+		 * name until 6.54.0, written {@code TRUE_SUPER_SIGN_IN_REQUIRED} from 6.54.0 (every gateway from 6.51.0 reads
 		 * it), and read by either.</p>
 		 */
 		TRUE_SUPER_SIGN_IN_REQUIRED,
@@ -206,7 +206,7 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 
 		/**
 		 * The name this reason is written with: the constant's name, {@code TRUE_SUPER_SIGN_IN_REQUIRED} included (from
-		 * 6.53.0; 6.51.0 and 6.52.0 wrote {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} for it).
+		 * 6.54.0; 6.51.0 and 6.52.0 wrote {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} for it).
 		 *
 		 * @return the wire name
 		 */

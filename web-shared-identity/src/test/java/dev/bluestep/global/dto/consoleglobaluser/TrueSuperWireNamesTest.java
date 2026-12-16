@@ -19,7 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The true-super rename (CU-1k5g91bvqm1): 6.51.0 renamed the constants and read both names while still writing the
- * old; from 6.53.0 (CU-1k5g91bvqp1) the new name is written, and both are still read, since web-global and the gateway
+ * old; from 6.54.0 (CU-1k5g91bvqp1) the new name is written, and both are still read, since web-global and the gateway
  * roll out separately and a peer on 6.51.0 or 6.52.0 may still be writing the old one.
  */
 @DisplayName("true-super wire names: read both, write the new")

@@ -158,7 +158,7 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		/**
 		 * 503 (6.30.0): a true-super's invitation while web-global holds no BlueStep sign-in tenant: refused closed.
 		 * Named {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} before 6.51.0 (the true-super rename): written by that name
-		 * until 6.53.0, written {@code TRUE_SUPER_SSO_UNCONFIGURED} from 6.53.0 (every gateway from 6.51.0 reads it),
+		 * until 6.54.0, written {@code TRUE_SUPER_SSO_UNCONFIGURED} from 6.54.0 (every gateway from 6.51.0 reads it),
 		 * and read by either.
 		 */
 		TRUE_SUPER_SSO_UNCONFIGURED(503),
@@ -257,7 +257,7 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 
 		/**
 		 * The name this reason is written with: the constant's name, {@code TRUE_SUPER_SSO_UNCONFIGURED} included (from
-		 * 6.53.0; 6.51.0 and 6.52.0 wrote {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} for it).
+		 * 6.54.0; 6.51.0 and 6.52.0 wrote {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} for it).
 		 *
 		 * @return the wire name
 		 */
