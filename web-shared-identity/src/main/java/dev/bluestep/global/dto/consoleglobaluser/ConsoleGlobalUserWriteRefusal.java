@@ -12,8 +12,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
  * {@link Reason#CONSOLE_ACCESS_REQUIRED} on every Console write), and from 6.33.0 the refusals of
  * {@code POST /console-global-users/{classid}/{seqnum}/password-reset}, and from 6.46.0 the refusals of
  * {@code PUT /console-global-users/{classid}/{seqnum}/profile} and {@code PUT .../kind}, and from 6.52.0 the
- * endorsement write's custom-token refusals. Nothing was written. A plain 404 (no body) is an account no global user
- * carries.
+ * endorsement write's custom-token refusals, and from 6.56.0 the refusals of
+ * {@code POST /console-global-users/{classid}/{seqnum}/deletion}. Nothing was written. A plain 404 (no body) is an
+ * account no global user carries.
  *
  * <p>Forward binding, as {@code MyAccountRefusal}'s: a reason a newer app adds binds as {@link Reason#UNKNOWN}, which
  * the gateway answers as web-global being unavailable, never as a refusal it understood.</p>
@@ -195,6 +196,12 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * once. Nothing changed (ruling 2026-12-15).
 		 */
 		CONTRADICTORY_ENDORSEMENTS,
+		/**
+		 * 409 (6.56.0, CU-1k5g91bvd81): the account is not one a delete may remove. Only a plain user with no tenant and
+		 * no activity beyond its own sign-in, password and profile goes; a super, an invited account, one with a scope,
+		 * a tenant, a minted token or a mark on another record does not. Nothing was written: turn it off instead.
+		 */
+		NOT_REMOVABLE,
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN;
 

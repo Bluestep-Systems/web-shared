@@ -227,3 +227,13 @@ dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserPasswordResetRequest.
 # 6.46.0 (CU-1k5g91buy2y): the Console corrects another account's profile and changes its kind
 dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserProfileRequest.class
 dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserKindRequest.class
+# 6.56.0 (CU-1k5g91bvd81): self sign-up by email, and the delete that undoes a test sign-up
+dev/bluestep/global/dto/signup/package-info.class
+dev/bluestep/global/dto/signup/SignUpStartRequest.class
+dev/bluestep/global/dto/signup/SignUpStarted.class
+dev/bluestep/global/dto/signup/SignUpCompletionRequest.class
+dev/bluestep/global/dto/signup/SignUpCompleted.class
+dev/bluestep/global/dto/signup/SignUpRefusal.class
+dev/bluestep/global/dto/signup/SignUpRefusal$Reason.class
+dev/bluestep/global/dto/signup/SignUpAddresses.class
+dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserDeleteRequest.class
