@@ -158,7 +158,8 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		/**
 		 * 503 (6.30.0): a true-super's invitation while web-global holds no BlueStep sign-in tenant: refused closed.
 		 * Named {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} before 6.51.0 (the true-super rename): written by that name
-		 * still ({@link #wire()}), since a gateway before 6.51.0 binds only it, and read by either.
+		 * until 6.54.0, written {@code TRUE_SUPER_SSO_UNCONFIGURED} from 6.54.0 (every gateway from 6.51.0 reads it),
+		 * and read by either.
 		 */
 		TRUE_SUPER_SSO_UNCONFIGURED(503),
 		/** 503 (6.30.0): an invitation needing a phone proof while texts are switched off: one that could not finish. */
@@ -217,8 +218,8 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		UNKNOWN(503);
 
 		/**
-		 * {@link #TRUE_SUPER_SSO_UNCONFIGURED}'s name before 6.51.0: what this release writes for it, and what every
-		 * release reads as it.
+		 * {@link #TRUE_SUPER_SSO_UNCONFIGURED}'s name before 6.51.0: what 6.51.0 and 6.52.0 write for it, and what every
+		 * release so far reads as it.
 		 */
 		public static final String LEGACY_TRUE_SUPER_SSO_UNCONFIGURED = "FLEET_SUPER_SSO_UNCONFIGURED";
 
@@ -255,15 +256,14 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		}
 
 		/**
-		 * The name this reason is written with: {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} for
-		 * {@link #TRUE_SUPER_SSO_UNCONFIGURED}, which every gateway before 6.51.0 binds, and the constant's name for the
-		 * others.
+		 * The name this reason is written with: the constant's name, {@code TRUE_SUPER_SSO_UNCONFIGURED} included (from
+		 * 6.54.0; 6.51.0 and 6.52.0 wrote {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} for it).
 		 *
 		 * @return the wire name
 		 */
 		@JsonValue
 		public String wire() {
-			return this == TRUE_SUPER_SSO_UNCONFIGURED ? LEGACY_TRUE_SUPER_SSO_UNCONFIGURED : name();
+			return name();
 		}
 
 		/**

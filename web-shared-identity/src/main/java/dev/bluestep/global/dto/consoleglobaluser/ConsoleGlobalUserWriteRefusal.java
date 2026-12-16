@@ -173,7 +173,8 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * Microsoft sign-in from BlueStep's own tenant. The account has none, or no tenant is configured.
 		 *
 		 * <p>Named {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} before 6.51.0 (the true-super rename): written by that
-		 * name still ({@link #wire()}), since a gateway before 6.51.0 binds only it, and read by either.</p>
+		 * name until 6.54.0, written {@code TRUE_SUPER_SIGN_IN_REQUIRED} from 6.54.0 (every gateway from 6.51.0 reads
+		 * it), and read by either.</p>
 		 */
 		TRUE_SUPER_SIGN_IN_REQUIRED,
 		/**
@@ -198,21 +199,20 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		UNKNOWN;
 
 		/**
-		 * {@link #TRUE_SUPER_SIGN_IN_REQUIRED}'s name before 6.51.0: what this release writes for it, and what every
-		 * release reads as it.
+		 * {@link #TRUE_SUPER_SIGN_IN_REQUIRED}'s name before 6.51.0: what 6.51.0 and 6.52.0 write for it, and what every
+		 * release so far reads as it.
 		 */
 		public static final String LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED = "FLEET_SUPER_SIGN_IN_REQUIRED";
 
 		/**
-		 * The name this reason is written with: {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} for
-		 * {@link #TRUE_SUPER_SIGN_IN_REQUIRED}, which every gateway before 6.51.0 binds, and the constant's name for the
-		 * others.
+		 * The name this reason is written with: the constant's name, {@code TRUE_SUPER_SIGN_IN_REQUIRED} included (from
+		 * 6.54.0; 6.51.0 and 6.52.0 wrote {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} for it).
 		 *
 		 * @return the wire name
 		 */
 		@JsonValue
 		public String wire() {
-			return this == TRUE_SUPER_SIGN_IN_REQUIRED ? LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED : name();
+			return name();
 		}
 
 		/**
