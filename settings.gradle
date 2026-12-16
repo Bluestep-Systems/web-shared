@@ -30,3 +30,5 @@ include 'harness-contract'
 // The package rollout relay's signed claims and their HMAC, shared by web-global's gateway (signs) and app (verifies),
 // with the package-rollout surface's own answers. Depends on harness-contract and web-shared-identity.
 include 'package-rollout-signing'
+// SemVer and VersionReq (Cargo's requirement syntax), shared by web's package apply and web-global's gateway.
+include 'package-versions'

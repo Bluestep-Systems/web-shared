@@ -51,6 +51,7 @@ on:
           - contract-negotiation
           - harness-contract
           - package-rollout-signing
+          - package-versions
         default: web-shared
 
 jobs:
@@ -78,7 +79,7 @@ jobs:
           PICKED: ${{ inputs.artifact }}
           # Every artifact released by a prefixed tag. A new library is added here, to workflow_dispatch's options
           # above and to settings.gradle.
-          LIBRARIES: secret-files deadline-http contract-negotiation harness-contract package-rollout-signing
+          LIBRARIES: secret-files deadline-http contract-negotiation harness-contract package-rollout-signing package-versions
           # The artifacts a bare tag publishes with the umbrella. Also in settings.gradle and dispatch's options.
           FAMILY: web-shared-identity web-shared-ai web-shared-usage web-shared-lookup web-shared-tokens
         run: .github/scripts/release-route.sh
