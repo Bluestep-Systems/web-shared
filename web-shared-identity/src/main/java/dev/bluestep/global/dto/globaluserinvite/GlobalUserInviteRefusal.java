@@ -157,9 +157,9 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		EMAIL_DOMAIN_REQUIRED(422),
 		/**
 		 * 503 (6.30.0): a true-super's invitation while web-global holds no BlueStep sign-in tenant: refused closed.
-		 * Named {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} before 6.51.0 (the true-super rename): written by that name
-		 * until 6.54.0, written {@code TRUE_SUPER_SSO_UNCONFIGURED} from 6.54.0 (every gateway from 6.51.0 reads it),
-		 * and read by either.
+		 * Named {@code FLEET_SUPER_SSO_UNCONFIGURED} before 6.51.0 (the true-super rename): written by that name until
+		 * 6.54.0, written {@code TRUE_SUPER_SSO_UNCONFIGURED} from 6.54.0, and from 6.55.0 the old name reads
+		 * {@link #UNKNOWN}.
 		 */
 		TRUE_SUPER_SSO_UNCONFIGURED(503),
 		/** 503 (6.30.0): an invitation needing a phone proof while texts are switched off: one that could not finish. */
@@ -217,12 +217,6 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		/** A reason this consumer's contract does not know. Never sent by web-global. */
 		UNKNOWN(503);
 
-		/**
-		 * {@link #TRUE_SUPER_SSO_UNCONFIGURED}'s name before 6.51.0: what 6.51.0 and 6.52.0 write for it, and what every
-		 * release so far reads as it.
-		 */
-		public static final String LEGACY_TRUE_SUPER_SSO_UNCONFIGURED = "FLEET_SUPER_SSO_UNCONFIGURED";
-
 		private final int status;
 
 		Reason(int status) {
@@ -257,7 +251,7 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 
 		/**
 		 * The name this reason is written with: the constant's name, {@code TRUE_SUPER_SSO_UNCONFIGURED} included (from
-		 * 6.54.0; 6.51.0 and 6.52.0 wrote {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} for it).
+		 * 6.54.0).
 		 *
 		 * @return the wire name
 		 */
@@ -267,17 +261,14 @@ public record GlobalUserInviteRefusal(Reason reason, String message, @Nullable S
 		}
 
 		/**
-		 * The reason a wire value names, by exact constant name, or {@value #LEGACY_TRUE_SUPER_SSO_UNCONFIGURED} for
-		 * {@link #TRUE_SUPER_SSO_UNCONFIGURED}; anything else is {@link #UNKNOWN}.
+		 * The reason a wire value names, by exact constant name; anything else, the pre-6.51.0 name included, is
+		 * {@link #UNKNOWN}.
 		 *
 		 * @param name the wire value
 		 * @return the reason
 		 */
 		@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 		public static Reason fromWire(String name) {
-			if (LEGACY_TRUE_SUPER_SSO_UNCONFIGURED.equals(name)) {
-				return TRUE_SUPER_SSO_UNCONFIGURED;
-			}
 			for (Reason reason : values()) {
 				if (reason.name().equals(name)) {
 					return reason;

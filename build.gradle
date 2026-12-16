@@ -1213,6 +1213,18 @@ bluestepLibrary {
 // rights (it is the gate; this artifact only describes it), and this artifact, then web-global (TokenGitGeneralGate,
 // the gateway built on it), then bluestep-net. A catalog that lists an implication before web's gate honours it would
 // claim access the gate does not give, so release this no earlier than web's gate change is deployed or ready to be (web#2185, merged 2026-12-16 as 2f46868a).
+// 6.55.0 ALSO STOPS READING the old true-super names (CU-1k5g91bvu2j), released together with the grant change above in
+// one release (Brendan, 2026-12-16). WIRE-CHANGING for the reader: every web-global and gateway on dev, ut and az runs
+// 26.12.16.03 (contract 6.54.0, web-shared 6.54.0), which writes only the new names, and no web ring uses
+// GlobalUserKind or the refusal types.
+//   * GlobalUserKind.fromWire no longer reads "FLEET_SUPER": an old kind is refused (IllegalArgumentException, a
+//     DatabindException from the @JsonCreator). The LEGACY_TRUE_SUPER constant is gone.
+//   * GlobalUserInviteRefusal.Reason.fromWire and ConsoleGlobalUserWriteRefusal.Reason.fromWire no longer read
+//     "FLEET_SUPER_SSO_UNCONFIGURED" / "FLEET_SUPER_SIGN_IN_REQUIRED": an old reason reads UNKNOWN. The LEGACY_
+//     constants are gone.
+//   * Access is unchanged ({"kind":"fleet-supers"}, CU-1k5g91bvqp2). No new class, so config/class-set is unchanged.
+// A MINOR (a read narrows, source-incompatible for code naming the removed constants). RELEASE ORDER: this artifact,
+// then web-global on it, then the gateway.
 version = '6.55.0'
 
 repositories {

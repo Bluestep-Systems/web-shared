@@ -172,9 +172,9 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		 * 409 (6.46.0): making an account a true-super needs a sign-in that meets a true-super invitation's: a linked
 		 * Microsoft sign-in from BlueStep's own tenant. The account has none, or no tenant is configured.
 		 *
-		 * <p>Named {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} before 6.51.0 (the true-super rename): written by that
-		 * name until 6.54.0, written {@code TRUE_SUPER_SIGN_IN_REQUIRED} from 6.54.0 (every gateway from 6.51.0 reads
-		 * it), and read by either.</p>
+		 * <p>Named {@code FLEET_SUPER_SIGN_IN_REQUIRED} before 6.51.0 (the true-super rename): written by that name
+		 * until 6.54.0, written {@code TRUE_SUPER_SIGN_IN_REQUIRED} from 6.54.0, and from 6.55.0 the old name reads
+		 * {@link #UNKNOWN}.</p>
 		 */
 		TRUE_SUPER_SIGN_IN_REQUIRED,
 		/**
@@ -199,14 +199,8 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		UNKNOWN;
 
 		/**
-		 * {@link #TRUE_SUPER_SIGN_IN_REQUIRED}'s name before 6.51.0: what 6.51.0 and 6.52.0 write for it, and what every
-		 * release so far reads as it.
-		 */
-		public static final String LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED = "FLEET_SUPER_SIGN_IN_REQUIRED";
-
-		/**
 		 * The name this reason is written with: the constant's name, {@code TRUE_SUPER_SIGN_IN_REQUIRED} included (from
-		 * 6.54.0; 6.51.0 and 6.52.0 wrote {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} for it).
+		 * 6.54.0).
 		 *
 		 * @return the wire name
 		 */
@@ -216,14 +210,11 @@ public record ConsoleGlobalUserWriteRefusal(Reason reason, String message) {
 		}
 
 		/**
-		 * The reason a wire value names, by exact constant name, or {@value #LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED} for
-		 * {@link #TRUE_SUPER_SIGN_IN_REQUIRED}; anything else is {@link #UNKNOWN}.
+		 * The reason a wire value names, by exact constant name; anything else, the pre-6.51.0 name included, is
+		 * {@link #UNKNOWN}.
 		 */
 		@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 		public static Reason fromWire(String name) {
-			if (LEGACY_TRUE_SUPER_SIGN_IN_REQUIRED.equals(name)) {
-				return TRUE_SUPER_SIGN_IN_REQUIRED;
-			}
 			for (Reason reason : values()) {
 				if (reason.name().equals(name)) {
 					return reason;
