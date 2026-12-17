@@ -53,6 +53,8 @@ class TenantHostTokenWireTest {
 		assertEquals("feedback:read", TokenScope.FEEDBACK_READ.wire());
 		assertEquals("feedback:write", TokenScope.FEEDBACK_WRITE.wire());
 		assertEquals("script-history:read", TokenScope.SCRIPT_HISTORY_READ.wire());
+		assertEquals("secrets:read", TokenScope.SECRETS_READ.wire());
+		assertEquals("secrets:write", TokenScope.SECRETS_WRITE.wire());
 	}
 
 	/** The values before 6.28.0 keep their order: My Account lists mintable scopes in declaration order. */
@@ -74,7 +76,7 @@ class TenantHostTokenWireTest {
 		}
 		assertEquals(Set.of("mcp", "kb:read", "kb:push", "gql:read", "gql:write", "endpoints:call", "uploads:write",
 				"emails:read", "emails:write", "git:read", "git:push", "feedback:read", "feedback:write",
-				"script-history:read"),
+				"script-history:read", "secrets:read", "secrets:write"),
 				Arrays.stream(TokenScope.values()).filter(s -> s.audience().tenantUsable()).map(TokenScope::wire)
 						.collect(Collectors.toSet()));
 	}

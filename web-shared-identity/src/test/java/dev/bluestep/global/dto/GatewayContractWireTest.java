@@ -114,7 +114,8 @@ class GatewayContractWireTest {
 		assertEquals(Optional.empty(), TokenScope.fromWire("kb:*"));
 		assertEquals(Set.of("mcp", "kb:read", "kb:push", "kb:rewrite", "registry:read", "registry:push", "tokens:self",
 				"kb:manage", "kb:purge", "gql:read", "gql:write", "endpoints:call", "uploads:write", "emails:read",
-				"emails:write", "git:read", "git:push", "feedback:read", "feedback:write", "script-history:read"),
+				"emails:write", "git:read", "git:push", "feedback:read", "feedback:write", "script-history:read",
+				"secrets:read", "secrets:write"),
 				Arrays.stream(TokenScope.values()).map(TokenScope::wire).collect(Collectors.toSet()));
 	}
 
