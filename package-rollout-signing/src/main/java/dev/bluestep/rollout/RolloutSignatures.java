@@ -16,16 +16,25 @@ import javax.crypto.spec.SecretKeySpec;
  * Signing and verifying the rollout's claims (R-106): HMAC-SHA-256 over the claims' canonical encoding, carried in one
  * header, {@value #HEADER}.
  *
- * <p><b>The header</b> is {@code v1.<payload>.<mac>}: the claims' canonical bytes ({@link RolloutClaims#encode}) in
- * unpadded base64url, and the HMAC-SHA-256, under the signing key, of the ASCII text {@code v1.<payload>}, also unpadded
- * base64url. The version prefix is inside what is signed, so a later format cannot be confused with this one.</p>
+ * <p><b>The header</b> is {@code v1.<payload>.<mac>}: the claims' canonical bytes ({@link RolloutClaims#encode}, or
+ * {@link SystemReadClaims#encode} for the system read claim) in unpadded base64url, and the HMAC-SHA-256, under the
+ * signing key, of the ASCII text {@code v1.<payload>}, also unpadded base64url. The version prefix is inside what is
+ * signed, so a later format cannot be confused with this one; the payload's first line names its kind, so one kind
+ * cannot be read as the other.</p>
  *
- * <p><b>Verification</b> ({@link #verify}), in this order, each failure a {@link Refused} that names its reason:
+ * <p><b>Verification</b>, in this order, each failure a {@link Refused} that names its reason:
  * a header is present ({@code SIGNATURE_MISSING}); a key is held ({@code SIGNING_UNCONFIGURED}); the header has the
  * shape and its MAC matches under some held key, compared in constant time ({@code SIGNATURE_INVALID}); only then are
- * the signed bytes decoded, strictly ({@code SIGNATURE_INVALID}); the claims were not issued later than now plus the
- * skew and do not live longer than the policy's lifetime ({@code SIGNATURE_INVALID}); and they have not expired, less
- * the skew ({@code SIGNATURE_EXPIRED}).</p>
+ * the signed bytes decoded, strictly, as the kind their first line names ({@code SIGNATURE_INVALID}); the claims were
+ * not issued later than now plus the skew and do not live longer than the policy's lifetime
+ * ({@code SIGNATURE_INVALID}); and they have not expired, less the skew ({@code SIGNATURE_EXPIRED}).</p>
+ *
+ * <p><b>Two entry points</b> (1.1.0, CU-1k5g91bvxr0). {@link #verify} is for every call of the surface and accepts
+ * only a pusher's {@link RolloutClaims}: a verified {@link SystemReadClaims} is refused there {@code CLAIMS_MISMATCH}.
+ * {@link #verifyConsumerRead} is for the consumer read alone and accepts either kind. The types say which: a
+ * {@link VerifiedSystemRead} is a {@link ConsumerReadVerification} and never a {@link Verification}, so code written
+ * against {@link #verify} cannot be handed one. The checks are the same for both kinds, MAC, skew, lifetime and expiry
+ * alike.</p>
  *
  * <p>Stateless and thread-safe. Nothing here logs; a refusal's message never carries the header, a key or a hash.</p>
  */
@@ -71,19 +80,40 @@ public final class RolloutSignatures {
 		}
 	}
 
-	/** What verifying one header came to. */
+	/** What verifying one header for any call came to ({@link #verify}): a pusher's claims, or why not. */
 	public sealed interface Verification {
 	}
 
 	/**
-	 * The header verified: these are the claims the gateway signed, live now.
+	 * What verifying one header for the consumer read came to ({@link #verifyConsumerRead}): a pusher's claims, the
+	 * system read claim, or why not.
+	 */
+	public sealed interface ConsumerReadVerification {
+	}
+
+	/**
+	 * The header verified: these are the pusher's claims the gateway signed, live now.
 	 *
 	 * @param claims the claims
 	 */
-	public record Verified(RolloutClaims claims) implements Verification {
+	public record Verified(RolloutClaims claims) implements Verification, ConsumerReadVerification {
 
 		/** Requires the claims. */
 		public Verified {
+			Objects.requireNonNull(claims, "claims");
+		}
+	}
+
+	/**
+	 * The header verified as the gateway's system read claim, live now: the consumer read of {@code claims.repo()},
+	 * for no person. Only {@link #verifyConsumerRead} answers it.
+	 *
+	 * @param claims the claim
+	 */
+	public record VerifiedSystemRead(SystemReadClaims claims) implements ConsumerReadVerification {
+
+		/** Requires the claim. */
+		public VerifiedSystemRead {
 			Objects.requireNonNull(claims, "claims");
 		}
 	}
@@ -94,7 +124,8 @@ public final class RolloutSignatures {
 	 * @param reason why, as the surface answers it
 	 * @param why    why, in words, for a log line; never the header, a key or a hash
 	 */
-	public record Refused(PackageRolloutRefusalReason reason, String why) implements Verification {
+	public record Refused(PackageRolloutRefusalReason reason, String why) implements Verification,
+			ConsumerReadVerification {
 
 		/** Requires both. */
 		public Refused {
@@ -111,21 +142,58 @@ public final class RolloutSignatures {
 	 * @return the header's value
 	 */
 	public static String sign(RolloutClaims claims, RolloutSigningKeys keys) {
-		String signed = VERSION + "." + ENCODER.encodeToString(claims.encode());
+		return signed(claims.encode(), keys);
+	}
+
+	/**
+	 * Signs the system read claim with the signing key (the first {@code keys} holds).
+	 *
+	 * @param claims the claim
+	 * @param keys   the keys
+	 * @return the header's value
+	 */
+	public static String sign(SystemReadClaims claims, RolloutSigningKeys keys) {
+		return signed(claims.encode(), keys);
+	}
+
+	private static String signed(byte[] payload, RolloutSigningKeys keys) {
+		String signed = VERSION + "." + ENCODER.encodeToString(payload);
 		return signed + "." + ENCODER.encodeToString(mac(keys.signing(), signed));
 	}
 
 	/**
-	 * Verifies one header (see the type's description for the order of the checks).
+	 * Verifies one header for any call of the surface (see the type's description for the order of the checks). A
+	 * system read claim is refused {@code CLAIMS_MISMATCH}: it authorizes the consumer read alone, which verifies with
+	 * {@link #verifyConsumerRead}.
 	 *
 	 * @param header the header's value, or empty when absent
 	 * @param keys   the keys web-global holds, or empty when it holds none that parse
 	 * @param now    the time to judge the expiry by
 	 * @param policy the skew and the longest lifetime
-	 * @return the claims, or why not
+	 * @return the pusher's claims, or why not
 	 */
 	public static Verification verify(Optional<String> header, Optional<RolloutSigningKeys> keys, Instant now,
 			Policy policy) {
+		return switch (verifyConsumerRead(header, keys, now, policy)) {
+			case Verified verified -> verified;
+			case Refused refused -> refused;
+			case VerifiedSystemRead _ -> new Refused(PackageRolloutRefusalReason.CLAIMS_MISMATCH,
+					"a system read claim authorizes the consumer read alone");
+		};
+	}
+
+	/**
+	 * Verifies one header for the consumer read: a pusher's claims or the system read claim (see the type's
+	 * description for the order of the checks, the same for both).
+	 *
+	 * @param header the header's value, or empty when absent
+	 * @param keys   the keys web-global holds, or empty when it holds none that parse
+	 * @param now    the time to judge the expiry by
+	 * @param policy the skew and the longest lifetime
+	 * @return the claims of either kind, or why not
+	 */
+	public static ConsumerReadVerification verifyConsumerRead(Optional<String> header,
+			Optional<RolloutSigningKeys> keys, Instant now, Policy policy) {
 		if (header.isEmpty() || header.get().isBlank()) {
 			return new Refused(PackageRolloutRefusalReason.SIGNATURE_MISSING, "no signature");
 		}
@@ -159,26 +227,38 @@ public final class RolloutSignatures {
 		if (!matched) {
 			return new Refused(PackageRolloutRefusalReason.SIGNATURE_INVALID, "the signature does not verify");
 		}
-		RolloutClaims claims;
+		ConsumerReadVerification decoded;
+		Instant issuedAt;
+		Instant expiresAt;
 		try {
-			claims = RolloutClaims.decode(payload);
+			if (SystemReadClaims.isOfThisKind(payload)) {
+				SystemReadClaims claims = SystemReadClaims.decode(payload);
+				decoded = new VerifiedSystemRead(claims);
+				issuedAt = claims.issuedAt();
+				expiresAt = claims.expiresAt();
+			}
+			else {
+				RolloutClaims claims = RolloutClaims.decode(payload);
+				decoded = new Verified(claims);
+				issuedAt = claims.issuedAt();
+				expiresAt = claims.expiresAt();
+			}
 		}
 		catch (IllegalArgumentException e) {
 			return new Refused(PackageRolloutRefusalReason.SIGNATURE_INVALID, "the signed claims are malformed: "
 					+ e.getMessage());
 		}
-		if (claims.issuedAt().isAfter(now.plus(policy.clockSkew()))) {
+		if (issuedAt.isAfter(now.plus(policy.clockSkew()))) {
 			return new Refused(PackageRolloutRefusalReason.SIGNATURE_INVALID, "the claims are issued in the future");
 		}
-		if (Duration.between(claims.issuedAt(), claims.expiresAt()).compareTo(policy.maxLifetime()) > 0) {
+		if (Duration.between(issuedAt, expiresAt).compareTo(policy.maxLifetime()) > 0) {
 			return new Refused(PackageRolloutRefusalReason.SIGNATURE_INVALID, "the claims live longer than "
 					+ policy.maxLifetime());
 		}
-		if (!claims.expiresAt().plus(policy.clockSkew()).isAfter(now)) {
-			return new Refused(PackageRolloutRefusalReason.SIGNATURE_EXPIRED, "the claims expired at "
-					+ claims.expiresAt());
+		if (!expiresAt.plus(policy.clockSkew()).isAfter(now)) {
+			return new Refused(PackageRolloutRefusalReason.SIGNATURE_EXPIRED, "the claims expired at " + expiresAt);
 		}
-		return new Verified(claims);
+		return decoded;
 	}
 
 	private static byte[] mac(byte[] key, String signed) {

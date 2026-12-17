@@ -6,6 +6,7 @@ import static dev.bluestep.rollout.RolloutFixtures.KEY_A;
 import static dev.bluestep.rollout.RolloutFixtures.KEY_B;
 import static dev.bluestep.rollout.RolloutFixtures.claims;
 import static dev.bluestep.rollout.RolloutFixtures.keys;
+import static dev.bluestep.rollout.RolloutFixtures.systemRead;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.charset.StandardCharsets;
@@ -18,10 +19,12 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import dev.bluestep.rollout.RolloutSignatures.ConsumerReadVerification;
 import dev.bluestep.rollout.RolloutSignatures.Policy;
 import dev.bluestep.rollout.RolloutSignatures.Refused;
 import dev.bluestep.rollout.RolloutSignatures.Verification;
 import dev.bluestep.rollout.RolloutSignatures.Verified;
+import dev.bluestep.rollout.RolloutSignatures.VerifiedSystemRead;
 
 @DisplayName("signing and verifying the rollout's claims")
 class RolloutSignaturesTest {
@@ -131,5 +134,67 @@ class RolloutSignaturesTest {
 		String header = RolloutSignatures.sign(claims(), keys(KEY_B));
 		Verification refused = verify(header, KEY_A, NOW);
 		assertThat(((Refused) refused).why()).doesNotContain(header.split("\\.")[1]).doesNotContain(header.split("\\.")[2]);
+	}
+
+	private static ConsumerReadVerification verifyRead(String header, String secret, Instant now) {
+		return RolloutSignatures.verifyConsumerRead(Optional.of(header), Optional.of(keys(secret)), now, Policy.STANDARD);
+	}
+
+	private static PackageRolloutRefusalReason readRefusal(ConsumerReadVerification verification) {
+		assertThat(verification).isInstanceOf(Refused.class);
+		return ((Refused) verification).reason();
+	}
+
+	@Test
+	@DisplayName("the system read claim verifies for the consumer read, to the very claim signed")
+	void systemReadVerifiesForTheConsumerRead() {
+		String header = RolloutSignatures.sign(systemRead(), keys(KEY_A));
+		assertThat(header).startsWith("v1.").matches("^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$");
+		assertThat(verifyRead(header, KEY_A, NOW)).isEqualTo(new VerifiedSystemRead(systemRead()));
+	}
+
+	@Test
+	@DisplayName("the system read claim is refused CLAIMS_MISMATCH by every other call's verification")
+	void systemReadIsRefusedForAnyOtherCall() {
+		String header = RolloutSignatures.sign(systemRead(), keys(KEY_A));
+		assertThat(refusal(verify(header, KEY_A, NOW))).isEqualTo(PackageRolloutRefusalReason.CLAIMS_MISMATCH);
+	}
+
+	@Test
+	@DisplayName("a pusher's claims verify unchanged for the consumer read, as for every other call")
+	void pushersClaimsVerifyForTheConsumerRead() {
+		String header = RolloutSignatures.sign(claims(), keys(KEY_A));
+		assertThat(verifyRead(header, KEY_A, NOW)).isEqualTo(new Verified(claims()));
+		assertThat(verify(header, KEY_A, NOW)).isEqualTo(new Verified(claims()));
+	}
+
+	@Test
+	@DisplayName("the system read claim keeps every rule of the pusher's: key, MAC, skew, lifetime and expiry")
+	void systemReadKeepsEveryRule() {
+		String header = RolloutSignatures.sign(systemRead(), keys(KEY_A));
+		assertThat(readRefusal(verifyRead(header, KEY_B, NOW))).isEqualTo(PackageRolloutRefusalReason.SIGNATURE_INVALID);
+
+		String[] parts = header.split("\\.");
+		String otherRepo = new String(systemRead().encode(), StandardCharsets.UTF_8).replace("repo=b6p-audit-api-v2",
+				"repo=b6p-other-package");
+		String tampered = "v1." + Base64.getUrlEncoder().withoutPadding()
+				.encodeToString(otherRepo.getBytes(StandardCharsets.UTF_8)) + "." + parts[2];
+		assertThat(readRefusal(verifyRead(tampered, KEY_A, NOW))).isEqualTo(PackageRolloutRefusalReason.SIGNATURE_INVALID);
+
+		assertThat(verifyRead(header, KEY_A, EXPIRES.plusSeconds(59))).isInstanceOf(VerifiedSystemRead.class);
+		assertThat(readRefusal(verifyRead(header, KEY_A, EXPIRES.plusSeconds(60))))
+				.isEqualTo(PackageRolloutRefusalReason.SIGNATURE_EXPIRED);
+		assertThat(verifyRead(header, KEY_A, ISSUED.minusSeconds(60))).isInstanceOf(VerifiedSystemRead.class);
+		assertThat(readRefusal(verifyRead(header, KEY_A, ISSUED.minusSeconds(61))))
+				.isEqualTo(PackageRolloutRefusalReason.SIGNATURE_INVALID);
+
+		SystemReadClaims longLived = new SystemReadClaims(systemRead().repo(), ISSUED, ISSUED.plus(Duration.ofMinutes(16)));
+		assertThat(readRefusal(verifyRead(RolloutSignatures.sign(longLived, keys(KEY_A)), KEY_A, NOW)))
+				.isEqualTo(PackageRolloutRefusalReason.SIGNATURE_INVALID);
+
+		assertThat(readRefusal(RolloutSignatures.verifyConsumerRead(Optional.empty(), Optional.of(keys(KEY_A)), NOW,
+				Policy.STANDARD))).isEqualTo(PackageRolloutRefusalReason.SIGNATURE_MISSING);
+		assertThat(readRefusal(RolloutSignatures.verifyConsumerRead(Optional.of(header), Optional.empty(), NOW,
+				Policy.STANDARD))).isEqualTo(PackageRolloutRefusalReason.SIGNING_UNCONFIGURED);
 	}
 }

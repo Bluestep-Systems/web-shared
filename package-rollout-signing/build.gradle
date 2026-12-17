@@ -22,7 +22,14 @@ plugins {
 // signature.
 // Unreleased (CU-1k5g91bvqm1, the true-super rename): "fleet super" is "true-super" in the javadoc (javadoc only; no
 // wire change, no release needed for it).
-version = '1.0.0'
+// 1.1.0 (CU-1k5g91bvxr0, rulings R-164, R-166): the system read claim, SystemReadClaims (format
+// b6p-package-rollout-system-read/1): the gateway's crash-recovery reconciler reads who runs a package after a restart,
+// when it holds no true-super's push token. It authorizes the consumer read of one package and nothing else, and names
+// no pusher and no token. RolloutSignatures.verify is unchanged for a pusher's claims and refuses the new kind
+// CLAIMS_MISMATCH; RolloutSignatures.verifyConsumerRead (new) accepts either kind, its VerifiedSystemRead a
+// ConsumerReadVerification only. Same header, key, skew, lifetime and expiry rules. A 1.0.0 verifier refuses the new
+// payload as malformed (SIGNATURE_INVALID): its first line is not the pusher's format. Served from web-global 6.57.0.
+version = '1.1.0'
 
 dependencies {
     // `api`, as the DTO libraries: the annotations, and the wire types the claims are made of, are part of what a

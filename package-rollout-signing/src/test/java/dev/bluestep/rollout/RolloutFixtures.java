@@ -46,6 +46,11 @@ final class RolloutFixtures {
 		return new RolloutClaims(call, PUSHER, TOKEN, REPO, COMMIT, List.of(TAG_020, TAG_015), PENDING, ISSUED, EXPIRES);
 	}
 
+	/** The system read claim for the consumers of {@link #REPO}, issued and expiring as {@link #claims()}. */
+	static SystemReadClaims systemRead() {
+		return new SystemReadClaims(REPO, ISSUED, EXPIRES);
+	}
+
 	static RolloutSigningKeys keys(String secret) {
 		return RolloutSigningKeys.parse(Optional.of(secret)).orElseThrow();
 	}
