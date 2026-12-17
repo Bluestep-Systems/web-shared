@@ -47,6 +47,10 @@ import dev.bluestep.harness.dto.packagerollout.HarnessSetName;
  * only then decodes them, so the two sides never need to re-encode alike; the canonical form is what keeps a gateway
  * from signing two spellings of one claim.</p>
  *
+ * <p>These are a person's claims. The gateway's system read claim, which names no person, is another kind with its own
+ * first line ({@link SystemReadClaims}), so {@link #decode} refuses it.</p>
+ *
+
  * @param call      which call: the operation, and for a tenant's call the tenant and the sets
  * @param pusher    the global user who pushed, keyed as web-global keys it (classid 222222, seqnum negative)
  * @param token     the hash of the token they pushed with
@@ -246,7 +250,8 @@ public record RolloutClaims(RolloutCall call, GlobalUserKey pusher, PusherTokenH
 				new HarnessCommitSha(value.substring(space + 1)));
 	}
 
-	private static long secondsOf(String value) {
+	/** A time on a claims line: epoch seconds, no sign, no leading zero; shared with {@link SystemReadClaims}. */
+	static long secondsOf(String value) {
 		if (!value.matches("^(0|[1-9][0-9]{0,11})$")) {
 			throw new IllegalArgumentException("not a time in epoch seconds");
 		}

@@ -8,6 +8,9 @@
  *       and sets, {@link dev.bluestep.rollout.RolloutCall}), who pushed what, for which pending push, until when. The gateway
  *       signs them on every call ({@link dev.bluestep.rollout.RolloutSignatures#sign}); web-global verifies the
  *       signature and the expiry, binds the claims to the request, and re-checks the pusher's authority.</li>
+ *   <li>{@link dev.bluestep.rollout.SystemReadClaims} (1.1.0): the gateway's system read claim, the consumer read of one
+ *       package for no person (its crash-recovery reconciler after a restart). Accepted only where the consumer read
+ *       verifies ({@link dev.bluestep.rollout.RolloutSignatures#verifyConsumerRead}); every other call refuses it.</li>
  *   <li>{@link dev.bluestep.rollout.RolloutSigningKeys}: the shared HMAC keys, read from one secret both sides mount,
  *       with room for a rotation.</li>
  *   <li>{@link dev.bluestep.rollout.PackageRolloutRefusal}: why web-global refused a call, for the gateway to branch
