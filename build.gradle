@@ -1239,7 +1239,17 @@ bluestepLibrary {
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (its next contract tag) with the gateway built on it, then
 // bluestep-net.
-version = '6.56.0'
+// 6.58.0 (number assigned by the WEB-GLOBAL ARBITER, 2026-12-17: web-global's contract tag of the same number; 6.57.0 is
+// web-global's package-rollout system read claim tag, with no web-shared release) is the registry's
+// per-host access answer for b6p's git credential helper (CU-1k5g91bw26f; b6p-core CU-1k5g91bw241). ADDITIVE, source-
+// and wire-compatible:
+//   * dto.registry.RegistryHostAccessResponse (tenantId, host, via), new: the 200 of
+//     GET /registry/tenants/by-host/{host}/access with X-Access-Token. via is a string ("fleet", "reseller" or
+//     "vouched", the tenant catalog's scopes), read through knownVia(), so an older reader binds a way it does not know.
+//   * Declared in config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (its next contract tag) with the gateway built on it, then
+// b6p-core's release.
+version = '6.58.0'
 
 repositories {
     mavenLocal()
