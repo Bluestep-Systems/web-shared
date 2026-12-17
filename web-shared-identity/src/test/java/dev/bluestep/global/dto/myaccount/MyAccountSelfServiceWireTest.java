@@ -261,7 +261,8 @@ class MyAccountSelfServiceWireTest {
 		assertEquals(422, MyAccountWriteRefusal.Reason.NOT_LINKED.status());
 		assertEquals(409, MyAccountWriteRefusal.Reason.SIGN_IN_IN_USE.status());
 		assertEquals(403, MyAccountWriteRefusal.Reason.SIGN_IN_CHANGE_NOT_ALLOWED.status());
-		assertEquals(404, MyAccountWriteRefusal.Reason.LINKED_ACCOUNT_NOT_FOUND.status());
+		// Not a 404: a 404 with a body is the contract's not-served answer.
+		assertEquals(409, MyAccountWriteRefusal.Reason.LINKED_ACCOUNT_NOT_FOUND.status());
 		assertEquals(503, MyAccountWriteRefusal.Reason.LINKED_ACCOUNTS_UNREADABLE.status());
 		for (MyAccountWriteRefusal.Reason reason : List.of(MyAccountWriteRefusal.Reason.IDENTITY_LINKED,
 				MyAccountWriteRefusal.Reason.ALREADY_LINKED, MyAccountWriteRefusal.Reason.LAST_SIGN_IN,

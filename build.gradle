@@ -1278,8 +1278,9 @@ bluestepLibrary {
 //     POST /my-account/password-instead; MySignInsChanged (linkedAccounts, credentialVersion when the change moved
 //     it, at), the 200 of all three. All new. MySelfService gains signInMethods, last and left off the wire when
 //     absent (an older web-global sends none; changesSignIns() reads that as false); the 6.37.0 constructor stays.
-//     MyAccountWriteRefusal.Reason gains IDENTITY_LINKED, ALREADY_LINKED, LAST_SIGN_IN, SIGN_IN_IN_USE (409),
-//     NOT_LINKED (422), SIGN_IN_CHANGE_NOT_ALLOWED (403), LINKED_ACCOUNT_NOT_FOUND (404) and
+//     MyAccountWriteRefusal.Reason gains IDENTITY_LINKED, ALREADY_LINKED, LAST_SIGN_IN, SIGN_IN_IN_USE,
+//     LINKED_ACCOUNT_NOT_FOUND (409; not a 404, which with a body is the contract's not-served answer, as the
+//     Console's reason of that name), NOT_LINKED (422), SIGN_IN_CHANGE_NOT_ALLOWED (403) and
 //     LINKED_ACCOUNTS_UNREADABLE (503); forward-bound: an older gateway reads them UNKNOWN, and only the new routes
 //     answer them.
 //   * Declared in config/class-set/new-in-6.6.0.txt.

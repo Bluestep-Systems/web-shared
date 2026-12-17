@@ -141,8 +141,11 @@ public record MyAccountWriteRefusal(Reason reason, String message,
 		SIGN_IN_IN_USE(409),
 		/** 403 (6.61.0): this account's kind binds how it signs in, so it may not change its own sign-ins. */
 		SIGN_IN_CHANGE_NOT_ALLOWED(403),
-		/** 404 (6.61.0): the account carries no linked identity with that id (gone since it was read, or never there). */
-		LINKED_ACCOUNT_NOT_FOUND(404),
+		/**
+		 * 409 (6.61.0): the account carries no linked identity with that id (gone since it was read, or never there). Not
+		 * a 404: a 404 with a body is the contract's not-served answer, as for the Console's reason of the same name.
+		 */
+		LINKED_ACCOUNT_NOT_FOUND(409),
 		/**
 		 * 503 (6.61.0): the account's stored linked identities cannot all be read, so a change could erase ones nobody
 		 * was shown. Nothing was written. The Console's reason of the same name, now also My Account's.
