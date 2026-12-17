@@ -69,6 +69,11 @@ public record SignUpRefusal(Reason reason, String message,
 		 * spent: the person picks another username and sends again.
 		 */
 		USERNAME_TAKEN(409),
+		/**
+		 * 409, a provider completion only (6.60.0): an account already carries the identity the request names. The code
+		 * is ended; that person signs in instead. An older consumer binds it {@link #UNKNOWN}.
+		 */
+		IDENTITY_LINKED(409),
 		/** 429: web-global's password hashing is saturated; the code is not spent ({@link #retryAfterSeconds}). */
 		HASHING_BUSY(429),
 		/**

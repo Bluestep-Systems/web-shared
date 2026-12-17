@@ -14,6 +14,11 @@
  *   <li>{@code POST /sign-ups/completions} ({@link SignUpCompletionRequest}): {@code 200} {@link SignUpCompleted}, the
  *       account made, its password stored one way, the code spent; or a {@link SignUpRefusal}. No code asked for, a
  *       wrong one, and an address that has an account all answer alike ({@code CODE_INVALID}).</li>
+ *   <li>{@code POST /sign-ups/provider-completions} ({@link SignUpProviderCompletionRequest}, 6.60.0,
+ *       CU-1k5g91bvd86): {@code 200} {@link SignUpCompleted}, the account made with no password and the single sign-on
+ *       identity the request names linked to it, the code spent; or a {@link SignUpRefusal}. The code is mailed by the
+ *       same request route and proves the address; the provider's word on it never counts. An identity an account
+ *       already carries is {@code IDENTITY_LINKED}.</li>
  * </ul>
  *
  * <p>Both answer {@code 503} {@code SIGN_UP_UNAVAILABLE} while web-global's switch

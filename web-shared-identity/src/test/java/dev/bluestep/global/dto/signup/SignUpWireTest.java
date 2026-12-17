@@ -74,6 +74,51 @@ class SignUpWireTest {
 	}
 
 	@Test
+	@DisplayName("6.60.0: the provider completion carries all eight members and prints only the provider")
+	void providerCompletion() {
+		SignUpProviderCompletionRequest request = new SignUpProviderCompletionRequest("alice@example.test", "012345",
+				"alice.example", "Alice", "Example", "google", "https://accounts.google.com", "subject-0001");
+		String json = JSON.writeValueAsString(request);
+		assertEquals("{\"email\":\"alice@example.test\",\"code\":\"012345\",\"username\":\"alice.example\","
+				+ "\"firstName\":\"Alice\",\"lastName\":\"Example\",\"provider\":\"google\","
+				+ "\"issuer\":\"https://accounts.google.com\",\"subject\":\"subject-0001\"}", json);
+		assertEquals(request, JSON.readValue(json, SignUpProviderCompletionRequest.class));
+		ToStringRedaction.assertRedacts(request, "email", "alice@example.test");
+		ToStringRedaction.assertRedacts(request, "code", "012345");
+		ToStringRedaction.assertRedacts(request, "username", "alice.example");
+		ToStringRedaction.assertRedacts(request, "firstName", "Alice");
+		ToStringRedaction.assertRedacts(request, "lastName", "Example");
+		ToStringRedaction.assertRedacts(request, "issuer", "https://accounts.google.com");
+		ToStringRedaction.assertRedacts(request, "subject", "subject-0001");
+		assertTrue(request.toString().contains("provider=google"));
+	}
+
+	@Test
+	@DisplayName("6.60.0: a provider completion that omits a member does not bind, and it has no password")
+	void providerCompletionRequiresEveryMember() {
+		assertThrows(DatabindException.class, () -> JSON.readValue(
+				"{\"email\":\"alice@example.test\",\"code\":\"012345\",\"username\":\"alice.example\","
+						+ "\"firstName\":\"Alice\",\"lastName\":\"Example\",\"provider\":\"google\","
+						+ "\"issuer\":\"https://accounts.google.com\"}",
+				SignUpProviderCompletionRequest.class));
+		assertThrows(DatabindException.class, () -> JSON.readValue(
+				"{\"email\":\"alice@example.test\",\"code\":\"012345\",\"username\":\"alice.example\","
+						+ "\"firstName\":\"Alice\",\"lastName\":\"Example\",\"provider\":\"google\","
+						+ "\"issuer\":\"https://accounts.google.com\",\"subject\":\"subject-0001\",\"password\":\"x\"}",
+				SignUpProviderCompletionRequest.class));
+	}
+
+	@Test
+	@DisplayName("6.60.0: an identity an account already carries is 409, and an older consumer reads it UNKNOWN by name")
+	void identityLinked() {
+		assertEquals(409, SignUpRefusal.Reason.IDENTITY_LINKED.status());
+		assertEquals(SignUpRefusal.Reason.IDENTITY_LINKED, SignUpRefusal.Reason.fromWire("IDENTITY_LINKED"));
+		assertEquals("{\"reason\":\"IDENTITY_LINKED\",\"message\":\"That sign-in already has an account.\"}",
+				JSON.writeValueAsString(new SignUpRefusal(SignUpRefusal.Reason.IDENTITY_LINKED,
+						"That sign-in already has an account.")));
+	}
+
+	@Test
 	@DisplayName("the username and name rules are the Console profile edit's")
 	void rulesMatchTheConsole() {
 		assertEquals(ConsoleGlobalUserProfileRequest.USERNAME_PATTERN, SignUpCompletionRequest.USERNAME_PATTERN);

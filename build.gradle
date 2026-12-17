@@ -1261,7 +1261,15 @@ bluestepLibrary {
 //   * No new class, so config/class-set is unchanged. It does widen web-global's mintable scopes
 //     (AccessTokenService.mintableScopes iterates TokenScope.values()) once released.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_59_0) on it, then web.
-version = '6.59.0'
+// 6.60.0 (number assigned in web-shared#91's review, 2026-12-17; web-global's contract tag of the same number, V6_60_0)
+// is self sign-up with a single sign-on provider (CU-1k5g91bvd86). ADDITIVE, source- and wire-compatible:
+//   * dto.signup: SignUpProviderCompletionRequest (email, code, username, firstName, lastName, provider, issuer,
+//     subject), new, the body of POST /sign-ups/provider-completions, answered 200 SignUpCompleted as a completion
+//     is. The account is made with no password and the (issuer, subject) identity linked. SignUpRefusal.Reason gains
+//     IDENTITY_LINKED (409; forward-bound: an older gateway reads it UNKNOWN, and only the new route answers it).
+//   * Declared in config/class-set/new-in-6.6.0.txt.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_60_0) with the gateway built on it, then bluestep-net.
+version = '6.60.0'
 
 repositories {
     mavenLocal()
