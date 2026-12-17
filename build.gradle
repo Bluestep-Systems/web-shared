@@ -1249,7 +1249,19 @@ bluestepLibrary {
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (its next contract tag) with the gateway built on it, then
 // b6p-core's release.
-version = '6.58.0'
+// 6.59.0 (number assigned by the WEB-GLOBAL ARBITER, 2026-12-17: web-global's contract tag of the same number, V6_59_0,
+// which serves 6.58.0's surfaces unchanged) adds the two token scopes for tenant secrets (CU-1k5g91bw199, campaign
+// 2026-12-16-tenant-secrets). ADDITIVE, source- and wire-compatible:
+//   * accesstoken.TokenScope gains SECRETS_READ ("secrets:read") and SECRETS_WRITE ("secrets:write"), audience BOTH,
+//     namespaced and appended after script-history:read, so an older reader grants a token holding them nothing and the
+//     declaration order of the old values is unchanged. An older reader drops the unknown spellings: TokenCheckResponse
+//     carries scopes as a string list and TokenScope.knownOf skips what it does not know. They gate a tenant host's
+//     /api/v1/secrets/** (GET and non-GET), and web requires them even of an unconfined (mcp) token. Off by default:
+//     nothing mints them unasked.
+//   * No new class, so config/class-set is unchanged. It does widen web-global's mintable scopes
+//     (AccessTokenService.mintableScopes iterates TokenScope.values()) once released.
+// A MINOR. RELEASE ORDER: this artifact, then web-global (V6_59_0) on it, then web.
+version = '6.59.0'
 
 repositories {
     mavenLocal()

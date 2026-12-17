@@ -88,7 +88,15 @@ public enum TokenScope {
 	 *  {@link #FEEDBACK_READ}. */
 	FEEDBACK_WRITE("feedback:write", TokenAudience.BOTH),
 	/** A tenant host's {@code GET /api/v1/legacy-script-history/**} (from 6.28.0). */
-	SCRIPT_HISTORY_READ("script-history:read", TokenAudience.BOTH);
+	SCRIPT_HISTORY_READ("script-history:read", TokenAudience.BOTH),
+	/** A tenant host's {@code GET /api/v1/secrets/**}: list projects and secrets (never values), read grants, and
+	 *  read a secret's value where the owner's grant allows it (from 6.59.0). Unlike the other tenant-host scopes it
+	 *  is required even of an unconfined ({@link #MCP}) token. Off by default: a mint holds it only when asked. */
+	SECRETS_READ("secrets:read", TokenAudience.BOTH),
+	/** A tenant host's non-GET {@code /api/v1/secrets/**}: create and delete projects, set and delete secrets,
+	 *  change grants (from 6.59.0). Does not imply {@link #SECRETS_READ}. Required even of an unconfined
+	 *  ({@link #MCP}) token. Off by default. */
+	SECRETS_WRITE("secrets:write", TokenAudience.BOTH);
 
 	private final String wire;
 	private final TokenAudience audience;
