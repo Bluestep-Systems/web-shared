@@ -50,7 +50,6 @@ import dev.bluestep.harness.dto.packagerollout.HarnessSetName;
  * <p>These are a person's claims. The gateway's system read claim, which names no person, is another kind with its own
  * first line ({@link SystemReadClaims}), so {@link #decode} refuses it.</p>
  *
-
  * @param call      which call: the operation, and for a tenant's call the tenant and the sets
  * @param pusher    the global user who pushed, keyed as web-global keys it (classid 222222, seqnum negative)
  * @param token     the hash of the token they pushed with

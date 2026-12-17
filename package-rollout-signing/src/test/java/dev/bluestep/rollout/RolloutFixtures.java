@@ -31,6 +31,8 @@ final class RolloutFixtures {
 	static final HarnessRolloutId PENDING = new HarnessRolloutId("push-7f3a9c");
 	static final Instant ISSUED = Instant.parse("2026-12-10T18:00:00Z");
 	static final Instant EXPIRES = ISSUED.plusSeconds(600);
+	/** A system read claim's nonce: 16 fixed bytes, the one spelling of them. */
+	static final SystemReadNonce NONCE = new SystemReadNonce("q83vEjRWeJCrze8SNFZ4kA");
 
 	static final String KEY_A = "a-test-rollout-signing-key-of-forty-bytes";
 	static final String KEY_B = "b-test-rollout-signing-key-of-forty-bytes";
@@ -46,9 +48,12 @@ final class RolloutFixtures {
 		return new RolloutClaims(call, PUSHER, TOKEN, REPO, COMMIT, List.of(TAG_020, TAG_015), PENDING, ISSUED, EXPIRES);
 	}
 
-	/** The system read claim for the consumers of {@link #REPO}, issued and expiring as {@link #claims()}. */
+	/**
+	 * The system read claim for the consumers of {@link #REPO}, with {@link #NONCE}, issued and expiring as
+	 * {@link #claims()}.
+	 */
 	static SystemReadClaims systemRead() {
-		return new SystemReadClaims(REPO, ISSUED, EXPIRES);
+		return new SystemReadClaims(REPO, NONCE, ISSUED, EXPIRES);
 	}
 
 	static RolloutSigningKeys keys(String secret) {

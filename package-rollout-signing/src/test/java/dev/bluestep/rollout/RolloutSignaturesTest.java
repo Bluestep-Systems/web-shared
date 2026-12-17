@@ -4,17 +4,23 @@ import static dev.bluestep.rollout.RolloutFixtures.EXPIRES;
 import static dev.bluestep.rollout.RolloutFixtures.ISSUED;
 import static dev.bluestep.rollout.RolloutFixtures.KEY_A;
 import static dev.bluestep.rollout.RolloutFixtures.KEY_B;
+import static dev.bluestep.rollout.RolloutFixtures.NONCE;
+import static dev.bluestep.rollout.RolloutFixtures.REPO;
 import static dev.bluestep.rollout.RolloutFixtures.claims;
 import static dev.bluestep.rollout.RolloutFixtures.keys;
 import static dev.bluestep.rollout.RolloutFixtures.systemRead;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -188,7 +194,8 @@ class RolloutSignaturesTest {
 		assertThat(readRefusal(verifyRead(header, KEY_A, ISSUED.minusSeconds(61))))
 				.isEqualTo(PackageRolloutRefusalReason.SIGNATURE_INVALID);
 
-		SystemReadClaims longLived = new SystemReadClaims(systemRead().repo(), ISSUED, ISSUED.plus(Duration.ofMinutes(16)));
+		SystemReadClaims longLived = new SystemReadClaims(systemRead().repo(), NONCE, ISSUED,
+				ISSUED.plus(Duration.ofMinutes(16)));
 		assertThat(readRefusal(verifyRead(RolloutSignatures.sign(longLived, keys(KEY_A)), KEY_A, NOW)))
 				.isEqualTo(PackageRolloutRefusalReason.SIGNATURE_INVALID);
 
@@ -196,5 +203,51 @@ class RolloutSignaturesTest {
 				Policy.STANDARD))).isEqualTo(PackageRolloutRefusalReason.SIGNATURE_MISSING);
 		assertThat(readRefusal(RolloutSignatures.verifyConsumerRead(Optional.of(header), Optional.empty(), NOW,
 				Policy.STANDARD))).isEqualTo(PackageRolloutRefusalReason.SIGNING_UNCONFIGURED);
+	}
+
+	@Test
+	@DisplayName("two system reads of one package in the same second are two signatures, and each verifies")
+	void twoSystemReadsInOneSecondAreTwoSignatures() {
+		SystemReadClaims first = SystemReadClaims.issue(REPO, ISSUED, EXPIRES);
+		SystemReadClaims second = SystemReadClaims.issue(REPO, ISSUED, EXPIRES);
+		String firstHeader = RolloutSignatures.sign(first, keys(KEY_A));
+		String secondHeader = RolloutSignatures.sign(second, keys(KEY_A));
+		assertThat(firstHeader).isNotEqualTo(secondHeader);
+		assertThat(firstHeader.substring(firstHeader.lastIndexOf('.')))
+				.isNotEqualTo(secondHeader.substring(secondHeader.lastIndexOf('.')));
+		assertThat(verifyRead(firstHeader, KEY_A, NOW)).isEqualTo(new VerifiedSystemRead(first));
+		assertThat(verifyRead(secondHeader, KEY_A, NOW)).isEqualTo(new VerifiedSystemRead(second));
+	}
+
+	@Test
+	@DisplayName("1.1.0's system read claim, with no nonce, is refused SIGNATURE_INVALID though its MAC is good")
+	void theOlderSystemReadFormatIsRefused() {
+		String older = """
+				b6p-package-rollout-system-read/1
+				operation=consumers
+				repo=b6p-audit-api-v2
+				issued=1796925600
+				expires=1796926200
+				""";
+		assertThat(signedUnderKeyA(new String(systemRead().encode(), StandardCharsets.UTF_8)))
+				.isEqualTo(RolloutSignatures.sign(systemRead(), keys(KEY_A)));
+		String header = signedUnderKeyA(older);
+		assertThat(readRefusal(verifyRead(header, KEY_A, NOW))).isEqualTo(PackageRolloutRefusalReason.SIGNATURE_INVALID);
+		assertThat(refusal(verify(header, KEY_A, NOW))).isEqualTo(PackageRolloutRefusalReason.SIGNATURE_INVALID);
+	}
+
+	/** A good v1 signature over any payload: what a signer that encoded it so would send. */
+	private static String signedUnderKeyA(String payload) {
+		String signed = "v1." + Base64.getUrlEncoder().withoutPadding()
+				.encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+		try {
+			Mac mac = Mac.getInstance("HmacSHA256");
+			mac.init(new SecretKeySpec(keys(KEY_A).signing(), "HmacSHA256"));
+			return signed + "." + Base64.getUrlEncoder().withoutPadding()
+					.encodeToString(mac.doFinal(signed.getBytes(StandardCharsets.US_ASCII)));
+		}
+		catch (GeneralSecurityException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 }
