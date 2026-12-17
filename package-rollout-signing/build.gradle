@@ -29,7 +29,12 @@ plugins {
 // CLAIMS_MISMATCH; RolloutSignatures.verifyConsumerRead (new) accepts either kind, its VerifiedSystemRead a
 // ConsumerReadVerification only. Same header, key, skew, lifetime and expiry rules. A 1.0.0 verifier refuses the new
 // payload as malformed (SIGNATURE_INVALID): its first line is not the pusher's format. Served from web-global 6.57.0.
-version = '1.1.0'
+// 1.1.1 (CU-1k5g91bvxr0, ruling R-179): SystemReadClaims carries a nonce (SystemReadNonce, 128 bits from
+// SecureRandom, 22 base64url characters, one spelling), so two system reads of one package in the same second, by two
+// gateway pods, are two signatures and web-global's take-once does not refuse the second. Format
+// b6p-package-rollout-system-read/2; /1 (1.1.0's) is refused as malformed (SIGNATURE_INVALID): 1.1.0 had no deployed
+// consumer. The new constructor takes the nonce; SystemReadClaims.issue draws a fresh one.
+version = '1.1.1'
 
 dependencies {
     // `api`, as the DTO libraries: the annotations, and the wire types the claims are made of, are part of what a
