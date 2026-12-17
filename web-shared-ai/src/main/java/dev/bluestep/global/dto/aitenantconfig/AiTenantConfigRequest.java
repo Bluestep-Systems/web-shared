@@ -6,6 +6,8 @@ import java.util.OptionalLong;
 
 import org.jspecify.annotations.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import dev.bluestep.global.dto.ai.BudgetSchedule;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -41,6 +43,12 @@ import jakarta.validation.constraints.Positive;
  * to provision an <em>uncapped</em> scope — usage is still recorded and metered, just not
  * gated on spend. When present it must be positive. {@code maxIterations} is the per-turn loop
  * guard and is always required.</p>
+ *
+ * <p>{@code maxTokens} (6.60.0) is the most output tokens one model request in the scope may ask
+ * for. Omit it to leave the caller's own default ceiling in force; when present it must be
+ * positive. It is appended after {@code enabled} and written only when present, so a request
+ * without it is byte-identical to one from any earlier release. Like {@code maxSpendMicros}, an
+ * upsert that omits it clears it: the request replaces the scope's limits whole.</p>
  */
 public record AiTenantConfigRequest(
 		@NotBlank String tenantId,
@@ -51,8 +59,21 @@ public record AiTenantConfigRequest(
 		@NotNull @Positive Integer maxIterations,
 		@Nullable BudgetSchedule budgetSchedule,
 		@Min(-1080) @Max(1080) @Nullable Integer utcOffsetMinutes,
-		@Nullable Boolean enabled
+		@Nullable Boolean enabled,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Positive @Nullable Integer maxTokens
 ) {
+
+	/**
+	 * A request that names no {@code maxTokens}, as every caller before 6.60.0 wrote one: the scope
+	 * keeps the caller's default output ceiling.
+	 */
+	public AiTenantConfigRequest(final String tenantId, final @Nullable String unitId,
+			final @Nullable String userId, final @Nullable String flag, final @Nullable Long maxSpendMicros,
+			final Integer maxIterations, final @Nullable BudgetSchedule budgetSchedule,
+			final @Nullable Integer utcOffsetMinutes, final @Nullable Boolean enabled) {
+		this(tenantId, unitId, userId, flag, maxSpendMicros, maxIterations, budgetSchedule, utcOffsetMinutes,
+				enabled, null);
+	}
 
 	/** {@link #unitId}, as an {@code Optional}. */
 	public Optional<String> optUnitId() {
@@ -87,5 +108,10 @@ public record AiTenantConfigRequest(
 	/** {@link #enabled}, as an {@code Optional}. */
 	public Optional<Boolean> optEnabled() {
 		return Optional.ofNullable(enabled);
+	}
+
+	/** {@link #maxTokens}, as an {@code OptionalInt}: empty when the scope keeps the caller's default. */
+	public OptionalInt optMaxTokens() {
+		return maxTokens == null ? OptionalInt.empty() : OptionalInt.of(maxTokens);
 	}
 }

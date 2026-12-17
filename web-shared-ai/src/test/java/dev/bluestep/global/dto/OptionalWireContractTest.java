@@ -127,6 +127,39 @@ class OptionalWireContractTest {
 	}
 
 	/**
+	 * 6.60.0's output ceiling rides key {@code "k"}, appended after {@code "i"}, and only when present: a
+	 * result without one keeps the bytes every earlier release wrote, so a caller that predates the key
+	 * never meets it.
+	 */
+	@Test
+	void maxTokensIsKeyKAndOnlyWrittenWhenPresent() throws Exception {
+		assertEquals("{\"a\":true,\"t\":\"trk-1\",\"d\":null,\"i\":4,\"k\":32000}",
+				MAPPER.writeValueAsString(new AiPreflightResponse(true, "trk-1", null, 4, 32000)));
+		assertEquals("{\"a\":true,\"t\":\"trk-1\",\"d\":null,\"i\":4}",
+				MAPPER.writeValueAsString(new AiPreflightResponse(true, "trk-1", null, 4, null)));
+	}
+
+	@Test
+	void maxTokensSurvivesARoundTripAndAnOlderPayloadBindsItEmpty() throws Exception {
+		AiPreflightResponse issued = new AiPreflightResponse(true, "trk-4", null, 6, 32000);
+		AiPreflightResponse decoded =
+				MAPPER.readValue(MAPPER.writeValueAsString(issued), AiPreflightResponse.class);
+
+		assertEquals(issued, decoded);
+		assertEquals(OptionalInt.of(32000), decoded.optMaxTokens());
+		assertEquals(OptionalInt.empty(), MAPPER.readValue("{\"a\":true,\"t\":\"trk-5\",\"d\":null,\"i\":4}",
+				AiPreflightResponse.class).optMaxTokens());
+	}
+
+	@Test
+	void configRequestMaxTokensBindsWhenPresentAndIsEmptyWhenAbsent() throws Exception {
+		assertEquals(OptionalInt.of(32000), MAPPER.readValue("""
+				{"tenantId":"acme","maxIterations":5,"maxTokens":32000}""", AiTenantConfigRequest.class).optMaxTokens());
+		assertEquals(OptionalInt.empty(), MAPPER.readValue("""
+				{"tenantId":"acme","maxIterations":5}""", AiTenantConfigRequest.class).optMaxTokens());
+	}
+
+	/**
 	 * Under {@code NON_NULL} and {@code NON_ABSENT} an absent value is omitted. With the 5.x
 	 * {@code Optional} components {@code NON_NULL} kept an empty {@code Optional} and wrote it as
 	 * {@code null}; a nullable component is plain null, so the two settings now agree. Nothing in

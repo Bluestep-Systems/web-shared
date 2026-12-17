@@ -77,14 +77,17 @@ class NullableComponentWireTest {
 	 * The components a case's record gained after 5.5.0, as the JSON its 5.5.0 bytes are extended by. 6.7.0
 	 * added a tenant-access grant's {@code source} (nullable on the request; on the response an absent one binds as
 	 * TENANT) and the response's nullable {@code adminProvisionedAt}, each held here to the same absent-or-present
-	 * rule as every other nullable component.
+	 * rule as every other nullable component. 6.60.0 added an AI config row's {@code maxTokens}, on the request and
+	 * the response alike: written only when present, so its absent cases keep 5.5.0's bytes exactly.
 	 */
 	private static final Map<String, String> ADDED_SINCE_5_5_0 = Map.of(
 			"tenantaccess.TenantAccessGrantRequest.absent", "\"source\":null",
 			"tenantaccess.TenantAccessGrantRequest.present", "\"source\":\"SUPER\"",
 			"tenantaccess.TenantAccessGrantResponse.absent", "\"source\":\"OPS\",\"adminProvisionedAt\":null",
 			"tenantaccess.TenantAccessGrantResponse.present",
-			"\"source\":\"SUPER\",\"adminProvisionedAt\":\"2026-02-03T11:05:06Z\"");
+			"\"source\":\"SUPER\",\"adminProvisionedAt\":\"2026-02-03T11:05:06Z\"",
+			"aitenantconfig.AiTenantConfigRequest.present", "\"maxTokens\":32000",
+			"aitenantconfig.AiTenantConfigResponse.present", "\"maxTokens\":32000");
 
 	static Map<String, Object> cases() {
 		Map<String, Object> c = new LinkedHashMap<>();
@@ -100,11 +103,11 @@ class NullableComponentWireTest {
 		c.put("aitenantconfig.AiTenantConfigRequest.absent", new AiTenantConfigRequest("acme", null, null,
 				null, null, 5, null, null, null));
 		c.put("aitenantconfig.AiTenantConfigRequest.present", new AiTenantConfigRequest("acme", "org-1", "u-9",
-				"chat", 250_000L, 5, BudgetSchedule.MONTHLY, -420, Boolean.TRUE));
+				"chat", 250_000L, 5, BudgetSchedule.MONTHLY, -420, Boolean.TRUE, 32000));
 		c.put("aitenantconfig.AiTenantConfigResponse.absent", new AiTenantConfigResponse(3L, "acme", null, null,
 				null, null, 5, BudgetSchedule.LIFETIME, 0, true, T1, T2));
 		c.put("aitenantconfig.AiTenantConfigResponse.present", new AiTenantConfigResponse(3L, "acme", "org-1",
-				"u-9", "chat", 250_000L, 5, BudgetSchedule.DAILY, 60, false, T1, T2));
+				"u-9", "chat", 250_000L, 5, BudgetSchedule.DAILY, 60, false, T1, T2, 32000));
 		c.put("aiunitrate.AiUnitRateRequest.absent", new AiUnitRateRequest("anthropic", "m", "text_input",
 				RateVariant.DEFAULT, "text", "tokens", 3L, null, null, null));
 		c.put("aiunitrate.AiUnitRateRequest.present", new AiUnitRateRequest("anthropic", "m", "text_input",
