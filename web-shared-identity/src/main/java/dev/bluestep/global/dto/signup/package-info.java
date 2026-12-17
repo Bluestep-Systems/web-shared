@@ -21,7 +21,7 @@
  *       already carries is {@code IDENTITY_LINKED}.</li>
  * </ul>
  *
- * <p>Both answer {@code 503} {@code SIGN_UP_UNAVAILABLE} while web-global's switch
+ * <p>Every route answers {@code 503} {@code SIGN_UP_UNAVAILABLE} while web-global's switch
  * ({@code global.self-service.sign-up.enabled}) is off or the relay or the code key is not in place. Nobody is signed
  * in by web-global: the gateway does that with the key {@link SignUpCompleted} names.</p>
  *
