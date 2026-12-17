@@ -21,6 +21,7 @@ import dev.bluestep.global.dto.consoleglobaluser.ConsoleLinkedAccount;
 import dev.bluestep.global.dto.consoleglobaluser.ConsoleReseller;
 import dev.bluestep.global.dto.consoleglobaluser.LinkedAccountProvider;
 import dev.bluestep.global.dto.globaluser.CatalogScopeKind;
+import dev.bluestep.global.dto.globaluserrecord.LinkedAccount;
 import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
 import dev.bluestep.global.dto.tenantaccess.ResellerKey;
 import dev.bluestep.global.dto.tenantaccess.TenantAccessGrantSource;
@@ -149,6 +150,18 @@ class MyAccountWireTest {
 		assertEquals(List.of("mcp"), account.mintableScopes());
 		assertThrows(UnsupportedOperationException.class, () -> account.accessTokens().add(null));
 		assertThrows(UnsupportedOperationException.class, () -> account.mintableScopes().add("x"));
+	}
+
+	@Test
+	@DisplayName("6.61.0: the sign-in changes' answer shows each identity as the account's view does, never the subject")
+	void signInsChangedShowsNoSubject() {
+		MySignInsChanged changed = new MySignInsChanged(List.of(ConsoleLinkedAccount.of(
+				new LinkedAccount("https://login.microsoftonline.com/t/v2.0", "fictional-subject-0123wxyz"))), null,
+				Instant.parse("2026-12-17T20:00:00Z"));
+		JsonNode node = JSON.readTree(JSON.writeValueAsString(changed));
+		assertNoOtherPeoplesOrSecretMembers(node.get("linkedAccounts"));
+		assertEquals("wxyz", node.get("linkedAccounts").get(0).get("subjectHint").asString());
+		assertFalse(node.toString().contains("fictional-subject"), node.toString());
 	}
 
 	/**

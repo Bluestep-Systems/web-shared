@@ -31,6 +31,20 @@
  *       ({@link MyEmailConfirmRequest}): {@code 200} {@link MyAccountResponse}. The old address is told.</li>
  * </ul>
  *
+ * <h2>The account's own sign-ins (6.61.0, CU-1k5g91bvd89)</h2>
+ *
+ * <p>Behind {@code global.self-service.sign-in-methods.enabled} ({@link MySelfService#signInMethods}), each with the
+ * ticket, each answered {@code 200} {@link MySignInsChanged}, the account's email told. A kind whose sign-in is bound
+ * changes none of them. The gateway alone calls these, after the step-up (and, to add, the provider's round trip).</p>
+ *
+ * <ul>
+ *   <li>{@code POST /my-account/linked-accounts} ({@link MyLinkRequest}): add a provider's identity.</li>
+ *   <li>{@code POST /my-account/linked-accounts/{id}/removal} ({@link MySignInRemovalRequest}): remove one while
+ *       another stays.</li>
+ *   <li>{@code POST /my-account/password-instead} ({@link MyPasswordInsteadRequest}): a password, and every identity
+ *       removed (ruling 40 stays: a linked account signs in only through its provider).</li>
+ * </ul>
+ *
  * <p>From 6.33.0 {@code GET /my-account} and every answer carrying a {@link MyAccountResponse} also carry the account's
  * version as a strong {@code ETag}; a change's {@code expectedVersion} is that value, unquoted.</p>
  *

@@ -11,7 +11,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
  * Why web-global refused one of the acting account's own changes (6.33.0, CU-1k5g91btxz7): the password change, the
- * profile change, the email change and its confirmation. Nothing was written. The status is the reason's
+ * profile change, the email change and its confirmation; from 6.61.0 also the sign-in changes ({@link MyLinkRequest},
+ * {@link MySignInRemovalRequest}, {@link MyPasswordInsteadRequest}). Nothing was written. The status is the reason's
  * ({@link Reason#status()}); a missing or disabled account stays {@link MyAccountRefusal} {@code ACCOUNT_DISABLED}.
  *
  * <p>Forward binding, as {@link MyAccountRefusal}'s: a reason a newer app adds binds as {@link Reason#UNKNOWN}, which the
@@ -122,6 +123,31 @@ public record MyAccountWriteRefusal(Reason reason, String message,
 		CODE_LIMIT(429),
 		/** 503: the mail relay did not take the code; nothing is pending. */
 		MAIL_UNAVAILABLE(503),
+		/**
+		 * 409 (6.61.0, CU-1k5g91bvd89): an account already carries that identity, this one or another. Which one is never
+		 * said.
+		 */
+		IDENTITY_LINKED(409),
+		/** 409 (6.61.0): the account already holds an identity of that provider. */
+		ALREADY_LINKED(409),
+		/**
+		 * 409 (6.61.0): the removal would leave the account no identity to sign in with. A password the account no
+		 * longer signs in with does not count; the way off the last identity is the password instead.
+		 */
+		LAST_SIGN_IN(409),
+		/** 422 (6.61.0): a password instead for an account with nothing linked; it changes its password instead. */
+		NOT_LINKED(422),
+		/** 409 (6.61.0): the removal names an identity of the provider this session signed in with. */
+		SIGN_IN_IN_USE(409),
+		/** 403 (6.61.0): this account's kind binds how it signs in, so it may not change its own sign-ins. */
+		SIGN_IN_CHANGE_NOT_ALLOWED(403),
+		/** 404 (6.61.0): the account carries no linked identity with that id (gone since it was read, or never there). */
+		LINKED_ACCOUNT_NOT_FOUND(404),
+		/**
+		 * 503 (6.61.0): the account's stored linked identities cannot all be read, so a change could erase ones nobody
+		 * was shown. Nothing was written. The Console's reason of the same name, now also My Account's.
+		 */
+		LINKED_ACCOUNTS_UNREADABLE(503),
 		/** A reason this consumer's contract does not know. Never sent by the app. */
 		UNKNOWN(503);
 

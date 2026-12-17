@@ -31,16 +31,32 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  *                         mailed code ({@code POST /my-account/email-confirmation}: the mail relay and the code key in
  *                         place), My Account's "Confirm email address"; absent from an older web-global, which
  *                         serves no such route ({@link #confirmsEmail()} reads that as false)
+ * @param signInMethods    from 6.61.0 (CU-1k5g91bvd89): whether the account may change its own sign-ins now (add a
+ *                         provider, remove one while another stays, or switch to a password instead:
+ *                         {@link MyLinkRequest}, {@link MySignInRemovalRequest}, {@link MyPasswordInsteadRequest};
+ *                         {@code global.self-service.sign-in-methods.enabled}, one-way credentials accepted and the
+ *                         mail relay in place, a kind whose sign-in is not bound, and the identities readable); absent
+ *                         from an older web-global, which serves no such route ({@link #changesSignIns()} reads that as
+ *                         false)
  */
 public record MySelfService(boolean passwordChange, boolean profile, boolean emailChange, boolean passwordReset,
 		boolean hasPassword, boolean passwordAllowed,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String ssoProvider,
-		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean emailConfirmation) {
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean emailConfirmation,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean signInMethods) {
 
 	/** 6.33.0's shape: no word on email confirmation. */
 	public MySelfService(boolean passwordChange, boolean profile, boolean emailChange, boolean passwordReset,
 			boolean hasPassword, boolean passwordAllowed, @Nullable String ssoProvider) {
 		this(passwordChange, profile, emailChange, passwordReset, hasPassword, passwordAllowed, ssoProvider, null);
+	}
+
+	/** 6.37.0's shape: no word on changing sign-ins. */
+	public MySelfService(boolean passwordChange, boolean profile, boolean emailChange, boolean passwordReset,
+			boolean hasPassword, boolean passwordAllowed, @Nullable String ssoProvider,
+			@Nullable Boolean emailConfirmation) {
+		this(passwordChange, profile, emailChange, passwordReset, hasPassword, passwordAllowed, ssoProvider,
+				emailConfirmation, null);
 	}
 
 	/** {@link #emailConfirmation}, as an {@code Optional}: empty from a web-global older than 6.37.0. */
@@ -51,6 +67,16 @@ public record MySelfService(boolean passwordChange, boolean profile, boolean ema
 	/** Whether the account can confirm its own address now: {@link #emailConfirmation}, absent read as false. */
 	public boolean confirmsEmail() {
 		return Boolean.TRUE.equals(emailConfirmation);
+	}
+
+	/** {@link #signInMethods}, as an {@code Optional}: empty from a web-global older than 6.61.0. */
+	public Optional<Boolean> optSignInMethods() {
+		return Optional.ofNullable(signInMethods);
+	}
+
+	/** Whether the account may change its own sign-ins now: {@link #signInMethods}, absent read as false. */
+	public boolean changesSignIns() {
+		return Boolean.TRUE.equals(signInMethods);
 	}
 
 	/** {@link #ssoProvider}, as an {@code Optional}. */
