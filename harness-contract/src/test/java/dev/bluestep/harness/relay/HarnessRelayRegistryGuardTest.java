@@ -48,7 +48,7 @@ class HarnessRelayRegistryGuardTest {
 	 * document added is a line here.
 	 */
 	static final Map<String, String> PINNED = Map.of(
-		"capabilities", "7fbbefde18a390721e25e8e4ea5e1dffc1ae35c681196d491b62d7e5299f5bba",
+		"capabilities", "c10da5d89e324b839a58c20127e1241d1d65659586b0f4873d95597360a39d91",
 		"change-history", "7fa845a1a5834c43b4d58ec65181f7e0849f64c37df2f9221ec0181e4d39b363");
 
 	static final Path MAIN = Path.of("src/main");

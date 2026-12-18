@@ -387,7 +387,7 @@ public enum HarnessWireSamples {
 
 	/**
 	 * 1.11.0: capabilities answered: an organization administrator and Relate administrator holding ENGINEER and TECH,
-	 * Relate on, the advanced features switch off.
+	 * Relate on, the advanced features switch off, and the Relate application's key for legacy links.
 	 */
 	TENANT_RELAY_ANSWERED_CAPABILITIES("tenant-relay-answered-capabilities.json"),
 

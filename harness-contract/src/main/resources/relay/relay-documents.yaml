@@ -22,15 +22,15 @@ documents:
   - id: capabilities
     area: tenant
     description: >-
-      What the acting user may do in the tenant, so Console shows only the areas they can use, all from adminScope
-      (which reads no page, so it runs page-less): whether they are an organization administrator and a Relate
-      administrator, the endorsements their sign-in holds, and the tenant's Relate and Relate advanced features
-      switches.
+      What the acting user may do in the tenant, all from adminScope (no page, so it runs page-less): organization
+      and Relate administrator, their sign-in's endorsements, the Relate and Relate advanced features switches, and
+      relateAdminAppId, the Relate application key legacy links take as _a (null when Relate is off, the caller does
+      not administer Relate, or it cannot be read as them).
     kind: READ
     stepUp: NONE
     tiers: [RESELLER, SUPER]
     since: 1.11.0
-    sha256: 7fbbefde18a390721e25e8e4ea5e1dffc1ae35c681196d491b62d7e5299f5bba
+    sha256: c10da5d89e324b839a58c20127e1241d1d65659586b0f4873d95597360a39d91
   - id: change-history
     area: audit
     description: >-
