@@ -1307,6 +1307,21 @@ bluestepLibrary {
 // EndorsementId enum, so an invitation holding one of the four would fail its whole globalUserInvites answer there.
 // web-global (V6_60_0) leaves the four out of invitation answers under tags below 6.60.0, and its gateway drops
 // invitation ids its enum does not know (WEB-GLOBAL ARBITER's ruling).
+// 6.60.0 also carries (CU-1k5g91bwdx8, web-shared#92; folded into 6.60.0 on 2026-12-18) an AI config scope's own
+// output ceiling, maxTokens: the most output tokens one model request under the scope may ask for. Today that ceiling is one server-wide setting on web (bluestep.ai.max-tokens).
+//   * AiTenantConfigRequest and AiTenantConfigResponse gain a last component, maxTokens (@Positive on the request,
+//     nullable on both), written only when present (@JsonInclude NON_NULL). A row without one keeps the bytes every
+//     earlier release wrote and read, so web-global's shipped GET goldens and NullableComponentWireTest's 5.5.0 bytes
+//     hold. Absent means the scope sets none of its own (no upper bound when present). Like maxSpendMicros, an upsert
+//     that omits it clears it.
+//   * AiPreflightResponse gains a last component, maxTokens, on key "k", written only when present. An authorized
+//     answer carries it when the matched row, or failing that the nearest wider scope row, names a ceiling (a wider row
+//     counts even when switched off: a cap is a limit, not a permission); every other answer is byte-identical to
+//     1.2.2's (LegacyWireCompatTest). web-global answers "k" under every tag, so an older reader receives it and
+//     skips it as an unknown key.
+//   * Each record keeps its previous canonical constructor as a secondary one, so a positional caller still compiles.
+//   * No new class, so config/class-set is unchanged. Wire-additive only: a MINOR.
+// RELEASE ORDER: this artifact, then web-global (V6_60_0, changeset 071 and the preflight answer) on it, then web.
 version = '6.60.0'
 
 repositories {
