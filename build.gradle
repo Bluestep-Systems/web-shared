@@ -1304,9 +1304,9 @@ bluestepLibrary {
 // gate does not honour claims access it does not give; then this artifact, then web-global (V6_60_0) with the gateway
 // built on it (its vectors fixture and the gateway's EndorsementId enum list the catalog), then bluestep-net.
 // An older reader skips the ids except one: a gateway before 6.60.0 types an invitation's endorsements as its own
-// EndorsementId enum, so an open invitation holding one of the four fails its whole globalUserInvites answer
-// there. Only a 6.60.0 gateway can create such an invitation, so do not roll the gateway back below 6.60.0 while
-// one is open.
+// EndorsementId enum, so an invitation holding one of the four would fail its whole globalUserInvites answer there.
+// web-global (V6_60_0) leaves the four out of invitation answers under tags below 6.60.0, and its gateway drops
+// invitation ids its enum does not know (WEB-GLOBAL ARBITER's ruling).
 version = '6.60.0'
 
 repositories {
