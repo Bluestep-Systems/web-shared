@@ -6,5 +6,6 @@ query Capabilities {
     relateEnabled
     relateAdvancedFeatures
     relateAdminAppId
+    organizationObjectId
   }
 }

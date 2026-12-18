@@ -97,6 +97,18 @@ public record HarnessTenantRelayAnswer(
 	}
 
 	/**
+	 * What a log line may carry: the outcome and how many data objects and refusals there are. Never the data (the
+	 * tenant's records) or a refusal's message.
+	 *
+	 * @return the summary
+	 */
+	@Override
+	public String toString() {
+		return "HarnessTenantRelayAnswer[outcome=" + outcome + ", data=" + data.size() + ", refusals=" + refusals.size()
+			+ "]";
+	}
+
+	/**
 	 * Whether the data fits {@link #MAX_DATA_BYTES}.
 	 *
 	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>

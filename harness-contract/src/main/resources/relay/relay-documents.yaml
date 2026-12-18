@@ -22,15 +22,15 @@ documents:
   - id: capabilities
     area: tenant
     description: >-
-      What the acting user may do in the tenant, all from adminScope (no page, so it runs page-less): organization
-      and Relate administrator, their sign-in's endorsements, the Relate and Relate advanced features switches, and
-      relateAdminAppId, the Relate application key legacy links take as _a (null when Relate is off, the caller does
-      not administer Relate, or it cannot be read as them).
+      The acting user's reach in the tenant, from adminScope (page-less): organization and Relate administrator,
+      endorsements, the Relate and advanced features switches; relateAdminAppId, the Relate app key legacy links take
+      as _a (null when Relate is off, not administered, or unreadable); organizationObjectId, the organization's own
+      object id (its root unit), as change-history's $id takes it (null when the caller may not view it).
     kind: READ
     stepUp: NONE
     tiers: [RESELLER, SUPER]
     since: 1.11.0
-    sha256: c10da5d89e324b839a58c20127e1241d1d65659586b0f4873d95597360a39d91
+    sha256: ba4336a1d3eb5a13fbae33f217246daaa053ff8e163acfc69d0d0bb34873a77a
   - id: change-history
     area: audit
     description: >-

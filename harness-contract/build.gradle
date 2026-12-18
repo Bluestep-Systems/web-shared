@@ -171,7 +171,8 @@ plugins {
 // least its since: the handshake lists tags only, so the tag names the documents a web carries. A tag older than
 // 1.11.0 gets 404 surface-not-served, as for every operation. First documents, both READ, NONE, both tiers:
 // capabilities (tenant: adminScope's organizationAdmin, relateAdmin, endorsements, relateEnabled,
-// relateAdvancedFeatures, relateAdminAppId; page-less) and change-history (audit). Every change under relay/ needs a security review (README.md).
+// relateAdvancedFeatures, relateAdminAppId, organizationObjectId; page-less) and change-history (audit). Every
+// change under relay/ needs a security review (README.md).
 // Fixtures TENANT_RELAY_*. ADDITIVE: every earlier wire is unchanged (HarnessRepositoryActor's javadoc only).
 version = '1.11.0'
 

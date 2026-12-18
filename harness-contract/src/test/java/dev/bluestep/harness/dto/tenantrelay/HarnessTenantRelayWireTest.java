@@ -280,6 +280,21 @@ class HarnessTenantRelayWireTest {
 	}
 
 	@Test
+	void toStringCarriesNoValuesOrData() {
+		HarnessTenantRelayRequest request = MAPPER.readValue(
+			HarnessWireSamples.TENANT_RELAY_REQUEST_CHANGE_HISTORY.json(), HarnessTenantRelayRequest.class);
+		assertThat(request.toString()).isEqualTo("HarnessTenantRelayRequest[document=change-history, variables=3, "
+			+ "requestId=0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b]").doesNotContain("200105___12", "2001:db8::7", "4242");
+		HarnessTenantRelayAnswer answer = MAPPER.readValue(
+			HarnessWireSamples.TENANT_RELAY_ANSWERED_CHANGE_HISTORY.json(), HarnessTenantRelayAnswer.class);
+		assertThat(answer.toString()).isEqualTo("HarnessTenantRelayAnswer[outcome=ANSWERED, data=1, refusals=0]")
+			.doesNotContain("Intake", "Dana Reyes");
+		HarnessTenantRelayAnswer refused = MAPPER.readValue(
+			HarnessWireSamples.TENANT_RELAY_REFUSED_PRECONDITION.json(), HarnessTenantRelayAnswer.class);
+		assertThat(refused.toString()).isEqualTo("HarnessTenantRelayAnswer[outcome=REFUSED, data=0, refusals=1]");
+	}
+
+	@Test
 	void thePathIsWhereWebAndWebGlobalExpectIt() {
 		assertThat(HarnessPaths.STABLE_PREFIX + HarnessPaths.TENANT_RELAY).isEqualTo("/harness/tenant-relay");
 	}

@@ -80,6 +80,18 @@ public record HarnessTenantRelayRequest(
 	}
 
 	/**
+	 * What a log line may carry: the document's id, how many variables there are and the request id. Never the
+	 * variables' values (they can hold personal data or secret field values), the hash, the actor or the client address.
+	 *
+	 * @return the summary
+	 */
+	@Override
+	public String toString() {
+		return "HarnessTenantRelayRequest[document=" + document.id() + ", variables=" + variables.size()
+			+ ", requestId=" + requestId + "]";
+	}
+
+	/**
 	 * Whether the variables fit {@link #MAX_VARIABLES_BYTES}.
 	 *
 	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
