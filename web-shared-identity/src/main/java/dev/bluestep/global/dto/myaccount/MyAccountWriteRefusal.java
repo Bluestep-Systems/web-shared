@@ -90,7 +90,8 @@ public record MyAccountWriteRefusal(Reason reason, String message,
 		PASSWORD_UNCHANGED(422),
 		/**
 		 * 422: this account has a linked single sign-on identity, so it signs in through that and holds no password it
-		 * can change here (ruling 40). Unlinking the identity brings passwords back.
+		 * can change here (ruling 40). From 6.61.0 the way to a password is {@link MyPasswordInsteadRequest}, which sets one
+		 * and removes every identity in one change (the last identity cannot be removed alone: {@link #LAST_SIGN_IN}).
 		 */
 		SSO_REQUIRED(422),
 		/**

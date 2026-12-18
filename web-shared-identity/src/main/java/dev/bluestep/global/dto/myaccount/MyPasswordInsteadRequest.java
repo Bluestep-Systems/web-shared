@@ -13,9 +13,12 @@ import jakarta.validation.constraints.Size;
  * ({@code B6P-Step-Up-Ticket}) proven through the provider or a mailed code, never a password. Answered {@code 200}
  * {@link MySignInsChanged}, its {@code credentialVersion} present.
  *
- * <p>The password is checked as {@link MyPasswordChangeRequest}'s is. Refused ({@link MyAccountWriteRefusal}) as
- * {@link MyAccountWriteRefusal.Reason#NOT_LINKED} when nothing is linked, and
- * {@link MyAccountWriteRefusal.Reason#SIGN_IN_CHANGE_NOT_ALLOWED} for a kind whose sign-in is bound.
+ * <p>The password is checked by {@link MyPasswordChangeRequest}'s length and breach rules
+ * ({@link MyAccountWriteRefusal.Reason#PASSWORD_TOO_SHORT}, {@link MyAccountWriteRefusal.Reason#PASSWORD_REJECTED}), but
+ * never against a stored one: a dormant password the account no longer signs in with may be set again. Refused
+ * ({@link MyAccountWriteRefusal}) as {@link MyAccountWriteRefusal.Reason#NOT_LINKED} when nothing is linked;
+ * {@link MyAccountWriteRefusal.Reason#SIGN_IN_CHANGE_NOT_ALLOWED} for a kind whose sign-in is bound;
+ * {@link MyAccountWriteRefusal.Reason#LINKED_ACCOUNTS_UNREADABLE} when the account's stored identities cannot all be read.
  * {@link #toString()} leaves the password out.</p>
  *
  * @param newPassword the new password as typed; at most {@value MyPasswordChangeRequest#MAX_PASSWORD} characters read

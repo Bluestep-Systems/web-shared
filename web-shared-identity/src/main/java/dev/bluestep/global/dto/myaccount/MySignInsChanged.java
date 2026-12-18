@@ -16,6 +16,10 @@ import dev.bluestep.global.dto.consoleglobaluser.ConsoleLinkedAccount;
  * {@link MySignInRemovalRequest} and {@link MyPasswordInsteadRequest}. The gateway ends the account's other sessions
  * and, after a password instead, binds the session the change came from to {@link #credentialVersion}.
  *
+ * <p>A reader may ignore {@link #linkedAccounts}: the gateway reads the account again after the change, and the list's
+ * {@link dev.bluestep.global.dto.consoleglobaluser.LinkedAccountProvider} has no fallback for a provider this reader
+ * does not know, so a reader that binds it must be as new as the writer.</p>
+ *
  * @param linkedAccounts    the account's linked identities after the change, each as the Console shows it (never the
  *                          subject); empty after a password instead
  * @param credentialVersion the account's credential counter after the change, when the change moved it (a password

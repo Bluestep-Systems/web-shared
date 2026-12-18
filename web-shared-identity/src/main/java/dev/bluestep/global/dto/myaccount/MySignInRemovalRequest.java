@@ -19,7 +19,8 @@ import jakarta.validation.constraints.Size;
  * (a password the account no longer signs in with does not count: the way off the last identity is
  * {@link MyPasswordInsteadRequest}); {@link MyAccountWriteRefusal.Reason#SIGN_IN_IN_USE} when it is of the provider this
  * session signed in with; {@link MyAccountWriteRefusal.Reason#SIGN_IN_CHANGE_NOT_ALLOWED} for a kind whose sign-in is
- * bound.</p>
+ * bound; {@link MyAccountWriteRefusal.Reason#LINKED_ACCOUNTS_UNREADABLE} when the account's stored identities cannot all
+ * be read.</p>
  *
  * @param sessionProvider the provider this session signed in with ({@code microsoft}, {@code google}), which the
  *                        gateway knows and web-global does not; absent for a password session, and then left off the

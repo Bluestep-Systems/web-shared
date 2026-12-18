@@ -5,17 +5,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.RecordComponent;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import dev.bluestep.global.dto.ToStringRedaction;
 import dev.bluestep.global.dto.consoleglobaluser.ConsoleLinkedAccount;
 import dev.bluestep.global.dto.globaluserrecord.LinkedAccount;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import jakarta.validation.constraints.Size;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -277,5 +283,48 @@ class MyAccountSelfServiceWireTest {
 		}
 		// The Console's LAST_SIGN_IN_METHOD is not My Account's reason.
 		assertEquals(MyAccountWriteRefusal.Reason.UNKNOWN, MyAccountWriteRefusal.Reason.fromWire("LAST_SIGN_IN_METHOD"));
+	}
+
+	@Test
+	@DisplayName("6.61.0: the sign-in changes' bodies are validated: no blank identity, no oversized member")
+	void signInValidation() {
+		try (ValidatorFactory factory = Validation.byDefaultProvider().configure()
+				.messageInterpolator(new ParameterMessageInterpolator()).buildValidatorFactory()) {
+			Validator validator = factory.getValidator();
+			String subject = "109876543210987654321";
+			assertTrue(validator.validate(new MyLinkRequest("google", "https://accounts.google.com", subject)).isEmpty());
+			assertEquals(1, validator.validate(new MyLinkRequest(" ", "https://accounts.google.com", subject)).size());
+			assertEquals(1, validator.validate(new MyLinkRequest("google", "", subject)).size());
+			assertEquals(1, validator.validate(new MyLinkRequest("google", "https://accounts.google.com", " ")).size());
+			assertEquals(1, validator.validate(new MyLinkRequest("x".repeat(MyLinkRequest.MAX_PROVIDER + 1),
+					"https://accounts.google.com", subject)).size());
+			assertEquals(1, validator.validate(new MyLinkRequest("google", "https://accounts.google.com",
+					"s".repeat(MyLinkRequest.MAX_IDENTITY + 1))).size());
+
+			assertTrue(validator.validate(new MySignInRemovalRequest(null)).isEmpty());
+			assertTrue(validator.validate(new MySignInRemovalRequest("x".repeat(MyLinkRequest.MAX_PROVIDER))).isEmpty());
+			assertEquals(1, validator.validate(
+					new MySignInRemovalRequest("x".repeat(MyLinkRequest.MAX_PROVIDER + 1))).size());
+
+			assertTrue(validator.validate(
+					new MyPasswordInsteadRequest("p".repeat(MyPasswordChangeRequest.MAX_PASSWORD))).isEmpty());
+			assertEquals(1, validator.validate(
+					new MyPasswordInsteadRequest("p".repeat(MyPasswordChangeRequest.MAX_PASSWORD + 1))).size());
+		}
+		// The identity is read as LinkedAccount holds it: the same ceiling on both halves.
+		for (RecordComponent component : LinkedAccount.class.getRecordComponents()) {
+			assertEquals(MyLinkRequest.MAX_IDENTITY, sizeOf(component), component.getName());
+		}
+	}
+
+	/** The {@code @Size(max)} on a record component, as its private field carries it; -1 when it has none. */
+	private static int sizeOf(RecordComponent component) {
+		try {
+			Size size = component.getDeclaringRecord().getDeclaredField(component.getName()).getAnnotation(Size.class);
+			return size == null ? -1 : size.max();
+		}
+		catch (NoSuchFieldException e) {
+			throw new AssertionError(e);
+		}
 	}
 }

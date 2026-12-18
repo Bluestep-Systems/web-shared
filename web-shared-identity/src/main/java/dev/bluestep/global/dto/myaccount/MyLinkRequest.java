@@ -14,8 +14,10 @@ import jakarta.validation.constraints.Size;
  *
  * <p>Refused ({@link MyAccountWriteRefusal}) as {@link MyAccountWriteRefusal.Reason#IDENTITY_LINKED} when any account,
  * this one included, already carries the identity; {@link MyAccountWriteRefusal.Reason#ALREADY_LINKED} when the account
- * already holds an identity of that provider; {@link MyAccountWriteRefusal.Reason#SIGN_IN_CHANGE_NOT_ALLOWED} for a kind
- * whose sign-in is bound. The sizes here are only how much is read at all, as {@code LinkedAccount} holds them.
+ * already holds an identity of that provider; {@link MyAccountWriteRefusal.Reason#INVALID_REQUEST} when the issuer is not
+ * the named provider's; {@link MyAccountWriteRefusal.Reason#SIGN_IN_CHANGE_NOT_ALLOWED} for a kind whose sign-in is bound;
+ * {@link MyAccountWriteRefusal.Reason#LINKED_ACCOUNTS_UNREADABLE} when the account's stored identities cannot all be read.
+ * The sizes here are only how much is read at all, as {@code LinkedAccount} holds them.
  * {@link #toString()} prints only the provider.</p>
  *
  * @param provider the provider's id as the gateway names it ({@code microsoft}, {@code google}); the issuer must be one
