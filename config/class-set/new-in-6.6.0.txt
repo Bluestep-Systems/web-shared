@@ -241,7 +241,7 @@ dev/bluestep/global/dto/consoleglobaluser/ConsoleGlobalUserDeleteRequest.class
 dev/bluestep/global/dto/registry/RegistryHostAccessResponse.class
 # 6.60.0 (CU-1k5g91bvd86): self sign-up with a single sign-on provider
 dev/bluestep/global/dto/signup/SignUpProviderCompletionRequest.class
-# 6.61.0 (CU-1k5g91bvd89): a signed-in account adds, removes or switches away from its own single sign-on identities
+# 6.60.0 also (CU-1k5g91bvd89): a signed-in account adds, removes or switches away from its own single sign-on identities
 dev/bluestep/global/dto/myaccount/MyLinkRequest.class
 dev/bluestep/global/dto/myaccount/MyPasswordInsteadRequest.class
 dev/bluestep/global/dto/myaccount/MySignInRemovalRequest.class

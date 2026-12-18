@@ -31,7 +31,7 @@
  *       ({@link MyEmailConfirmRequest}): {@code 200} {@link MyAccountResponse}. The old address is told.</li>
  * </ul>
  *
- * <h2>The account's own sign-ins (6.61.0, CU-1k5g91bvd89)</h2>
+ * <h2>The account's own sign-ins (6.60.0, CU-1k5g91bvd89)</h2>
  *
  * <p>Behind {@code global.self-service.sign-in-methods.enabled} ({@link MySelfService#signInMethods}), each with the
  * ticket, each answered {@code 200} {@link MySignInsChanged}, the account's email told. A kind whose sign-in is bound

@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.bluestep.global.dto.consoleglobaluser.ConsoleLinkedAccount;
 
 /**
- * The answer of the account's three sign-in changes (6.61.0, CU-1k5g91bvd89): {@link MyLinkRequest},
+ * The answer of the account's three sign-in changes (6.60.0, CU-1k5g91bvd89): {@link MyLinkRequest},
  * {@link MySignInRemovalRequest} and {@link MyPasswordInsteadRequest}. The gateway ends the account's other sessions
  * and, after a password instead, binds the session the change came from to {@link #credentialVersion}.
  *

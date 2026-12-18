@@ -1269,9 +1269,9 @@ bluestepLibrary {
 //     IDENTITY_LINKED (409; forward-bound: an older gateway reads it UNKNOWN, and only the new route answers it).
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // A MINOR. RELEASE ORDER: this artifact, then web-global (V6_60_0) with the gateway built on it, then bluestep-net.
-// 6.61.0 (number PROVISIONAL: the web-global hub assigns it at merge; stacked on 6.60.0, web-shared#91) is a
-// signed-in account adding, removing or switching away from its own single sign-on identities in My Account
-// (CU-1k5g91bvd89). ADDITIVE, source- and wire-compatible:
+// 6.60.0 also carries (CU-1k5g91bvd89, web-shared#93; folded into 6.60.0 with self sign-up on 2026-12-18, one
+// release and one web-global contract tag for both) a signed-in account adding, removing or switching away from its
+// own single sign-on identities in My Account. ADDITIVE, source- and wire-compatible:
 //   * dto.myaccount: MyLinkRequest (provider, issuer, subject), the body of POST /my-account/linked-accounts;
 //     MySignInRemovalRequest (sessionProvider, absent for a password session), the body of
 //     POST /my-account/linked-accounts/{id}/removal; MyPasswordInsteadRequest (newPassword), the body of
@@ -1280,13 +1280,13 @@ bluestepLibrary {
 //     absent (an older web-global sends none; changesSignIns() reads that as false); the 6.37.0 constructor stays.
 //     MyAccountWriteRefusal.Reason gains IDENTITY_LINKED, ALREADY_LINKED, LAST_SIGN_IN, SIGN_IN_IN_USE,
 //     LINKED_ACCOUNT_NOT_FOUND (409; not a 404, which with a body is the contract's not-served answer, as the
-//     Console's reason of that name), NOT_LINKED (422), SIGN_IN_CHANGE_NOT_ALLOWED (403) and
+//     Console's reason of that name), NOT_LINKED (422), SIGN_IN_CHANGE_NOT_ALLOWED (403), STEP_UP_STALE (403: a
+//     live ticket whose factor is older than adding a sign-in or a password instead allows) and
 //     LINKED_ACCOUNTS_UNREADABLE (503); forward-bound: an older gateway reads them UNKNOWN, and only the new routes
 //     answer them.
 //   * Declared in config/class-set/new-in-6.6.0.txt.
-// A MINOR. RELEASE ORDER: this artifact, then web-global (its next contract tag) with the gateway built on it, then
-// bluestep-net.
-version = '6.61.0'
+// RELEASE ORDER as above: this artifact, then web-global (V6_60_0) with the gateway built on it, then bluestep-net.
+version = '6.60.0'
 
 repositories {
     mavenLocal()

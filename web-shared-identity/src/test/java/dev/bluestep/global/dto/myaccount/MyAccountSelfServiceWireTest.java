@@ -158,7 +158,7 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("6.61.0: the switches answer whether the account may change its sign-ins, absent read as false")
+	@DisplayName("6.60.0: the switches answer whether the account may change its sign-ins, absent read as false")
 	void signInMethods() {
 		MySelfService on = new MySelfService(true, true, true, true, false, false, "google", true, true);
 		String json = JSON.writeValueAsString(on);
@@ -185,7 +185,7 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("6.61.0: the link carries the provider and the identity, and prints only the provider")
+	@DisplayName("6.60.0: the link carries the provider and the identity, and prints only the provider")
 	void link() {
 		MyLinkRequest request = new MyLinkRequest("google", "https://accounts.google.com", "109876543210987654321");
 		String json = JSON.writeValueAsString(request);
@@ -204,7 +204,7 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("6.61.0: the password instead carries the new password only, and never prints it")
+	@DisplayName("6.60.0: the password instead carries the new password only, and never prints it")
 	void passwordInstead() {
 		MyPasswordInsteadRequest request = new MyPasswordInsteadRequest("correct horse battery staple");
 		String json = JSON.writeValueAsString(request);
@@ -215,7 +215,7 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("6.61.0: the removal names the session's provider, and nothing for a password session")
+	@DisplayName("6.60.0: the removal names the session's provider, and nothing for a password session")
 	void removal() {
 		MySignInRemovalRequest sso = new MySignInRemovalRequest("microsoft");
 		String json = JSON.writeValueAsString(sso);
@@ -230,7 +230,7 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("6.61.0: the answer lists the identities left, and the counter only when the change moved it")
+	@DisplayName("6.60.0: the answer lists the identities left, and the counter only when the change moved it")
 	void signInsChanged() {
 		ConsoleLinkedAccount google = ConsoleLinkedAccount.of(
 				new LinkedAccount("https://accounts.google.com", "109876543210987654321"));
@@ -259,7 +259,7 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("6.61.0: the sign-in refusals carry their statuses and bind by name")
+	@DisplayName("6.60.0: the sign-in refusals carry their statuses and bind by name")
 	void signInRefusals() {
 		assertEquals(409, MyAccountWriteRefusal.Reason.IDENTITY_LINKED.status());
 		assertEquals(409, MyAccountWriteRefusal.Reason.ALREADY_LINKED.status());
@@ -267,13 +267,14 @@ class MyAccountSelfServiceWireTest {
 		assertEquals(422, MyAccountWriteRefusal.Reason.NOT_LINKED.status());
 		assertEquals(409, MyAccountWriteRefusal.Reason.SIGN_IN_IN_USE.status());
 		assertEquals(403, MyAccountWriteRefusal.Reason.SIGN_IN_CHANGE_NOT_ALLOWED.status());
+		assertEquals(403, MyAccountWriteRefusal.Reason.STEP_UP_STALE.status());
 		// Not a 404: a 404 with a body is the contract's not-served answer.
 		assertEquals(409, MyAccountWriteRefusal.Reason.LINKED_ACCOUNT_NOT_FOUND.status());
 		assertEquals(503, MyAccountWriteRefusal.Reason.LINKED_ACCOUNTS_UNREADABLE.status());
 		for (MyAccountWriteRefusal.Reason reason : List.of(MyAccountWriteRefusal.Reason.IDENTITY_LINKED,
 				MyAccountWriteRefusal.Reason.ALREADY_LINKED, MyAccountWriteRefusal.Reason.LAST_SIGN_IN,
 				MyAccountWriteRefusal.Reason.NOT_LINKED, MyAccountWriteRefusal.Reason.SIGN_IN_IN_USE,
-				MyAccountWriteRefusal.Reason.SIGN_IN_CHANGE_NOT_ALLOWED,
+				MyAccountWriteRefusal.Reason.SIGN_IN_CHANGE_NOT_ALLOWED, MyAccountWriteRefusal.Reason.STEP_UP_STALE,
 				MyAccountWriteRefusal.Reason.LINKED_ACCOUNT_NOT_FOUND,
 				MyAccountWriteRefusal.Reason.LINKED_ACCOUNTS_UNREADABLE)) {
 			MyAccountWriteRefusal refusal = new MyAccountWriteRefusal(reason, "x");
@@ -286,7 +287,7 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
-	@DisplayName("6.61.0: the sign-in changes' bodies are validated: no blank identity, no oversized member")
+	@DisplayName("6.60.0: the sign-in changes' bodies are validated: no blank identity, no oversized member")
 	void signInValidation() {
 		try (ValidatorFactory factory = Validation.byDefaultProvider().configure()
 				.messageInterpolator(new ParameterMessageInterpolator()).buildValidatorFactory()) {

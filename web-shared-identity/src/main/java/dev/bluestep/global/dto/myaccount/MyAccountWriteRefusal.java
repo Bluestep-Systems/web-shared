@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
  * Why web-global refused one of the acting account's own changes (6.33.0, CU-1k5g91btxz7): the password change, the
- * profile change, the email change and its confirmation; from 6.61.0 also the sign-in changes ({@link MyLinkRequest},
+ * profile change, the email change and its confirmation; from 6.60.0 also the sign-in changes ({@link MyLinkRequest},
  * {@link MySignInRemovalRequest}, {@link MyPasswordInsteadRequest}). Nothing was written. The status is the reason's
  * ({@link Reason#status()}); a missing or disabled account stays {@link MyAccountRefusal} {@code ACCOUNT_DISABLED}.
  *
@@ -90,7 +90,7 @@ public record MyAccountWriteRefusal(Reason reason, String message,
 		PASSWORD_UNCHANGED(422),
 		/**
 		 * 422: this account has a linked single sign-on identity, so it signs in through that and holds no password it
-		 * can change here (ruling 40). From 6.61.0 the way to a password is {@link MyPasswordInsteadRequest}, which sets one
+		 * can change here (ruling 40). From 6.60.0 the way to a password is {@link MyPasswordInsteadRequest}, which sets one
 		 * and removes every identity in one change (the last identity cannot be removed alone: {@link #LAST_SIGN_IN}).
 		 */
 		SSO_REQUIRED(422),
@@ -125,30 +125,37 @@ public record MyAccountWriteRefusal(Reason reason, String message,
 		/** 503: the mail relay did not take the code; nothing is pending. */
 		MAIL_UNAVAILABLE(503),
 		/**
-		 * 409 (6.61.0, CU-1k5g91bvd89): an account already carries that identity, this one or another. Which one is never
+		 * 409 (6.60.0, CU-1k5g91bvd89): an account already carries that identity, this one or another. Which one is never
 		 * said.
 		 */
 		IDENTITY_LINKED(409),
-		/** 409 (6.61.0): the account already holds an identity of that provider. */
+		/** 409 (6.60.0): the account already holds an identity of that provider. */
 		ALREADY_LINKED(409),
 		/**
-		 * 409 (6.61.0): the removal would leave the account no identity to sign in with. A password the account no
+		 * 409 (6.60.0): the removal would leave the account no identity to sign in with. A password the account no
 		 * longer signs in with does not count; the way off the last identity is the password instead.
 		 */
 		LAST_SIGN_IN(409),
-		/** 422 (6.61.0): a password instead for an account with nothing linked; it changes its password instead. */
+		/** 422 (6.60.0): a password instead for an account with nothing linked; it changes its password instead. */
 		NOT_LINKED(422),
-		/** 409 (6.61.0): the removal names an identity of the provider this session signed in with. */
+		/** 409 (6.60.0): the removal names an identity of the provider this session signed in with. */
 		SIGN_IN_IN_USE(409),
-		/** 403 (6.61.0): this account's kind binds how it signs in, so it may not change its own sign-ins. */
+		/** 403 (6.60.0): this account's kind binds how it signs in, so it may not change its own sign-ins. */
+		/**
+		 * 403 (6.60.0): the step-up ticket is good, but the factor it proves is older than adding a sign-in
+		 * ({@link MyLinkRequest}) or a password instead ({@link MyPasswordInsteadRequest}) allows: those need a factor
+		 * re-proven within minutes (web-global's {@code global.self-service.sign-in-methods.fresh-step-up}, ten by
+		 * default), not the two hours other changes take. Nothing was spent; confirm it's you again, then retry.
+		 */
+		STEP_UP_STALE(403),
 		SIGN_IN_CHANGE_NOT_ALLOWED(403),
 		/**
-		 * 409 (6.61.0): the account carries no linked identity with that id (gone since it was read, or never there). Not
+		 * 409 (6.60.0): the account carries no linked identity with that id (gone since it was read, or never there). Not
 		 * a 404: a 404 with a body is the contract's not-served answer, as for the Console's reason of the same name.
 		 */
 		LINKED_ACCOUNT_NOT_FOUND(409),
 		/**
-		 * 503 (6.61.0): the account's stored linked identities cannot all be read, so a change could erase ones nobody
+		 * 503 (6.60.0): the account's stored linked identities cannot all be read, so a change could erase ones nobody
 		 * was shown. Nothing was written. The Console's reason of the same name, now also My Account's.
 		 */
 		LINKED_ACCOUNTS_UNREADABLE(503),

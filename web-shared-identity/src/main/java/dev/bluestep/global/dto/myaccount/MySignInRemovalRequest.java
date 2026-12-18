@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.Size;
 
 /**
- * {@code POST /my-account/linked-accounts/{id}/removal} (6.61.0, CU-1k5g91bvd89): the acting account removes one of its
+ * {@code POST /my-account/linked-accounts/{id}/removal} (6.60.0, CU-1k5g91bvd89): the acting account removes one of its
  * own linked identities, named in the path by its
  * {@link dev.bluestep.global.dto.consoleglobaluser.ConsoleLinkedAccount#id}, behind a step-up ticket
  * ({@code B6P-Step-Up-Ticket}). Another identity must remain. Answered {@code 200} {@link MySignInsChanged}.

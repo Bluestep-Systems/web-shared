@@ -153,7 +153,7 @@ class MyAccountWireTest {
 	}
 
 	@Test
-	@DisplayName("6.61.0: the sign-in changes' answer shows each identity as the account's view does, never the subject")
+	@DisplayName("6.60.0: the sign-in changes' answer shows each identity as the account's view does, never the subject")
 	void signInsChangedShowsNoSubject() {
 		MySignInsChanged changed = new MySignInsChanged(List.of(ConsoleLinkedAccount.of(
 				new LinkedAccount("https://login.microsoftonline.com/t/v2.0", "fictional-subject-0123wxyz"))), null,

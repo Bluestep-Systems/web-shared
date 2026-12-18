@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  *                         mailed code ({@code POST /my-account/email-confirmation}: the mail relay and the code key in
  *                         place), My Account's "Confirm email address"; absent from an older web-global, which
  *                         serves no such route ({@link #confirmsEmail()} reads that as false)
- * @param signInMethods    from 6.61.0 (CU-1k5g91bvd89): whether the account may change its own sign-ins now (add a
+ * @param signInMethods    from 6.60.0 (CU-1k5g91bvd89): whether the account may change its own sign-ins now (add a
  *                         provider, remove one while another stays, or switch to a password instead:
  *                         {@link MyLinkRequest}, {@link MySignInRemovalRequest}, {@link MyPasswordInsteadRequest};
  *                         {@code global.self-service.sign-in-methods.enabled}, one-way credentials accepted and the
@@ -69,7 +69,7 @@ public record MySelfService(boolean passwordChange, boolean profile, boolean ema
 		return Boolean.TRUE.equals(emailConfirmation);
 	}
 
-	/** {@link #signInMethods}, as an {@code Optional}: empty from a web-global older than 6.61.0. */
+	/** {@link #signInMethods}, as an {@code Optional}: empty from a web-global older than 6.60.0. */
 	public Optional<Boolean> optSignInMethods() {
 		return Optional.ofNullable(signInMethods);
 	}
