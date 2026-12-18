@@ -101,7 +101,7 @@ class NullableComponentWireTest {
 		c.put("aitenantblock.AiTenantBlockResponse.present", new AiTenantBlockResponse(7L, "acme", "org-1",
 				"abuse", T1));
 		c.put("aitenantconfig.AiTenantConfigRequest.absent", new AiTenantConfigRequest("acme", null, null,
-				null, null, 5, null, null, null));
+				null, null, 5, null, null, null, null));
 		c.put("aitenantconfig.AiTenantConfigRequest.present", new AiTenantConfigRequest("acme", "org-1", "u-9",
 				"chat", 250_000L, 5, BudgetSchedule.MONTHLY, -420, Boolean.TRUE, 32000));
 		c.put("aitenantconfig.AiTenantConfigResponse.absent", new AiTenantConfigResponse(3L, "acme", null, null,

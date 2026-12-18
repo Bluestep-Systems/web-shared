@@ -15,7 +15,8 @@ import dev.bluestep.global.dto.ai.BudgetSchedule;
  * Read model for an ai_tenant_config row. Empty {@code unitId}/{@code userId}/{@code flag}
  * are wildcards against that dimension; an empty {@code maxSpendMicros} means the
  * scope is uncapped (metered but not gated on spend). An empty {@code maxTokens} (6.60.0) means
- * the scope keeps the caller's default output ceiling; it is written only when present, so a row
+ * the scope sets no output ceiling of its own (a preflight takes the nearest wider scope row's, or
+ * the caller's default); it is written only when present, so a row
  * without one reads back in the bytes every earlier release served.
  *
  * <p>See {@link AiTenantConfigRequest} for why the optional dimensions resolve unit-before-
@@ -66,7 +67,7 @@ public record AiTenantConfigResponse(
 		return maxSpendMicros == null ? OptionalLong.empty() : OptionalLong.of(maxSpendMicros);
 	}
 
-	/** {@link #maxTokens}, as an {@code OptionalInt}: empty when the scope keeps the caller's default. */
+	/** {@link #maxTokens}, as an {@code OptionalInt}: empty when the scope sets no ceiling of its own. */
 	public OptionalInt optMaxTokens() {
 		return maxTokens == null ? OptionalInt.empty() : OptionalInt.of(maxTokens);
 	}

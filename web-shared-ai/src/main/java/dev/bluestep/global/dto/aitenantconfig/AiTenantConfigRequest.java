@@ -45,8 +45,8 @@ import jakarta.validation.constraints.Positive;
  * guard and is always required.</p>
  *
  * <p>{@code maxTokens} (6.60.0) is the most output tokens one model request in the scope may ask
- * for. Omit it to leave the caller's own default ceiling in force; when present it must be
- * positive. It is appended after {@code enabled} and written only when present, so a request
+ * for. Omit it and the scope takes the nearest wider scope row's ceiling, or the caller's own
+ * default when no wider row sets one; when present it must be positive (there is no upper bound). It is appended after {@code enabled} and written only when present, so a request
  * without it is byte-identical to one from any earlier release. Like {@code maxSpendMicros}, an
  * upsert that omits it clears it: the request replaces the scope's limits whole.</p>
  */
@@ -65,8 +65,11 @@ public record AiTenantConfigRequest(
 
 	/**
 	 * A request that names no {@code maxTokens}, as every caller before 6.60.0 wrote one: the scope
-	 * keeps the caller's default output ceiling.
+	 * sets no output ceiling of its own.
+	 *
+	 * @deprecated since 6.60.0; use the canonical constructor and pass {@code maxTokens}.
 	 */
+	@Deprecated(since = "6.60.0")
 	public AiTenantConfigRequest(final String tenantId, final @Nullable String unitId,
 			final @Nullable String userId, final @Nullable String flag, final @Nullable Long maxSpendMicros,
 			final Integer maxIterations, final @Nullable BudgetSchedule budgetSchedule,
@@ -110,7 +113,7 @@ public record AiTenantConfigRequest(
 		return Optional.ofNullable(enabled);
 	}
 
-	/** {@link #maxTokens}, as an {@code OptionalInt}: empty when the scope keeps the caller's default. */
+	/** {@link #maxTokens}, as an {@code OptionalInt}: empty when the scope sets no ceiling of its own. */
 	public OptionalInt optMaxTokens() {
 		return maxTokens == null ? OptionalInt.empty() : OptionalInt.of(maxTokens);
 	}

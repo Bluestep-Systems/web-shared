@@ -16,10 +16,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * {@code maxIterations} and no {@code denialCode}; a denied result carries a
  * {@code denialCode} and no {@code maxIterations}.</p>
  *
- * <p>{@code maxTokens} (6.60.0, key {@code "k"}) is the output ceiling the scope's config row sets
- * for each model request in the turn, present only on an authorized result whose row names one.
- * It is written only when present, so a response without it is byte-identical to the one every
- * earlier release emitted, and a caller that predates it never sees the key.</p>
+ * <p>{@code maxTokens} (6.60.0, key {@code "k"}) is the output ceiling for each model request in
+ * the turn, present only on an authorized result: the matched config row's ceiling, or when that
+ * row sets none, the nearest wider scope row's (counted even when that row is switched off: a cap
+ * is a limit, not a permission). It is written only when present, so a response
+ * without it is byte-identical to the one every earlier release emitted. A response with it is
+ * not kept from older callers: web-global answers it under every contract tag, so a caller built
+ * on a release before 6.60.0 receives the key and, reading with unknown properties ignored (the
+ * Jackson 3 default), drops it.</p>
  */
 public record AiPreflightResponse(
 		@JsonProperty("a") boolean authorized,
@@ -45,8 +49,8 @@ public record AiPreflightResponse(
 	}
 
 	/**
-	 * {@link #maxTokens}, as an {@code OptionalInt}: present when the scope's config row sets an output
-	 * ceiling, empty when the caller's own default applies.
+	 * {@link #maxTokens}, as an {@code OptionalInt}: present when the matched row or a wider scope
+	 * row sets an output ceiling, empty when the caller's own default applies.
 	 */
 	public OptionalInt optMaxTokens() {
 		return maxTokens == null ? OptionalInt.empty() : OptionalInt.of(maxTokens);

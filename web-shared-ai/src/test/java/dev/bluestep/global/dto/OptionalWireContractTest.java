@@ -128,8 +128,7 @@ class OptionalWireContractTest {
 
 	/**
 	 * 6.60.0's output ceiling rides key {@code "k"}, appended after {@code "i"}, and only when present: a
-	 * result without one keeps the bytes every earlier release wrote, so a caller that predates the key
-	 * never meets it.
+	 * result without one keeps the bytes every earlier release wrote.
 	 */
 	@Test
 	void maxTokensIsKeyKAndOnlyWrittenWhenPresent() throws Exception {
