@@ -1,0 +1,61 @@
+query ChangeHistory($id: TopId!, $first: Int, $after: String) {
+  history(id: $id, first: $first, after: $after) {
+    totalCount
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      cursor
+      node {
+        objectId
+        version
+        at
+        kind
+        restoredFrom
+        modifier {
+          id
+          displayName
+        }
+        viaFormulas {
+          id
+          displayName
+        }
+        changes {
+          __typename
+          ... on SettingChange {
+            setting
+            kind
+            before
+            after
+          }
+          ... on FieldChange {
+            field {
+              id
+              label
+            }
+            valueBefore: before {
+              valueAsString
+            }
+            valueAfter: after {
+              valueAsString
+            }
+          }
+          ... on PermissionChange {
+            kind
+            subject {
+              id
+              displayName
+            }
+            levelBefore: before {
+              name
+            }
+            levelAfter: after {
+              name
+            }
+          }
+        }
+      }
+    }
+  }
+}

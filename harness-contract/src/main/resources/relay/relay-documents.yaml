@@ -1,0 +1,39 @@
+# The tenant relay's allow-list (harness-contract 1.11.0): every GraphQL document web may run on a tenant for Console,
+# as the acting global user. Read by dev.bluestep.harness.relay.HarnessRelayRegistry, which fails closed on anything
+# incomplete. Each entry is one file, relay/<area>/<id>.graphql, pinned by its SHA-256.
+#
+# Every addition or change here needs a security review before merge (harness-contract/README.md, "The tenant relay
+# registry"). Before listing a document:
+#   - kind READ is a query and its stepUp is NONE; kind WRITE is a mutation, stepUp WINDOW (routine write: an open
+#     step-up window, no use spent) or SPEND (dangerous write: deletes, grants, script triggers and elevation,
+#     endpoints, domains, login settings, schema apply, Features; one use per call);
+#   - a WRITE has exactly one top-level mutation field; unless it is a create, it declares $expectedVersion: Int!
+#     and passes it in that field's arguments (that it is the right argument is the reviewer's to check);
+#   - tiers is who may call it: SUPER (BlueStep super users), RESELLER (reseller super users, their reseller's tenants);
+#   - a WRITE reaching a mutation not listed before needs that fetcher read for internal elevation (a fetcher that
+#     loads as a super user for anything but answering about the caller);
+#   - select no secret-bearing field (token material, stored-encrypted values, passwords).
+# The guard test (HarnessRelayRegistryGuardTest) pins every hash a second time.
+documents:
+  - id: capabilities
+    area: tenant
+    description: >-
+      What the acting user may do in the tenant, so Console shows only the areas they can use: whether they are an
+      organization administrator (adminScope), their global-administrator, reseller-administrator and session
+      super-user flags, and whether the tenant has Relate.
+    kind: READ
+    stepUp: NONE
+    tiers: [RESELLER, SUPER]
+    since: 1.11.0
+    sha256: 19f2eafdd571a5ff703495c5c37d758207d18193ad4568ba948f06d1a232d26c
+  - id: change-history
+    area: audit
+    description: >-
+      One page of an object's stored change history (history(id, first, after)), newest first: each version's
+      modifier, kind and changes. The tenant answers only what the acting user may view (VIEW on the object; fields
+      they may not view are left out).
+    kind: READ
+    stepUp: NONE
+    tiers: [RESELLER, SUPER]
+    since: 1.11.0
+    sha256: 7fa845a1a5834c43b4d58ec65181f7e0849f64c37df2f9221ec0181e4d39b363

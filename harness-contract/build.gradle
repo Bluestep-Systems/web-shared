@@ -152,13 +152,34 @@ plugins {
 // `version`, and in the 1.10.0 javadocs and sample javadocs only.
 // Unreleased (CU-1k5g91bvqm1, the true-super rename): "fleet super" is "true-super" in the javadoc (javadoc only; no
 // wire change, no release needed for it).
-version = '1.10.0'
+//
+// 1.11.0 (CU-1k5g91bwf70, Console tenant administration, Phase 0 umbrella CU-1k5g91bw6uq): the tenant relay.
+// POST /harness/tenant-relay/{tenantId} with B6P-Contract: 1.11.0 runs one reviewed GraphQL document on the tenant as
+// the acting global user, seated through the tenant's own sign-in funnel, for BlueStep super users and reseller super
+// users only. Body HarnessTenantRelayRequest: actor (1.7.0's HarnessRepositoryActor, role SUPER or RESELLER), document
+// (HarnessRelayDocumentRef: id and SHA-256, never text), variables (a JSON object, at most 64 KiB, GraphQL-name keys),
+// clientAddress (an IP literal, for the tenant's IP filter) and requestId (a lowercase UUID). Answer
+// HarnessTenantRelayAnswer: tenant, outcome ANSWERED / REFUSED / NOT_SEATED / DOCUMENT_UNKNOWN / TENANT_ABSENT
+// (forward-binding UNKNOWN), data (a list of at most one JSON object, at most 1 MiB) and refusals (at most 50:
+// HarnessRelayRefusal code, reason, path, currentVersion, message; the codes are web's GraphQL error codes plus
+// INVALID_VARIABLES and ANSWER_TOO_LARGE). HarnessRelayJson checks the untyped JSON's shape, depth (32) and size.
+// Package dev.bluestep.harness.dto.tenantrelay; HarnessPaths.TENANT_RELAY.
+// The registry: src/main/resources/relay/relay-documents.yaml and relay/<area>/<id>.graphql, loaded by
+// dev.bluestep.harness.relay.HarnessRelayRegistry (fails closed; snakeyaml-engine, the module's first runtime
+// dependency, as `implementation`), each document classified by kind (READ/WRITE), step-up (NONE/WINDOW/SPEND), tiers
+// (SUPER, RESELLER) and since, and pinned by hash. First documents, both READ, NONE, both tiers: capabilities
+// (tenant) and change-history (audit). Every change under relay/ needs a security review (README.md).
+// Fixtures TENANT_RELAY_*. ADDITIVE: every earlier wire is unchanged (HarnessRepositoryActor's javadoc only).
+version = '1.11.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.
     api 'org.jspecify:jspecify:1.0.1'
     api 'com.fasterxml.jackson.core:jackson-annotations:2.21'
     api 'jakarta.validation:jakarta.validation-api:3.1.1'
+
+    // 1.11.0: reads the relay registry's manifest (HarnessRelayRegistry). YAML 1.2, no class construction from tags.
+    implementation 'org.snakeyaml:snakeyaml-engine:3.2'
 
     testFixturesCompileOnly 'org.jspecify:jspecify:1.0.1'
 
@@ -167,5 +188,7 @@ dependencies {
     testImplementation 'org.hibernate.validator:hibernate-validator:9.0.1.Final'
     testImplementation 'tools.jackson.core:jackson-databind:3.1.6'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.0'
+    // The relay registry's guard test parses every document (web runs graphql-java 26.2 too).
+    testImplementation 'com.graphql-java:graphql-java:26.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

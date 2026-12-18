@@ -1,0 +1,1 @@
+{"tenant":"U9000000000001","outcome":"ANSWERED","data":[{"adminScope":{"organizationAdmin":false},"user":{"globalAdmin":false,"resellerAdmin":true,"sessionSuperUser":false},"app":{"org":{"licenses":null}}}],"refusals":[{"code":"FORBIDDEN","reason":[],"path":["app","org","licenses"],"currentVersion":[],"message":[]}]}

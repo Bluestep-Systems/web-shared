@@ -16,7 +16,9 @@ import jakarta.validation.constraints.Size;
  * Who a repositories write runs for: the global user web-global authenticated (by its key, as save flow's and the
  * package operations' writes carry it), with the role and reseller the gateway's scope check held them to, so web's
  * record of the write names the real person and how they came to it. The gateway has already re-derived their scope
- * from the Console organization id; web records these facts and grants nothing on them.
+ * from the Console organization id; web records these facts and grants nothing on them. Since 1.11.0 also the actor of
+ * the tenant relay ({@code dev.bluestep.harness.dto.tenantrelay.HarnessTenantRelayRequest}), where web additionally
+ * checks the role against the relayed document's tiers.
  *
  * @param user     the global user, by web-global's key (222222, n)
  * @param role     how they reach the tenant; never UNKNOWN in a request
