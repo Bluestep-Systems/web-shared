@@ -12,8 +12,9 @@ import java.util.stream.Stream;
 
 /**
  * The platform endorsements web's code knows (from 6.16.0): one constant per constant of the monolith's
- * {@code myassn.security.Endorsement} (web {@code c5db0392dc}, 26 ids), which a web test pins to this list; and from
- * 6.22.0 the ids web-shared adds that the monolith does not know ({@link #WEB_SHARED_ONLY}: {@link #CONSOLE_ACCESS}).
+ * {@code myassn.security.Endorsement} (from 6.60.0 web {@code e8ae2d0ade}, 30 ids), which a web test pins to this
+ * list; and from 6.22.0 the ids web-shared adds that the monolith does not know ({@link #WEB_SHARED_ONLY}:
+ * {@link #CONSOLE_ACCESS}).
  * The monolith stores and signs in with any token as free text ({@code User.delimitedStringToSet}, no enum parse), so
  * an id of web-shared's own survives its edit form and sign-in unchanged and opens no gate there.
  *
@@ -38,7 +39,9 @@ import java.util.stream.Stream;
  * reseller super, read from the account's record): whoever may give an endorsement through a grant right may use it.
  * Its holder passes that gate whether or not the endorsement is stored, so a super user that held the right alone
  * keeps working and nothing stored changes. A tenant user, a global user who is not a super user, or a tenant user
- * elevated to run formulas as super gets nothing from a grant right.</p>
+ * elevated to run formulas as super gets nothing from a grant right. A grant right opens every gate its endorsement
+ * opens: from 6.60.0 {@link #GRANT_ADVANCED_QUERY_RAW_TABLES} opens {@link #ADVANCED_QUERY}'s gate too, as
+ * {@link #ADVANCED_QUERY_RAW_TABLES} does, though it grants ADVANCED_QUERY_RAW_TABLES alone.</p>
  *
  * <p>Labels and groups: U-PLAN §2.2 as Brendan approved it (2026-11-19); a marker with no drafted label is labelled
  * with its id. Descriptions follow the monolith's javadoc where it has one.</p>
@@ -78,6 +81,15 @@ public enum PlatformEndorsement {
 			"Adding the Tenant knowledge bases endorsement to other users, or removing it, and no other endorsement."
 					+ " Covers tenant users, and global users in the Console. Honoured on global identities only. Also"
 					+ " opens the Tenant knowledge bases gate on a super user's account."),
+	GRANT_ADVANCED_QUERY("Grant Advanced query", EndorsementGroup.ADMINISTRATION,
+			"Adding the Advanced query endorsement to other users, or removing it, and no other endorsement. Covers"
+					+ " tenant users, and global users in the Console. Honoured on global identities only. Also opens the"
+					+ " Advanced query gate on a super user's account."),
+	GRANT_ADVANCED_QUERY_RAW_TABLES("Grant Advanced query raw tables", EndorsementGroup.ADMINISTRATION,
+			"Adding the Advanced query raw tables endorsement to other users, or removing it, and no other endorsement:"
+					+ " not Advanced query alone. Covers tenant users, and global users in the Console. Honoured on global"
+					+ " identities only. Also opens the Advanced query raw tables gate, and so the Advanced query gate, on a"
+					+ " super user's account."),
 
 	AITOOLS("AI tools", EndorsementGroup.CAPABILITIES,
 			"The MCP transport, AI chat and the surfaces that advertise them. Honoured on global identities only."),
@@ -106,6 +118,15 @@ public enum PlatformEndorsement {
 			"Creating a BlueStep One site. Standalone: Engineer does not imply it."),
 	ALLOW_SCRIPT_INJECTION("Allow script injection", EndorsementGroup.CAPABILITIES,
 			"Allows bypassing XSS protection to inject raw HTML content."),
+	ADVANCED_QUERY("Advanced query", EndorsementGroup.CAPABILITIES,
+			"The raw SQL clauses of a record query's advanced query options, for a reseller super user, over the forms of"
+					+ " their own reseller's organizations and calling only allowlisted functions. A super user with no"
+					+ " reseller needs none. Honoured on global identities only.",
+			"ADVANCED_QUERY_RAW_TABLES", "GRANT_ADVANCED_QUERY", "GRANT_ADVANCED_QUERY_RAW_TABLES"),
+	ADVANCED_QUERY_RAW_TABLES("Advanced query raw tables", EndorsementGroup.CAPABILITIES,
+			"As Advanced query, and the clauses may also read the organization's own tables that are not forms. Also"
+					+ " opens the Advanced query gate. Honoured on global identities only.",
+			"GRANT_ADVANCED_QUERY_RAW_TABLES"),
 
 	NOTBLUESTEPEMPLOYEE("Not a BlueStep employee", EndorsementGroup.MARKERS,
 			"Marker, no gate: the person is not a BlueStep employee (read by a system field)."),
@@ -123,7 +144,9 @@ public enum PlatformEndorsement {
 	private static final Map<PlatformEndorsement, PlatformEndorsement> GRANT_RIGHTS = Map.of(
 			ENDPOINT, GRANT_ENDPOINT,
 			GIT_GENERAL, GRANT_GIT_GENERAL,
-			KNOWLEDGE_BASE, GRANT_KNOWLEDGE_BASE);
+			KNOWLEDGE_BASE, GRANT_KNOWLEDGE_BASE,
+			ADVANCED_QUERY, GRANT_ADVANCED_QUERY,
+			ADVANCED_QUERY_RAW_TABLES, GRANT_ADVANCED_QUERY_RAW_TABLES);
 
 	private static final Map<String, PlatformEndorsement> BY_ID = Stream.of(values())
 			.collect(Collectors.toUnmodifiableMap(PlatformEndorsement::id, Function.identity()));

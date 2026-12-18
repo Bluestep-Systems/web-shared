@@ -16,12 +16,14 @@ import org.junit.jupiter.api.Test;
 class PlatformEndorsementTest {
 
 	/**
-	 * web's {@code myassn.security.Endorsement} at c5db0392dc, in its own (alphabetical) order. A web test pins the
-	 * monolith's enum to this catalog; this pins the catalog to what was read there.
+	 * web's {@code myassn.security.Endorsement} at e8ae2d0ade (6.60.0), in its own (alphabetical) order. A web test
+	 * pins the monolith's enum to this catalog; this pins the catalog to what was read there.
 	 */
-	static final List<String> WEB_ENUM = List.of("AITOOLS", "AI_PRICING", "AL_TECH", "ALLOW_SCRIPT_INJECTION",
-			"BLUESTEP_CORP", "CLIENT_ENDORSE", "COMMUNITYCC", "ENGINEER", "ENDPOINT", "ENDORSE", "FEEDBACK_TRIAGE",
-			"FORMHISTORY", "GIT_FULL", "GIT_GENERAL", "GLOBALUSERS", "GRANT_ENDPOINT", "GRANT_GIT_GENERAL",
+	static final List<String> WEB_ENUM = List.of("ADVANCED_QUERY",
+			"ADVANCED_QUERY_RAW_TABLES", "AITOOLS", "AI_PRICING", "AL_TECH", "ALLOW_SCRIPT_INJECTION", "BLUESTEP_CORP",
+			"CLIENT_ENDORSE", "COMMUNITYCC", "ENGINEER", "ENDPOINT", "ENDORSE", "FEEDBACK_TRIAGE", "FORMHISTORY", "GIT_FULL",
+			"GIT_GENERAL", "GLOBALUSERS", "GRANT_ADVANCED_QUERY", "GRANT_ADVANCED_QUERY_RAW_TABLES", "GRANT_ENDPOINT",
+			"GRANT_GIT_GENERAL",
 			"GRANT_KNOWLEDGE_BASE", "KNOWLEDGE_BASE", "LOG_VIEWER", "NOTBLUESTEPEMPLOYEE", "ONE_SITE_ENGINEER",
 			"ORG_LOGS", "TABLE_PARTITIONING", "TECH", "UBERTECH");
 
@@ -36,9 +38,10 @@ class PlatformEndorsementTest {
 		assertFalse(PlatformEndorsement.monolithCatalog().contains(PlatformEndorsement.CONSOLE_ACCESS));
 		assertTrue(PlatformEndorsement.catalog().contains(PlatformEndorsement.CONSOLE_ACCESS));
 		assertEquals(List.of("ENGINEER", "UBERTECH", "TECH", "ENDORSE", "GLOBALUSERS", "CLIENT_ENDORSE",
-				"CONSOLE_ACCESS", "GRANT_ENDPOINT", "GRANT_GIT_GENERAL", "GRANT_KNOWLEDGE_BASE", "AITOOLS",
-				"AI_PRICING", "ORG_LOGS", "LOG_VIEWER", "FEEDBACK_TRIAGE", "KNOWLEDGE_BASE", "GIT_GENERAL", "GIT_FULL",
-				"ENDPOINT", "TABLE_PARTITIONING", "FORMHISTORY", "ONE_SITE_ENGINEER", "ALLOW_SCRIPT_INJECTION",
+				"CONSOLE_ACCESS", "GRANT_ENDPOINT", "GRANT_GIT_GENERAL", "GRANT_KNOWLEDGE_BASE", "GRANT_ADVANCED_QUERY",
+				"GRANT_ADVANCED_QUERY_RAW_TABLES", "AITOOLS", "AI_PRICING", "ORG_LOGS", "LOG_VIEWER", "FEEDBACK_TRIAGE",
+				"KNOWLEDGE_BASE", "GIT_GENERAL", "GIT_FULL", "ENDPOINT", "TABLE_PARTITIONING", "FORMHISTORY",
+				"ONE_SITE_ENGINEER", "ALLOW_SCRIPT_INJECTION", "ADVANCED_QUERY", "ADVANCED_QUERY_RAW_TABLES",
 				"NOTBLUESTEPEMPLOYEE", "BLUESTEP_CORP", "AL_TECH", "COMMUNITYCC"),
 				PlatformEndorsement.catalog().stream().map(PlatformEndorsement::id).toList());
 		List<EndorsementGroup> groups = PlatformEndorsement.catalog().stream().map(PlatformEndorsement::group).toList();
@@ -83,34 +86,78 @@ class PlatformEndorsementTest {
 	}
 
 	@Test
-	@DisplayName("three endorsements have a grant right, and no grant right has one of its own")
+	@DisplayName("five endorsements have a grant right, and no grant right has one of its own")
 	void grantRights() {
 		assertEquals(Optional.of(PlatformEndorsement.GRANT_ENDPOINT), PlatformEndorsement.ENDPOINT.optGrantRight());
 		assertEquals(Optional.of(PlatformEndorsement.GRANT_GIT_GENERAL),
 				PlatformEndorsement.GIT_GENERAL.optGrantRight());
 		assertEquals(Optional.of(PlatformEndorsement.GRANT_KNOWLEDGE_BASE),
 				PlatformEndorsement.KNOWLEDGE_BASE.optGrantRight());
-		assertEquals(List.of("KNOWLEDGE_BASE", "GIT_GENERAL", "ENDPOINT"), PlatformEndorsement.catalog().stream()
-				.filter(endorsement -> endorsement.optGrantRight().isPresent()).map(PlatformEndorsement::id).toList());
+		assertEquals(Optional.of(PlatformEndorsement.GRANT_ADVANCED_QUERY),
+				PlatformEndorsement.ADVANCED_QUERY.optGrantRight());
+		assertEquals(Optional.of(PlatformEndorsement.GRANT_ADVANCED_QUERY_RAW_TABLES),
+				PlatformEndorsement.ADVANCED_QUERY_RAW_TABLES.optGrantRight());
+		assertEquals(
+				List.of("KNOWLEDGE_BASE", "GIT_GENERAL", "ENDPOINT", "ADVANCED_QUERY", "ADVANCED_QUERY_RAW_TABLES"),
+				PlatformEndorsement.catalog().stream().filter(endorsement -> endorsement.optGrantRight().isPresent())
+						.map(PlatformEndorsement::id).toList());
+		for (PlatformEndorsement endorsement : PlatformEndorsement.values()) {
+			endorsement.optGrantRight()
+					.ifPresent(right -> assertTrue(right.optGrantRight().isEmpty(), right + " has no grant right"));
+		}
 	}
 
+	/**
+	 * A grant right opens the gates its endorsement opens (web's {@code EndorsementGate}): its own endorsement's, and
+	 * the gate of every endorsement that one implies. From 6.60.0 that is more than one gate for
+	 * GRANT_ADVANCED_QUERY_RAW_TABLES, which also opens ADVANCED_QUERY's as ADVANCED_QUERY_RAW_TABLES does.
+	 */
 	@Test
-	@DisplayName("a grant right implies the endorsement it covers, and nothing else, and says so")
+	@DisplayName("a grant right implies the endorsement it covers and what that one implies, and nothing else, and says so")
 	void grantRightImpliesItsEndorsement() {
 		for (PlatformEndorsement endorsement : PlatformEndorsement.values()) {
 			endorsement.optGrantRight().ifPresent(right -> {
 				assertTrue(endorsement.impliedBy().contains(right), endorsement + " is implied by " + right);
-				assertTrue(right.description()
-						.endsWith(" Also opens the " + endorsement.label() + " gate on a super user's account."),
-						right + " says which gate it opens, and on whose account");
+				assertTrue(right.description().contains(" Also opens the " + endorsement.label() + " gate"),
+						right + " says which gate it opens");
+				assertTrue(right.description().endsWith(" on a super user's account."), right + " says on whose account");
 			});
 			for (PlatformEndorsement implier : endorsement.impliedBy()) {
 				if (implier.id().startsWith("GRANT_")) {
-					assertEquals(Optional.of(implier), endorsement.optGrantRight(),
-							implier + " implies only the endorsement it grants");
+					PlatformEndorsement granted = PlatformEndorsement.catalog().stream()
+							.filter(candidate -> candidate.optGrantRight().equals(Optional.of(implier))).findFirst()
+							.orElseThrow();
+					assertTrue(granted == endorsement || endorsement.impliedBy().contains(granted),
+							implier + " implies only what " + granted + " opens");
 				}
 			}
 		}
+	}
+
+	/**
+	 * 6.60.0: the advanced-query ladder, as web's {@code EndorsementGate} opens it ({@code CUSTOM_ADVANCED_QUERY} and
+	 * {@code CUSTOM_ADVANCED_QUERY_RAW_TABLES}). Global lane only on web, so each says it is honoured on global identities
+	 * only.
+	 */
+	@Test
+	@DisplayName("6.60.0 advanced query ladder: the raw-tables rung and both grant rights open the first rung")
+	void advancedQueryLadder() {
+		assertEquals(List.of(PlatformEndorsement.GRANT_ADVANCED_QUERY, PlatformEndorsement.GRANT_ADVANCED_QUERY_RAW_TABLES,
+				PlatformEndorsement.ADVANCED_QUERY_RAW_TABLES), PlatformEndorsement.ADVANCED_QUERY.impliedBy());
+		assertEquals(List.of(PlatformEndorsement.GRANT_ADVANCED_QUERY_RAW_TABLES),
+				PlatformEndorsement.ADVANCED_QUERY_RAW_TABLES.impliedBy());
+		assertEquals(List.of(), PlatformEndorsement.GRANT_ADVANCED_QUERY.impliedBy());
+		assertEquals(List.of(), PlatformEndorsement.GRANT_ADVANCED_QUERY_RAW_TABLES.impliedBy());
+		for (PlatformEndorsement endorsement : List.of(PlatformEndorsement.ADVANCED_QUERY,
+				PlatformEndorsement.ADVANCED_QUERY_RAW_TABLES, PlatformEndorsement.GRANT_ADVANCED_QUERY,
+				PlatformEndorsement.GRANT_ADVANCED_QUERY_RAW_TABLES)) {
+			assertTrue(endorsement.description().contains("Honoured on global identities only."), endorsement.id());
+			assertTrue(PlatformEndorsement.monolithCatalog().contains(endorsement), endorsement + " is web's own");
+		}
+		assertEquals(EndorsementGroup.ADMINISTRATION, PlatformEndorsement.GRANT_ADVANCED_QUERY.group());
+		assertEquals(EndorsementGroup.ADMINISTRATION, PlatformEndorsement.GRANT_ADVANCED_QUERY_RAW_TABLES.group());
+		assertEquals(EndorsementGroup.CAPABILITIES, PlatformEndorsement.ADVANCED_QUERY.group());
+		assertEquals(EndorsementGroup.CAPABILITIES, PlatformEndorsement.ADVANCED_QUERY_RAW_TABLES.group());
 	}
 
 	@Test

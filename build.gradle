@@ -1286,6 +1286,27 @@ bluestepLibrary {
 //     answer them.
 //   * Declared in config/class-set/new-in-6.6.0.txt.
 // RELEASE ORDER as above: this artifact, then web-global (V6_60_0) with the gateway built on it, then bluestep-net.
+// 6.60.0, ADVANCED-QUERY PART (number assigned by the WEB-GLOBAL ARBITER; one part of 6.60.0, beside the self sign-up
+// shapes of web-shared#91 and #93 and maxTokens of #92, which land first) catalogs the advanced-query ladder
+// (CU-1k5g91bwy96; web#2238, CU-1k5g91bwxbp): a reseller super user's BSJS may use the raw SQL clauses of
+// RecordQuery.advancedQueryOptions on its own reseller's organizations. ADDITIVE, source- and wire-compatible:
+//   * PlatformEndorsement gains GRANT_ADVANCED_QUERY and GRANT_ADVANCED_QUERY_RAW_TABLES (ADMINISTRATION, after
+//     GRANT_KNOWLEDGE_BASE) and ADVANCED_QUERY and ADVANCED_QUERY_RAW_TABLES (CAPABILITIES, after
+//     ALLOW_SCRIPT_INJECTION). web's enum carries all four, so they are in monolithCatalog() (30 ids). Global lane only
+//     on web, so each description says it is honoured on global identities only.
+//   * impliedBy(), as web's EndorsementGate opens the gates: ADVANCED_QUERY by ADVANCED_QUERY_RAW_TABLES,
+//     GRANT_ADVANCED_QUERY and GRANT_ADVANCED_QUERY_RAW_TABLES; ADVANCED_QUERY_RAW_TABLES by
+//     GRANT_ADVANCED_QUERY_RAW_TABLES. A grant right now opens every gate its endorsement opens, so the raw-tables
+//     right implies both rungs; it still grants its own rung alone. GRANT_RIGHTS gains both pairs.
+//   * No new class and no new wire member: an endorsement is a string on the wire, and
+//     config/class-set is unchanged.
+// A MINOR. RELEASE ORDER: web's gates (web#2238) deployed or ready to be, since a catalog that lists an implication the
+// gate does not honour claims access it does not give; then this artifact, then web-global (V6_60_0) with the gateway
+// built on it (its vectors fixture and the gateway's EndorsementId enum list the catalog), then bluestep-net.
+// An older reader skips the ids except one: a gateway before 6.60.0 types an invitation's endorsements as its own
+// EndorsementId enum, so an open invitation holding one of the four fails its whole globalUserInvites answer
+// there. Only a 6.60.0 gateway can create such an invitation, so do not roll the gateway back below 6.60.0 while
+// one is open.
 version = '6.60.0'
 
 repositories {
