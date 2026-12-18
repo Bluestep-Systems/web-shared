@@ -1,0 +1,44 @@
+# The tenant relay's allow-list (harness-contract 1.11.0): every GraphQL document web may run on a tenant for Console,
+# as the acting global user. Read by dev.bluestep.harness.relay.HarnessRelayRegistry, which fails closed on anything
+# incomplete. Each entry is one file, relay/<area>/<id>.graphql, pinned by its SHA-256.
+#
+# `since` is load-bearing: a web runs a document only when the call's negotiated harness tag is at least its `since`
+# (otherwise DOCUMENT_UNKNOWN). The handshake lists tags only, never document ids or hashes, so the tag names which
+# documents a web carries: a new or changed document needs a new harness-contract version as its `since`.
+#
+# Every addition or change here needs a security review before merge (harness-contract/README.md, "The tenant relay
+# registry"). Before listing a document:
+#   - kind READ is a query and its stepUp is NONE; kind WRITE is a mutation, stepUp WINDOW (routine write: an open
+#     step-up window, no use spent) or SPEND (dangerous write: deletes, grants, script triggers and elevation,
+#     endpoints, domains, login settings, schema apply, Features; one use per call);
+#   - a WRITE has exactly one top-level mutation field; unless it is a create, it declares $expectedVersion: Int!
+#     and passes it in that field's arguments (that it is the right argument is the reviewer's to check);
+#   - tiers is who may call it: SUPER (BlueStep super users), RESELLER (reseller super users, their reseller's tenants);
+#   - a WRITE reaching a mutation not listed before needs that fetcher read for internal elevation (a fetcher that
+#     loads as a super user for anything but answering about the caller);
+#   - select no secret-bearing field (token material, stored-encrypted values, passwords).
+# The guard test (HarnessRelayRegistryGuardTest) pins every hash a second time.
+documents:
+  - id: capabilities
+    area: tenant
+    description: >-
+      The acting user's reach in the tenant, from adminScope (page-less): organization and Relate administrator,
+      endorsements, the Relate and advanced features switches; relateAdminAppId, the Relate app key legacy links take
+      as _a (null when Relate is off, not administered, or unreadable); organizationObjectId, the organization's own
+      object id (its root unit), as change-history's $id takes it (null when the caller may not view it).
+    kind: READ
+    stepUp: NONE
+    tiers: [RESELLER, SUPER]
+    since: 1.11.0
+    sha256: ba4336a1d3eb5a13fbae33f217246daaa053ff8e163acfc69d0d0bb34873a77a
+  - id: change-history
+    area: audit
+    description: >-
+      One page of an object's stored change history (history(id, first, after)), newest first: each version's
+      modifier, kind and changes. The tenant answers only what the acting user may view (VIEW on the object; fields
+      they may not view are left out).
+    kind: READ
+    stepUp: NONE
+    tiers: [RESELLER, SUPER]
+    since: 1.11.0
+    sha256: 7fa845a1a5834c43b4d58ec65181f7e0849f64c37df2f9221ec0181e4d39b363

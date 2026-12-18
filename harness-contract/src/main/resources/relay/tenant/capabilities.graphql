@@ -1,0 +1,11 @@
+query Capabilities {
+  adminScope {
+    organizationAdmin
+    relateAdmin
+    endorsements
+    relateEnabled
+    relateAdvancedFeatures
+    relateAdminAppId
+    organizationObjectId
+  }
+}

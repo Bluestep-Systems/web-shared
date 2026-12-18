@@ -374,7 +374,56 @@ public enum HarnessWireSamples {
 	REPOSITORIES_DELETE_CUSTOM_APP_NO_ADMINISTRATOR("repositories-delete-custom-app-no-administrator.json"),
 
 	/** 1.10.0: refused, the forge could not be asked before anything was deleted; nothing deleted (not "unknown"). */
-	REPOSITORIES_DELETE_CUSTOM_APP_FORGE_UNAVAILABLE("repositories-delete-custom-app-forge-unavailable.json");
+	REPOSITORIES_DELETE_CUSTOM_APP_FORGE_UNAVAILABLE("repositories-delete-custom-app-forge-unavailable.json"),
+
+	/** 1.11.0: a BlueStep super user (222222, 31) runs capabilities, no variables, from 203.0.113.7. */
+	TENANT_RELAY_REQUEST_CAPABILITIES("tenant-relay-request-capabilities.json"),
+
+	/**
+	 * 1.11.0: a reseller super user (222222, 4242) of reseller (111222, 7831) runs change-history, first page of 25,
+	 * {@code after} an explicit null, from an IPv6 address.
+	 */
+	TENANT_RELAY_REQUEST_CHANGE_HISTORY("tenant-relay-request-change-history.json"),
+
+	/**
+	 * 1.11.0: capabilities answered: an organization administrator and Relate administrator holding ENGINEER and TECH,
+	 * Relate on, the advanced features switch off, the Relate application's key for legacy links, and the
+	 * organization's own object id.
+	 */
+	TENANT_RELAY_ANSWERED_CAPABILITIES("tenant-relay-answered-capabilities.json"),
+
+	/** 1.11.0: change-history answered: one entry of two, a setting changed and a grant added. */
+	TENANT_RELAY_ANSWERED_CHANGE_HISTORY("tenant-relay-answered-change-history.json"),
+
+	/**
+	 * 1.11.0: change-history answered in part: one entry whose modifier was refused (FORBIDDEN at
+	 * history.edges.0.node.modifier, answered null), the rest read.
+	 */
+	TENANT_RELAY_ANSWERED_PARTIAL("tenant-relay-answered-partial.json"),
+
+	/** 1.11.0: refused as a whole: the history's id names nothing the caller can reach (Console: NOT_FOUND). */
+	TENANT_RELAY_REFUSED_NOT_FOUND("tenant-relay-refused-not-found.json"),
+
+	/** 1.11.0: refused: the tenant's IP filter turns the browser's address away (Console: FORBIDDEN address-not-allowed). */
+	TENANT_RELAY_REFUSED_ADDRESS("tenant-relay-refused-address.json"),
+
+	/** 1.11.0: a write refused as stale, the object now at version 8 (Console: CONFLICT stale); nothing written. */
+	TENANT_RELAY_REFUSED_STALE("tenant-relay-refused-stale.json"),
+
+	/** 1.11.0: a write refused for a value its field rejects, with the tenant's message (Console: PRECONDITION). */
+	TENANT_RELAY_REFUSED_PRECONDITION("tenant-relay-refused-precondition.json"),
+
+	/** 1.11.0: the tenant's sign-in funnel would not seat the actor (Console: NOT_FOUND, no reason). */
+	TENANT_RELAY_NOT_SEATED("tenant-relay-not-seated.json"),
+
+	/** 1.11.0: this web carries no document of that id and hash (Console: UNAVAILABLE not-available). */
+	TENANT_RELAY_DOCUMENT_UNKNOWN("tenant-relay-document-unknown.json"),
+
+	/** 1.11.0: U9000000000002 absent from this namespace (Console: NOT_FOUND, no reason). */
+	TENANT_RELAY_TENANT_ABSENT("tenant-relay-tenant-absent.json"),
+
+	/** What a newer web might answer: an outcome, a refusal code and a property 1.11.0 does not know. Bind as UNKNOWN. */
+	TENANT_RELAY_NEWER_OUTCOME("tenant-relay-newer-outcome.json");
 
 	private final String resource;
 

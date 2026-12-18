@@ -1322,7 +1322,15 @@ bluestepLibrary {
 //   * Each record keeps its previous canonical constructor as a secondary one, so a positional caller still compiles.
 //   * No new class, so config/class-set is unchanged. Wire-additive only: a MINOR.
 // RELEASE ORDER: this artifact, then web-global (V6_60_0, changeset 071 and the preflight answer) on it, then web.
-version = '6.60.0'
+// 6.61.0 (number assigned by the WEB-GLOBAL ARBITER, 2026-12-18; web-global's contract tag of the same number, V6_61_0):
+// the Console tenant relay (CU-1k5g91bwf70, web-shared#95; Console tenant administration, Phase 0 CU-1k5g91bw6uq).
+// Its wire and its registry of reviewed GraphQL documents are harness-contract 1.11.0 (its own version line, released
+// by its own harness-contract-1.11.0 tag): POST /harness/tenant-relay/{tenantId}, which web-global's app calls as the
+// acting global user for BlueStep super users and reseller super users. No class of the umbrella's groups changes, so
+// config/class-set is unchanged; this release only gives web-global's contract tag its version.
+// RELEASE ORDER: harness-contract 1.11.0 and this artifact (either order), then web's relay operation (web#2240) and
+// web-global's app (V6_61_0) and gateway on them.
+version = '6.61.0'
 
 repositories {
     mavenLocal()

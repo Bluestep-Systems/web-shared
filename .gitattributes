@@ -1,0 +1,2 @@
+# The tenant relay registry pins each document by the SHA-256 of its bytes: never let a checkout rewrite line endings.
+harness-contract/src/main/resources/relay/** text eol=lf

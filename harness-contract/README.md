@@ -1,0 +1,33 @@
+# harness-contract
+
+The wire shapes of web's harness (the port-8082 surface web-global calls, one tenant at a time): the DTOs under
+`dev.bluestep.harness.dto`, the paths in `HarnessPaths`, and the samples both sides' tests read
+(`HarnessWireSamples`, test fixtures). Its version is the harness's contract tag; `build.gradle` says what each version
+added.
+
+## The tenant relay registry
+
+`src/main/resources/relay/` is the tenant relay's allow-list (harness-contract 1.11.0): every GraphQL document web may
+run on a tenant for Console, as the acting global user. `relay-documents.yaml` classifies each one (kind, step-up
+class, tiers, since) and pins its file's SHA-256; `HarnessRelayRegistry` loads it and fails closed on anything
+incomplete, and `HarnessRelayRegistryGuardTest` holds each document to one operation of the right type, one top-level
+mutation field per write (taking `$expectedVersion: Int!` in its arguments unless it creates), no introspection, and
+no GraphQL text anywhere else in this module.
+
+**Security review is required for every change under `relay/`.** This repository has no CODEOWNERS file, so the rule
+is this paragraph: a pull request that adds or changes a relay document, or its classification, names a security
+reviewer and is not merged without their approval. The reviewer checks:
+
+- the kind and step-up class: `READ` is a query with step-up `NONE`; `WRITE` is a mutation with `WINDOW` (routine
+  write) or `SPEND` (deletes, grants, script triggers and elevation, endpoints, domains, login settings, schema apply,
+  Features);
+- the tiers: `SUPER` (BlueStep super users), `RESELLER` (reseller super users, only their reseller's tenants);
+- a `WRITE` reaching a mutation not listed before: that mutation's fetcher is read for internal elevation (one that
+  loads as a super user for anything but answering about the caller) before it is listed;
+- no secret-bearing field is selected (token material, stored-encrypted values, passwords);
+- the document validates against web's schema (web's build test does this for the registry web is built with).
+
+A document runs only on a call whose negotiated harness tag is at least its `since`; the handshake lists tags, never
+document ids or hashes, so the tag is what names the documents a web carries. A document's text is therefore never
+changed in place once released: a changed text is a new hash (a web built with the old one answers
+`DOCUMENT_UNKNOWN`) and needs a new harness-contract version as its `since`, said in `build.gradle`.
