@@ -27,5 +27,7 @@ reviewer and is not merged without their approval. The reviewer checks:
 - no secret-bearing field is selected (token material, stored-encrypted values, passwords);
 - the document validates against web's schema (web's build test does this for the registry web is built with).
 
-A document's text is never changed in place once released: a changed text is a new hash, which a web built with the
-old one answers `DOCUMENT_UNKNOWN`. Change it in a new harness-contract version, and say so in `build.gradle`.
+A document runs only on a call whose negotiated harness tag is at least its `since`; the handshake lists tags, never
+document ids or hashes, so the tag is what names the documents a web carries. A document's text is therefore never
+changed in place once released: a changed text is a new hash (a web built with the old one answers
+`DOCUMENT_UNKNOWN`) and needs a new harness-contract version as its `since`, said in `build.gradle`.

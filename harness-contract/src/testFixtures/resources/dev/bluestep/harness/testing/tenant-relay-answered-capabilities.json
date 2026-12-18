@@ -1,1 +1,1 @@
-{"tenant":"U9000000000001","outcome":"ANSWERED","data":[{"adminScope":{"organizationAdmin":true},"user":{"globalAdmin":true,"resellerAdmin":false,"sessionSuperUser":true},"app":{"org":{"licenses":{"relateEnabled":true}}}}],"refusals":[]}
+{"tenant":"U9000000000001","outcome":"ANSWERED","data":[{"adminScope":{"organizationAdmin":true,"relateAdmin":true,"endorsements":["ENGINEER","TECH"],"relateEnabled":true,"relateAdvancedFeatures":false}}],"refusals":[]}

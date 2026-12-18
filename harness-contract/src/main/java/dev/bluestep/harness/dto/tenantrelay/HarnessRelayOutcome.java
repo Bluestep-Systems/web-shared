@@ -27,7 +27,10 @@ public enum HarnessRelayOutcome {
 	 */
 	NOT_SEATED,
 
-	/** This web carries no document of the id with that hash. Nothing ran. Console: {@code UNAVAILABLE not-available}. */
+	/**
+	 * This web carries no document of the id with that hash, or carries it but the call's negotiated tag is older than
+	 * the document's {@code since}. Nothing ran. Console: {@code UNAVAILABLE not-available}.
+	 */
 	DOCUMENT_UNKNOWN,
 
 	/** The path's tenant is not in this namespace. Nothing ran. */

@@ -1,17 +1,9 @@
 query Capabilities {
   adminScope {
     organizationAdmin
-  }
-  user {
-    globalAdmin
-    resellerAdmin
-    sessionSuperUser
-  }
-  app {
-    org {
-      licenses {
-        relateEnabled
-      }
-    }
+    relateAdmin
+    endorsements
+    relateEnabled
+    relateAdvancedFeatures
   }
 }

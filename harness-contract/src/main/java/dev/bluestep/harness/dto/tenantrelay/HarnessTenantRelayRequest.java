@@ -28,7 +28,8 @@ import jakarta.validation.constraints.Pattern;
  *
  * <p>Statuses, as the other harness operations: {@code 200} with a {@link HarnessTenantRelayAnswer} for a valid path
  * and a body that binds and validates, whatever came of the call; {@code 400} otherwise; {@code 404} for a call that
- * did not pass the harness's filters; {@code 501} from a web that does not offer 1.11.0; {@code 503} when the effect is
+ * did not pass the harness's filters, and {@code 404 surface-not-served} from the negotiation filter when the
+ * negotiated tag is older than 1.11.0 (as for every operation); {@code 503} when the effect is
  * unknown (a {@code WRITE} that failed after it may have written, or whose answer is over
  * {@link HarnessTenantRelayAnswer#MAX_DATA_BYTES}).</p>
  *

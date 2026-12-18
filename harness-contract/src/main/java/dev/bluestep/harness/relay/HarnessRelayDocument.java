@@ -17,7 +17,8 @@ import dev.bluestep.harness.dto.tenantrelay.HarnessRelayDocumentRef;
  * @param stepUp      what step-up web-global requires before sending it
  * @param tiers       who may call it, a non-empty subset of {@code SUPER} and {@code RESELLER}: the gateway refuses
  *                    anyone else before the call, and web refuses an actor whose role is not here
- * @param since       the harness-contract version that introduced it
+ * @param since       the harness-contract version that introduced it: web runs it only on a call whose negotiated
+ *                    tag is at least this, so the tag names the documents a web carries (the handshake lists none)
  * @param text        the document's text, exactly the file's UTF-8 bytes
  * @param sha256      the SHA-256 of those bytes, lowercase hex: what a relay call names it by
  */

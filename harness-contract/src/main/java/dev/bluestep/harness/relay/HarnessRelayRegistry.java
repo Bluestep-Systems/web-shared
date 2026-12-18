@@ -120,7 +120,8 @@ public final class HarnessRelayRegistry {
 
 	/**
 	 * The document a relay call names: one of that id whose text hashes to exactly that hash. This is the only lookup
-	 * web may run a call by.
+	 * web may run a call by, and web runs the document only when the call's negotiated tag is at least its
+	 * {@link HarnessRelayDocument#since()}.
 	 *
 	 * @param ref what the call names
 	 * @return the document, or empty when there is none (the call's outcome is {@code DOCUMENT_UNKNOWN})

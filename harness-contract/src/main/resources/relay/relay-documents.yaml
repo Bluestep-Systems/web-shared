@@ -2,6 +2,10 @@
 # as the acting global user. Read by dev.bluestep.harness.relay.HarnessRelayRegistry, which fails closed on anything
 # incomplete. Each entry is one file, relay/<area>/<id>.graphql, pinned by its SHA-256.
 #
+# `since` is load-bearing: a web runs a document only when the call's negotiated harness tag is at least its `since`
+# (otherwise DOCUMENT_UNKNOWN). The handshake lists tags only, never document ids or hashes, so the tag names which
+# documents a web carries: a new or changed document needs a new harness-contract version as its `since`.
+#
 # Every addition or change here needs a security review before merge (harness-contract/README.md, "The tenant relay
 # registry"). Before listing a document:
 #   - kind READ is a query and its stepUp is NONE; kind WRITE is a mutation, stepUp WINDOW (routine write: an open
@@ -18,14 +22,15 @@ documents:
   - id: capabilities
     area: tenant
     description: >-
-      What the acting user may do in the tenant, so Console shows only the areas they can use: whether they are an
-      organization administrator (adminScope), their global-administrator, reseller-administrator and session
-      super-user flags, and whether the tenant has Relate.
+      What the acting user may do in the tenant, so Console shows only the areas they can use, all from adminScope
+      (which reads no page, so it runs page-less): whether they are an organization administrator and a Relate
+      administrator, the endorsements their sign-in holds, and the tenant's Relate and Relate advanced features
+      switches.
     kind: READ
     stepUp: NONE
     tiers: [RESELLER, SUPER]
     since: 1.11.0
-    sha256: 19f2eafdd571a5ff703495c5c37d758207d18193ad4568ba948f06d1a232d26c
+    sha256: 7fbbefde18a390721e25e8e4ea5e1dffc1ae35c681196d491b62d7e5299f5bba
   - id: change-history
     area: audit
     description: >-

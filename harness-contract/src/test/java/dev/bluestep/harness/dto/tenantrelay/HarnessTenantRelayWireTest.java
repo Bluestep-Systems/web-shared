@@ -123,7 +123,7 @@ class HarnessTenantRelayWireTest {
 		assertThat(partial.outcome()).isEqualTo(HarnessRelayOutcome.ANSWERED);
 		assertThat(partial.refusals()).singleElement().satisfies(refusal -> {
 			assertThat(refusal.code()).isEqualTo(HarnessRelayRefusalCode.FORBIDDEN);
-			assertThat(refusal.path()).containsExactly("app", "org", "licenses");
+			assertThat(refusal.path()).containsExactly("history", "edges", "0", "node", "modifier");
 		});
 		HarnessTenantRelayAnswer stale = MAPPER.readValue(HarnessWireSamples.TENANT_RELAY_REFUSED_STALE.json(),
 			HarnessTenantRelayAnswer.class);

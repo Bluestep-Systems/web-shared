@@ -385,13 +385,19 @@ public enum HarnessWireSamples {
 	 */
 	TENANT_RELAY_REQUEST_CHANGE_HISTORY("tenant-relay-request-change-history.json"),
 
-	/** 1.11.0: capabilities answered: an organization administrator who is a global administrator, Relate on. */
+	/**
+	 * 1.11.0: capabilities answered: an organization administrator and Relate administrator holding ENGINEER and TECH,
+	 * Relate on, the advanced features switch off.
+	 */
 	TENANT_RELAY_ANSWERED_CAPABILITIES("tenant-relay-answered-capabilities.json"),
 
 	/** 1.11.0: change-history answered: one entry of two, a setting changed and a grant added. */
 	TENANT_RELAY_ANSWERED_CHANGE_HISTORY("tenant-relay-answered-change-history.json"),
 
-	/** 1.11.0: capabilities answered in part: the licenses were refused (FORBIDDEN at app.org.licenses), the rest read. */
+	/**
+	 * 1.11.0: change-history answered in part: one entry whose modifier was refused (FORBIDDEN at
+	 * history.edges.0.node.modifier, answered null), the rest read.
+	 */
 	TENANT_RELAY_ANSWERED_PARTIAL("tenant-relay-answered-partial.json"),
 
 	/** 1.11.0: refused as a whole: the history's id names nothing the caller can reach (Console: NOT_FOUND). */
