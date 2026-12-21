@@ -43,7 +43,14 @@ import jakarta.validation.constraints.Pattern;
  *                      tenant's IP filter applies to the person as at sign-in; set only by the gateway
  * @param requestId     the gateway's id for the call, a lowercase UUID ({@link HarnessPaths#REQUEST_ID_PATTERN}), shared
  *                      by the gateway's log, web-global's audit row and web's log line; logged, never trusted
+ *
+ * @deprecated since harness-contract 1.12.0: the tenant relay's reviewed-document registry is replaced by
+ *             {@code POST /harness/tenant-graphql/{tenantId}} ({@code HarnessTenantGraphQlRequest}), where the
+ *             tenant's own permission checks are the guard (the relay model ruling of 2026-12-21). It stays until
+ *             Console no longer calls the 1.11.0 relay, then leaves in its own release.
  */
+@Deprecated(since = "1.12.0", forRemoval = true)
+@SuppressWarnings("removal") // its own deprecated siblings, which leave with it
 public record HarnessTenantRelayRequest(
 		@NotNull @Valid HarnessRepositoryActor actor,
 		@NotNull @Valid HarnessRelayDocumentRef document,
@@ -52,18 +59,16 @@ public record HarnessTenantRelayRequest(
 		@NotNull @Pattern(regexp = HarnessPaths.REQUEST_ID_PATTERN) String requestId) {
 
 	/** The largest variables object, as compact JSON in UTF-8: 64 KiB. */
-	public static final int MAX_VARIABLES_BYTES = 64 * 1024;
+	public static final int MAX_VARIABLES_BYTES = HarnessTenantGraphQlRequest.MAX_VARIABLES_BYTES;
 
 	/** A GraphQL variable name, without its {@code $}. */
-	public static final String VARIABLE_NAME_PATTERN = "^[_A-Za-z][_0-9A-Za-z]{0,63}$";
+	public static final String VARIABLE_NAME_PATTERN = HarnessTenantGraphQlRequest.VARIABLE_NAME_PATTERN;
 
 	/**
 	 * An IPv4 literal in dotted decimal, or an IPv6 literal (it has a colon, so no resolver reads it as a host name),
 	 * without a zone. The IPv6 half is a shape only: web parses the literal and answers {@code 400} for one it cannot.
 	 */
-	public static final String CLIENT_ADDRESS_PATTERN =
-		"^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(\\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}"
-			+ "|(?=[0-9A-Fa-f:.]*:)[0-9A-Fa-f:.]{2,45})$";
+	public static final String CLIENT_ADDRESS_PATTERN = HarnessTenantGraphQlRequest.CLIENT_ADDRESS_PATTERN;
 
 	/**
 	 * Requires every component, and copies the variables deeply so a request cannot change once built.

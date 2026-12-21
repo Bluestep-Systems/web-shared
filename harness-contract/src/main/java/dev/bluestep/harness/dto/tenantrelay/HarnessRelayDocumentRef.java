@@ -14,7 +14,14 @@ import jakarta.validation.constraints.Pattern;
  *
  * @param id     the document's id, lower kebab case
  * @param sha256 the SHA-256 of the document's text as UTF-8, 64 lowercase hex digits
+ *
+ * @deprecated since harness-contract 1.12.0: the tenant relay's reviewed-document registry is replaced by
+ *             {@code POST /harness/tenant-graphql/{tenantId}} ({@code HarnessTenantGraphQlRequest}), where the
+ *             tenant's own permission checks are the guard (the relay model ruling of 2026-12-21). It stays until
+ *             Console no longer calls the 1.11.0 relay, then leaves in its own release.
  */
+@Deprecated(since = "1.12.0", forRemoval = true)
+@SuppressWarnings("removal") // its own deprecated siblings, which leave with it
 public record HarnessRelayDocumentRef(
 		@NotNull @Pattern(regexp = ID_PATTERN) String id,
 		@NotNull @Pattern(regexp = SHA256_PATTERN) String sha256) {

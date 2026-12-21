@@ -5,7 +5,20 @@ The wire shapes of web's harness (the port-8082 surface web-global calls, one te
 (`HarnessWireSamples`, test fixtures). Its version is the harness's contract tag; `build.gradle` says what each version
 added.
 
-## The tenant relay registry
+## The tenant GraphQL call (1.12.0)
+
+`POST /harness/tenant-graphql/{tenantId}` (`HarnessTenantGraphQlRequest`) runs one GraphQL operation, sent as text, on
+the tenant's own schema as the acting global user, seated through the tenant's own sign-in funnel. It is Console's
+general as-the-user passthrough (the relay model ruling of 2026-12-21): the tenant's own permission checks are the
+guard, so there is no registry of documents to review. web-global classifies the call from its own parse of the
+document (query or mutation, for its step-up), stamps the origin (`CONSOLE`) itself, and sends both; web parses the
+document again and refuses a call whose operation is of another type.
+
+## The tenant relay registry (1.11.0, deprecated)
+
+**Deprecated since 1.12.0**, with every type of `dev.bluestep.harness.relay`, `HarnessTenantRelayRequest` and
+`HarnessRelayDocumentRef`: the tenant GraphQL call above replaces it. It stays published, and the rules below stand
+for it, until Console no longer calls the 1.11.0 relay; then it leaves in its own release. Add no document to it.
 
 `src/main/resources/relay/` is the tenant relay's allow-list (harness-contract 1.11.0): every GraphQL document web may
 run on a tenant for Console, as the acting global user. `relay-documents.yaml` classifies each one (kind, step-up

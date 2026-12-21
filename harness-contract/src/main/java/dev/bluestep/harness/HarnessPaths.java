@@ -236,8 +236,21 @@ public final class HarnessPaths {
 	 * reviewed GraphQL document of the relay registry ({@code dev.bluestep.harness.relay.HarnessRelayRegistry}) on the
 	 * tenant as the acting global user; body {@code HarnessTenantRelayRequest}, answer {@code HarnessTenantRelayAnswer}
 	 * (package {@code dev.bluestep.harness.dto.tenantrelay}). Only a web offering 1.11.0 serves it.
+	 *
+	 * @deprecated since 1.12.0: {@link #TENANT_GRAPHQL} replaces it (the relay model ruling of 2026-12-21). It stays
+	 *             until Console no longer calls it, then leaves in its own release.
 	 */
+	@Deprecated(since = "1.12.0", forRemoval = true)
 	public static final String TENANT_RELAY = "tenant-relay";
+
+	/**
+	 * The segment of {@code POST /harness/tenant-graphql/{tenantId}} (1.12.0, Console tenant administration): run one
+	 * GraphQL operation, sent as text, on the tenant's own schema as the acting global user; body
+	 * {@code HarnessTenantGraphQlRequest}, answer {@code HarnessTenantRelayAnswer} (package
+	 * {@code dev.bluestep.harness.dto.tenantrelay}). Only a web offering 1.12.0 serves it. It replaces
+	 * {@link #TENANT_RELAY}: the tenant's own permission checks are the guard, not a registry of reviewed documents.
+	 */
+	public static final String TENANT_GRAPHQL = "tenant-graphql";
 
 	/**
 	 * A tenant id as the harness takes it: {@code U} and a positive number without leading zeros, as web names a
