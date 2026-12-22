@@ -16,17 +16,17 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * web's answer to {@code POST /harness/tenant-relay/{tenantId}} (1.11.0), with {@code 200} and
- * {@code Cache-Control: no-store}.
+ * web's answer to {@code POST /harness/tenant-graphql/{tenantId}} (1.12.0) and to the deprecated
+ * {@code POST /harness/tenant-relay/{tenantId}} (1.11.0), with {@code 200} and {@code Cache-Control: no-store}.
  *
  * <p>Outcome and content agree: {@link HarnessRelayOutcome#ANSWERED} carries the data (the GraphQL result's
  * {@code data}, a JSON object of at most {@value #MAX_DATA_BYTES} bytes) and a refusal per field that failed, if any;
  * {@link HarnessRelayOutcome#REFUSED} carries at least one refusal and no data; every other outcome carries
  * nothing.</p>
  *
- * <p>The data is the tenant's, under the tenant's names, exactly as the document selected it. It is carried on this
- * internal wire only: the gateway maps it into typed Console types and drops what an area does not show, so no
- * untyped value reaches Console's schema.</p>
+ * <p>The data is the tenant's, under the tenant's names, exactly as the document selected it. The gateway passes it to
+ * Console as the tenant's own GraphQL answer (1.12.0), typed in Console against the tenant's schema; it never becomes
+ * a value of the gateway's own schema.</p>
  *
  * @param tenant   the tenant asked about, {@code U<number>}: the path's tenant
  * @param outcome  what came of the call; {@link HarnessRelayOutcome#UNKNOWN} only as a reader's binding of a newer one
@@ -85,8 +85,8 @@ public record HarnessTenantRelayAnswer(
 	}
 
 	/**
-	 * An outcome that carries nothing: {@link HarnessRelayOutcome#NOT_SEATED}, {@link HarnessRelayOutcome#DOCUMENT_UNKNOWN}
-	 * or {@link HarnessRelayOutcome#TENANT_ABSENT}.
+	 * An outcome that carries nothing: {@link HarnessRelayOutcome#NOT_SEATED}, {@link HarnessRelayOutcome#DOCUMENT_UNKNOWN},
+	 * {@link HarnessRelayOutcome#DOCUMENT_INVALID} or {@link HarnessRelayOutcome#TENANT_ABSENT}.
 	 *
 	 * @param tenant  the tenant
 	 * @param outcome the outcome
@@ -134,7 +134,7 @@ public record HarnessTenantRelayAnswer(
 		return switch (outcome) {
 			case ANSWERED -> data.size() == 1;
 			case REFUSED -> data.isEmpty() && !refusals.isEmpty();
-			case NOT_SEATED, DOCUMENT_UNKNOWN, TENANT_ABSENT -> data.isEmpty() && refusals.isEmpty();
+			case NOT_SEATED, DOCUMENT_UNKNOWN, DOCUMENT_INVALID, TENANT_ABSENT -> data.isEmpty() && refusals.isEmpty();
 			case UNKNOWN -> true;
 		};
 	}

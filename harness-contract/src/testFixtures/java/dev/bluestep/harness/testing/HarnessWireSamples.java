@@ -423,7 +423,26 @@ public enum HarnessWireSamples {
 	TENANT_RELAY_TENANT_ABSENT("tenant-relay-tenant-absent.json"),
 
 	/** What a newer web might answer: an outcome, a refusal code and a property 1.11.0 does not know. Bind as UNKNOWN. */
-	TENANT_RELAY_NEWER_OUTCOME("tenant-relay-newer-outcome.json");
+	TENANT_RELAY_NEWER_OUTCOME("tenant-relay-newer-outcome.json"),
+
+	/**
+	 * 1.12.0: a BlueStep super user (222222, 31) runs a query from Console, named TenantCapabilities, no variables, from
+	 * 203.0.113.7.
+	 */
+	TENANT_GRAPHQL_REQUEST_QUERY("tenant-graphql-request-query.json"),
+
+	/**
+	 * 1.12.0: a reseller super user (222222, 4242) of reseller (111222, 7831) runs a mutation from Console: one
+	 * operation, unnamed in the call, after a fragment it spreads; an object id and its expected version, from an IPv6
+	 * address.
+	 */
+	TENANT_GRAPHQL_REQUEST_MUTATION("tenant-graphql-request-mutation.json"),
+
+	/**
+	 * 1.12.0: the document parses but does not validate against this web's schema, typically an older web (Console:
+	 * UNAVAILABLE not-available). Every other answer of a tenant GraphQL call is one of the TENANT_RELAY_ answers.
+	 */
+	TENANT_GRAPHQL_DOCUMENT_INVALID("tenant-graphql-document-invalid.json");
 
 	private final String resource;
 

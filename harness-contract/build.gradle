@@ -174,7 +174,28 @@ plugins {
 // relateAdvancedFeatures, relateAdminAppId, organizationObjectId; page-less) and change-history (audit). Every
 // change under relay/ needs a security review (README.md).
 // Fixtures TENANT_RELAY_*. ADDITIVE: every earlier wire is unchanged (HarnessRepositoryActor's javadoc only).
-version = '1.11.0'
+//
+// 1.12.0 (CU-1k5g91bxcav, Console tenant administration, Phase 0 umbrella CU-1k5g91bw6uq; number assigned by the
+// WEB-GLOBAL ARBITER, 2026-12-21, carried by web-shared 6.63.0): the tenant GraphQL call, the relay model ruling of
+// 2026-12-21 ("a general as-the-user passthrough ... all the permission work is on the tenant already"). POST
+// /harness/tenant-graphql/{tenantId} with B6P-Contract: 1.12.0 runs one GraphQL operation, sent as text, on the
+// tenant's own schema as the acting global user, seated through the tenant's own sign-in funnel; the tenant's own
+// permission checks are the guard. Body HarnessTenantGraphQlRequest: actor, origin (HarnessCallOrigin: CONSOLE, stamped
+// by web-global itself and never taken from its caller), operationType (HarnessGraphQlOperationType: QUERY or MUTATION,
+// as web-global's own parse selected it; web refuses a call whose operation is of another type, 400), query (the text,
+// 1 byte to 64 KiB of UTF-8), operationName (at most one GraphQL name), variables (as 1.11.0's), clientAddress and
+// requestId, and mutationField (a mutation's one root field by schema name; a mutation runs exactly one root field,
+// counted after fragments, by response key, __typename not counted, @skip/@include fields counted; ruling
+// 2026-12-21). The request refuses unknown properties. The answer is 1.11.0's HarnessTenantRelayAnswer; HarnessRelayOutcome gains DOCUMENT_INVALID (the document
+// parses but does not validate against this web's schema: an older web; Console NOT_AVAILABLE). The variables cap and
+// patterns move to HarnessTenantGraphQlRequest (HarnessTenantRelayRequest's constants now name them; same values).
+// HarnessPaths.TENANT_GRAPHQL. Fixtures TENANT_GRAPHQL_*.
+// DEPRECATED (forRemoval, since 1.12.0): the 1.11.0 relay's registry and request (dev.bluestep.harness.relay.*,
+// HarnessTenantRelayRequest, HarnessRelayDocumentRef, HarnessPaths.TENANT_RELAY). They stay published, unchanged on the
+// wire, until web-global no longer links them (web never served the 1.11.0 relay); they leave in their
+// own release. ADDITIVE: every earlier wire is unchanged; an older reader binds DOCUMENT_INVALID as UNKNOWN, and only a
+// 1.12.0 caller is ever answered it.
+version = '1.12.0'
 
 dependencies {
     // `api`, as the root DTO library: the annotations are part of the published contract.

@@ -33,6 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
  * only where they may; the untyped JSON is JSON, capped and measured as Jackson writes it; and the request samples name
  * the documents this artifact ships.
  */
+@SuppressWarnings("removal") // the 1.11.0 relay, deprecated by 1.12.0, is still on the wire until Console stops calling it
 class HarnessTenantRelayWireTest {
 
 	static final JsonMapper MAPPER = JsonMapper.builder().build();

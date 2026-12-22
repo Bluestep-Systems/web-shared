@@ -41,6 +41,7 @@ import graphql.parser.Parser;
  * GraphQL text lives anywhere in this module but the registry. A change that fails here is a change to what Console
  * may run on a tenant: it needs the security review {@code README.md} requires, not a looser test.
  */
+@SuppressWarnings("removal") // the registry, deprecated by 1.12.0, stays published until Console stops calling the relay
 class HarnessRelayRegistryGuardTest {
 
 	/**

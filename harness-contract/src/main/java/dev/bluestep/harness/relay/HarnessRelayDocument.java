@@ -21,7 +21,14 @@ import dev.bluestep.harness.dto.tenantrelay.HarnessRelayDocumentRef;
  *                    tag is at least this, so the tag names the documents a web carries (the handshake lists none)
  * @param text        the document's text, exactly the file's UTF-8 bytes
  * @param sha256      the SHA-256 of those bytes, lowercase hex: what a relay call names it by
+ *
+ * @deprecated since harness-contract 1.12.0: the tenant relay's reviewed-document registry is replaced by
+ *             {@code POST /harness/tenant-graphql/{tenantId}} ({@code HarnessTenantGraphQlRequest}), where the
+ *             tenant's own permission checks are the guard (the relay model ruling of 2026-12-21). It stays until
+ *             web-global no longer links it (web never served the 1.11.0 relay), then leaves in its own release.
  */
+@Deprecated(since = "1.12.0", forRemoval = true)
+@SuppressWarnings("removal") // its own deprecated siblings, which leave with it
 public record HarnessRelayDocument(
 		String id,
 		String area,
