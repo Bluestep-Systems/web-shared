@@ -25,6 +25,7 @@ with a bodyless `400`. Both count the same way:
 - not counting introspection fields (`__typename`), which change nothing, so `__typename` alone is refused;
 - counting fields under `@skip`/`@include`, since whether they run depends on the variables and the count is decided
   from the text alone.
+- requiring one response key and one schema name both: one key over two names is two fields.
 
 `TenantGraphQlClassificationCases` (test fixtures) holds the cases both sides test.
 

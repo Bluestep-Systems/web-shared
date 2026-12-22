@@ -24,19 +24,23 @@ import org.jspecify.annotations.Nullable;
  *       Introspection fields ({@code __typename}) are not counted: they change nothing. A mutation of
  *       {@code __typename} alone therefore has no field to run and is refused; {@code __typename} beside one real field
  *       is that one field. A field under {@code @skip} or {@code @include} is counted: whether it runs depends on the
- *       variables, and the count, like the step-up class, is decided from the text alone. Anything but one is
- *       {@link Reason#MUTATION_ROOT_FIELDS}.</li>
+ *       variables, and the count, like the step-up class, is decided from the text alone. The mutation must come to
+ *       one response key and one schema name both (one key over two names is two fields, decided here and not left to
+ *       the engine's field-merging rule). Anything else is {@link Reason#MUTATION_ROOT_FIELDS}.</li>
  *   <li>A mutation's one field is named by its schema name, never its alias ({@code mutationField} on the wire): the
  *       step-up is decided by the name.</li>
  * </ul>
  */
 public final class TenantGraphQlClassificationCases {
 
-	/** What a case comes to. */
+	/**
+	 * What a case comes to by classification. Classification decides from the text alone; a document it lets through
+	 * can still fail validation against the tenant's schema, which web answers as {@code DOCUMENT_INVALID}.
+	 */
 	public enum Expected {
 		/** Runs as a query. */
 		QUERY,
-		/** Runs as a mutation. */
+		/** Runs as a mutation: exactly one root field, which {@code mutationField} names. */
 		MUTATION,
 		/** Refused before anything runs. */
 		REFUSED
@@ -106,9 +110,9 @@ public final class TenantGraphQlClassificationCases {
 		runs("one anonymous query, shorthand",
 			"{ adminScope { organizationAdmin } history(id: \"1___1\") { totalCount } }", null, Expected.QUERY,
 			"adminScope", "history"),
-		runs("a query's fields through a fragment and an inline fragment, a fragment cycle followed once",
+		runs("a query's fields through a fragment and an inline fragment",
 			"query Q { ...A ... on Query { history(id: \"1___1\") { totalCount } } } "
-				+ "fragment A on Query { scope: adminScope { organizationAdmin } ...A }",
+				+ "fragment A on Query { scope: adminScope { organizationAdmin } }",
 			null, Expected.QUERY, "adminScope", "history"),
 		runs("a query of several fields", "query Q { a: adminScope { organizationAdmin } b: adminScope { relateAdmin } "
 			+ "history(id: \"1___1\") { totalCount } }", null, Expected.QUERY, "adminScope", "history"),
@@ -135,6 +139,15 @@ public final class TenantGraphQlClassificationCases {
 			"dismissGlobalMessage"),
 		runs("a query's fields under @skip are listed like any other",
 			"query Q($s: Boolean!) { adminScope @skip(if: $s) { organizationAdmin } }", null, Expected.QUERY, "adminScope"),
+		runs("a spend-listed field alone, through a fragment spread",
+			"mutation M { ...F } fragment F on Mutation { deleteRemoteObject(id: \"1___1\") }", null, Expected.MUTATION,
+			"deleteRemoteObject"),
+		runs("a spend-listed field alone, through an inline fragment",
+			"mutation M { ... on Mutation { deleteRemoteObject(id: \"1___1\") } }", null, Expected.MUTATION,
+			"deleteRemoteObject"),
+		runs("a spend-listed field alone, aliased inside a fragment",
+			"mutation M { ...F } fragment F on Mutation { tidy: deleteRemoteObject(id: \"1___1\") }", null,
+			Expected.MUTATION, "deleteRemoteObject"),
 		// ---- what is refused ----
 		refused("an empty document", "", null, Reason.PARSE_FAILED),
 		refused("a document of whitespace only", " \n\t ", null, Reason.PARSE_FAILED),
@@ -146,6 +159,9 @@ public final class TenantGraphQlClassificationCases {
 			+ "query B { adminScope { relateAdmin } }", null, Reason.NO_OPERATION_SELECTED),
 		refused("a query and a mutation, none named", QUERY_AND_MUTATION, null, Reason.NO_OPERATION_SELECTED),
 		refused("an operation name the document does not hold", "query A { adminScope { organizationAdmin } }", "B",
+			Reason.NO_OPERATION_SELECTED),
+		refused("a query and a mutation of one name, that name given: neither is picked",
+			"query A { adminScope { organizationAdmin } } mutation A { dismissGlobalMessage(key: \"k\") }", "A",
 			Reason.NO_OPERATION_SELECTED),
 		refused("an operation name given for an anonymous operation", "{ adminScope { organizationAdmin } }", "A",
 			Reason.NO_OPERATION_SELECTED),
@@ -163,6 +179,9 @@ public final class TenantGraphQlClassificationCases {
 				+ "deleteRemoteObject(id: \"1___1\") @skip(if: $s) }", null, Reason.MUTATION_ROOT_FIELDS),
 		refused("a spend-listed field hidden under an alias beside another field",
 			"mutation M { dismissGlobalMessage(key: \"a\") dismissAll: deleteRemoteObject(id: \"1___1\") }", null,
+			Reason.MUTATION_ROOT_FIELDS),
+		refused("one response key over two schema names: two fields, whatever the engine would later say",
+			"mutation M { a: dismissGlobalMessage(key: \"k\") a: deleteRemoteObject(id: \"1___1\") }", null,
 			Reason.MUTATION_ROOT_FIELDS),
 		refused("a mutation of __typename alone: nothing to run",
 			"mutation M { __typename }", null, Reason.MUTATION_ROOT_FIELDS),

@@ -44,6 +44,8 @@ import jakarta.validation.constraints.Size;
  *       alone has no field to run and is refused;</li>
  *   <li>counting a field under {@code @skip} or {@code @include}: whether it runs depends on the variables, and the
  *       count, like the step-up class, is decided from the text alone, so a field that may run is always counted.</li>
+ *   <li>requiring one response key and one schema name both: one key over two names (which GraphQL's own field-merging
+ *       validation would refuse later) is two fields here, refused without relying on that rule.</li>
  * </ul>
  * <p>The cases both sides test are {@code TenantGraphQlClassificationCases} in this artifact's test fixtures.
  * {@code mutationField} names the one field by its schema name, never its alias: web-global's step-up is decided by the
