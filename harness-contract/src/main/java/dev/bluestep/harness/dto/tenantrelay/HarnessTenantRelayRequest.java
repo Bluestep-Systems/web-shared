@@ -47,7 +47,7 @@ import jakarta.validation.constraints.Pattern;
  * @deprecated since harness-contract 1.12.0: the tenant relay's reviewed-document registry is replaced by
  *             {@code POST /harness/tenant-graphql/{tenantId}} ({@code HarnessTenantGraphQlRequest}), where the
  *             tenant's own permission checks are the guard (the relay model ruling of 2026-12-21). It stays until
- *             Console no longer calls the 1.11.0 relay, then leaves in its own release.
+ *             web-global no longer links it (web never served the 1.11.0 relay), then leaves in its own release.
  */
 @Deprecated(since = "1.12.0", forRemoval = true)
 @SuppressWarnings("removal") // its own deprecated siblings, which leave with it

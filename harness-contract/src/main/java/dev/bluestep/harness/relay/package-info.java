@@ -6,8 +6,8 @@
  *
  * <p><b>Deprecated since 1.12.0</b>, with every type here: the tenant GraphQL call
  * ({@code POST /harness/tenant-graphql/{tenantId}}) sends Console's own document as text and the tenant's own
- * permission checks are the guard (the relay model ruling of 2026-12-21). The registry stays published until Console
- * no longer calls the 1.11.0 relay, then leaves in its own release.</p>
+ * permission checks are the guard (the relay model ruling of 2026-12-21). The registry stays published until web-global
+ * no longer links it (web never served the 1.11.0 relay), then leaves in its own release.</p>
  *
  * <p>Adding or changing a document needs a security review before merge ({@code harness-contract/README.md}): a
  * {@code WRITE} document reaching a new mutation needs that mutation's fetcher read for internal elevation before it is

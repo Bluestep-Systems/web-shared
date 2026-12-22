@@ -7,6 +7,7 @@ import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import dev.bluestep.harness.HarnessPaths;
@@ -24,11 +25,30 @@ import jakarta.validation.constraints.Size;
  *
  * <p>The document travels as text (Console's own; the tenant's permissions are the guard, ruling 2026-12-21). It holds
  * exactly the operation {@code operationName} names, or its only one, and any fragments it uses. web parses it and
- * refuses the call ({@code 400}) when it does not parse, when no single operation is selected, or when that operation
- * is not of {@code operationType}; a document that parses but does not validate against this web's schema answers
+ * refuses the call ({@code 400}) when it does not parse, when no single operation is selected, when that operation is
+ * not of {@code operationType}, or when a mutation breaks the one-field rule below or runs another field than
+ * {@code mutationField}; a document that parses but does not validate against this web's schema answers
  * {@link HarnessRelayOutcome#DOCUMENT_INVALID} (a tenant on an older web, typically). The variables are checked by the
  * GraphQL engine against the operation's own variable definitions ({@link HarnessRelayRefusalCode#INVALID_VARIABLES}
  * otherwise).</p>
+ *
+ * <p><b>One mutation field per call</b> (Brendan's ruling of 2026-12-21): a mutation runs exactly one root field, so a
+ * field that commits in a transaction of its own can never be kept while another field's failure rolls the rest back
+ * and the call is answered as if nothing were kept. Root fields are counted the same way by web-global (before it
+ * forwards) and by web (which refuses with a bodyless {@code 400}):</p>
+ * <ul>
+ *   <li>after following fragment spreads (each fragment once) and inline fragments;</li>
+ *   <li>by response key, the alias else the name, as GraphQL executes them: one field written twice under one key is
+ *       one field, the same field under two aliases is two;</li>
+ *   <li>not counting introspection fields ({@code __typename}), which change nothing; a mutation of {@code __typename}
+ *       alone has no field to run and is refused;</li>
+ *   <li>counting a field under {@code @skip} or {@code @include}: whether it runs depends on the variables, and the
+ *       count, like the step-up class, is decided from the text alone, so a field that may run is always counted.</li>
+ * </ul>
+ * <p>The cases both sides test are {@code TenantGraphQlClassificationCases} in this artifact's test fixtures.
+ * {@code mutationField} names the one field by its schema name, never its alias: web-global's step-up is decided by the
+ * name, and web refuses a call whose one field has another name, so the class applied and the field executed cannot
+ * differ.</p>
  *
  * <p>The audience is BlueStep super users and reseller super users (their own reseller's tenants). web-global has
  * checked the caller's reach and, for a mutation, the step-up, both from its own parse of the document, before the
@@ -47,6 +67,8 @@ import jakarta.validation.constraints.Size;
  * @param query         the document's text, at most {@value #MAX_QUERY_BYTES} bytes in UTF-8, never logged
  * @param operationName the operation to run, a GraphQL name; empty when the document holds one operation and the
  *                      caller named none
+ * @param mutationField for a mutation, the schema name (never the alias) of its one root field, as web-global's parse
+ *                      found it and classified the step-up by; empty for a query
  * @param variables     the operation's variables, a JSON object of at most
  *                      {@value #MAX_VARIABLES_BYTES} bytes ({@link HarnessRelayJson#encodedSize})
  *                      whose keys are GraphQL names; empty for an operation that declares none. A {@code null} value is
@@ -62,6 +84,7 @@ public record HarnessTenantGraphQlRequest(
 		@NotNull HarnessGraphQlOperationType operationType,
 		@NotNull String query,
 		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = NAME_PATTERN) String> operationName,
+		@NotNull @Size(max = 1) List<@NotNull @Pattern(regexp = NAME_PATTERN) String> mutationField,
 		@NotNull Map<@NotNull @Pattern(regexp = VARIABLE_NAME_PATTERN) String,
 			@Nullable Object> variables,
 		@NotNull @Pattern(regexp = CLIENT_ADDRESS_PATTERN) String clientAddress,
@@ -100,23 +123,56 @@ public record HarnessTenantGraphQlRequest(
 		Objects.requireNonNull(operationType, "operationType");
 		Objects.requireNonNull(query, "query");
 		operationName = List.copyOf(Objects.requireNonNull(operationName, "operationName"));
+		mutationField = List.copyOf(Objects.requireNonNull(mutationField, "mutationField"));
 		variables = HarnessRelayJson.copyObject(Objects.requireNonNull(variables, "variables"));
 		Objects.requireNonNull(clientAddress, "clientAddress");
 		Objects.requireNonNull(requestId, "requestId");
 	}
 
 	/**
-	 * What a log line may carry: the origin, the operation's type and name, how many variables there are and the request
-	 * id. Never the document's text or the variables' values (they can hold personal data or secret field values), the
-	 * actor or the client address.
+	 * Refuses a property this version does not know: a call is built by web-global for exactly this version, so an extra
+	 * property is a caller's mistake, never a newer field to skip. (Answers, which a newer web may extend, ignore them.)
+	 *
+	 * @param name  the property's name
+	 * @param value its value
+	 * @throws IllegalArgumentException always
+	 */
+	@JsonAnySetter
+	void refuseUnknownProperty(final String name, final @Nullable Object value) {
+		throw new IllegalArgumentException("HarnessTenantGraphQlRequest has no property " + name);
+	}
+
+	/**
+	 * What a log line may carry: the origin, the operation's type and name, the mutation field, how many variables there
+	 * are and the request id; a name or id not of its pattern prints as {@code (invalid)}, so a toString of an unvalidated
+	 * request cannot forge a log line. Never the document's text or the variables' values (they can hold personal data or
+	 * secret field values), the actor or the client address.
 	 *
 	 * @return the summary
 	 */
 	@Override
 	public String toString() {
 		return "HarnessTenantGraphQlRequest[origin=" + origin + ", " + operationType + " "
-			+ (operationName.isEmpty() ? "(unnamed)" : operationName.getFirst()) + ", variables=" + variables.size()
-			+ ", requestId=" + requestId + "]";
+			+ (operationName.isEmpty() ? "(unnamed)" : safe(operationName.getFirst(), NAME_PATTERN))
+			+ (mutationField.isEmpty() ? "" : " field " + safe(mutationField.getFirst(), NAME_PATTERN))
+			+ ", variables=" + variables.size() + ", requestId=" + safe(requestId, HarnessPaths.REQUEST_ID_PATTERN) + "]";
+	}
+
+	private static String safe(final String value, final String pattern) {
+		return value.matches(pattern) ? value : "(invalid)";
+	}
+
+	/**
+	 * Whether {@code mutationField} is there exactly for a mutation.
+	 *
+	 * <p>{@code @JsonIgnore}: an {@code @AssertTrue} method is a JavaBeans getter, and is no wire property.</p>
+	 *
+	 * @return whether it is
+	 */
+	@JsonIgnore
+	@AssertTrue(message = "a mutation names its one root field; a query names none")
+	public boolean isMutationFieldConsistent() {
+		return mutationField.size() == (operationType == HarnessGraphQlOperationType.MUTATION ? 1 : 0);
 	}
 
 	/**

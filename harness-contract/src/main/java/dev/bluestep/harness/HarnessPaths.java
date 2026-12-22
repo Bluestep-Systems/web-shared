@@ -238,7 +238,7 @@ public final class HarnessPaths {
 	 * (package {@code dev.bluestep.harness.dto.tenantrelay}). Only a web offering 1.11.0 serves it.
 	 *
 	 * @deprecated since 1.12.0: {@link #TENANT_GRAPHQL} replaces it (the relay model ruling of 2026-12-21). It stays
-	 *             until Console no longer calls it, then leaves in its own release.
+	 *             until web-global no longer links it (web never served the 1.11.0 relay), then leaves in its own release.
 	 */
 	@Deprecated(since = "1.12.0", forRemoval = true)
 	public static final String TENANT_RELAY = "tenant-relay";

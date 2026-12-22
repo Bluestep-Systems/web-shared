@@ -184,13 +184,15 @@ plugins {
 // by web-global itself and never taken from its caller), operationType (HarnessGraphQlOperationType: QUERY or MUTATION,
 // as web-global's own parse selected it; web refuses a call whose operation is of another type, 400), query (the text,
 // 1 byte to 64 KiB of UTF-8), operationName (at most one GraphQL name), variables (as 1.11.0's), clientAddress and
-// requestId. The answer is 1.11.0's HarnessTenantRelayAnswer; HarnessRelayOutcome gains DOCUMENT_INVALID (the document
+// requestId, and mutationField (a mutation's one root field by schema name; a mutation runs exactly one root field,
+// counted after fragments, by response key, __typename not counted, @skip/@include fields counted; ruling
+// 2026-12-21). The request refuses unknown properties. The answer is 1.11.0's HarnessTenantRelayAnswer; HarnessRelayOutcome gains DOCUMENT_INVALID (the document
 // parses but does not validate against this web's schema: an older web; Console NOT_AVAILABLE). The variables cap and
 // patterns move to HarnessTenantGraphQlRequest (HarnessTenantRelayRequest's constants now name them; same values).
 // HarnessPaths.TENANT_GRAPHQL. Fixtures TENANT_GRAPHQL_*.
 // DEPRECATED (forRemoval, since 1.12.0): the 1.11.0 relay's registry and request (dev.bluestep.harness.relay.*,
 // HarnessTenantRelayRequest, HarnessRelayDocumentRef, HarnessPaths.TENANT_RELAY). They stay published, unchanged on the
-// wire, until the WEB-GLOBAL ARBITER confirms on ut that Console no longer calls the 1.11.0 relay; they leave in their
+// wire, until web-global no longer links them (web never served the 1.11.0 relay); they leave in their
 // own release. ADDITIVE: every earlier wire is unchanged; an older reader binds DOCUMENT_INVALID as UNKNOWN, and only a
 // 1.12.0 caller is ever answered it.
 version = '1.12.0'

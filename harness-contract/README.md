@@ -14,11 +14,27 @@ guard, so there is no registry of documents to review. web-global classifies the
 document (query or mutation, for its step-up), stamps the origin (`CONSOLE`) itself, and sends both; web parses the
 document again and refuses a call whose operation is of another type.
 
+**One mutation field per call** (Brendan's ruling of 2026-12-21). A mutation runs exactly one root field, which the call
+names in `mutationField` by its schema name (never an alias): a field that commits in a transaction of its own could
+otherwise be kept while another field's failure rolled the rest back and the call was answered as if nothing were kept.
+web-global refuses another count before forwarding; web refuses it, and a `mutationField` other than the field it finds,
+with a bodyless `400`. Both count the same way:
+
+- after following fragment spreads (each once) and inline fragments;
+- by response key (the alias, else the name): one field written twice under one key is one, two aliases are two;
+- not counting introspection fields (`__typename`), which change nothing, so `__typename` alone is refused;
+- counting fields under `@skip`/`@include`, since whether they run depends on the variables and the count is decided
+  from the text alone.
+
+`TenantGraphQlClassificationCases` (test fixtures) holds the cases both sides test.
+
+The request refuses a property it does not know (a call is built for exactly this version); answers ignore them.
+
 ## The tenant relay registry (1.11.0, deprecated)
 
 **Deprecated since 1.12.0**, with every type of `dev.bluestep.harness.relay`, `HarnessTenantRelayRequest` and
 `HarnessRelayDocumentRef`: the tenant GraphQL call above replaces it. It stays published, and the rules below stand
-for it, until Console no longer calls the 1.11.0 relay; then it leaves in its own release. Add no document to it.
+for it, until web-global no longer links it (web never served the 1.11.0 relay); then it leaves in its own release. Add no document to it.
 
 `src/main/resources/relay/` is the tenant relay's allow-list (harness-contract 1.11.0): every GraphQL document web may
 run on a tenant for Console, as the acting global user. `relay-documents.yaml` classifies each one (kind, step-up

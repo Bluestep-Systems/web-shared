@@ -61,7 +61,7 @@ class HarnessTenantGraphQlWireTest {
 
 	static HarnessTenantGraphQlRequest request(String query, List<String> operationName, Map<String, ?> variables) {
 		return new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE, HarnessGraphQlOperationType.QUERY, query,
-			operationName, cast(variables), "203.0.113.7", REQUEST_ID);
+			operationName, List.of(), cast(variables), "203.0.113.7", REQUEST_ID);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -101,6 +101,8 @@ class HarnessTenantGraphQlWireTest {
 		assertThat(mutation.actor().reseller()).containsExactly(new HarnessResellerKey(111_222L, 7831L));
 		assertThat(mutation.operationType()).isEqualTo(HarnessGraphQlOperationType.MUTATION);
 		assertThat(mutation.operationName()).as("one operation, named by nobody").isEmpty();
+		assertThat(mutation.mutationField()).containsExactly("updateScriptFormula");
+		assertThat(query.mutationField()).isEmpty();
 		assertThat(mutation.query()).startsWith("fragment FormulaSettings").contains("mutation DisableFormula(");
 		assertThat(mutation.variables()).containsEntry("expectedVersion", 7);
 		assertThat(mutation.clientAddress()).isEqualTo("2001:db8::7");
@@ -125,6 +127,48 @@ class HarnessTenantGraphQlWireTest {
 			assertThatThrownBy(() -> MAPPER.readValue(json.replace("\"QUERY\"", wrong),
 				HarnessTenantGraphQlRequest.class)).as("operationType " + wrong).isInstanceOf(JacksonException.class);
 		}
+	}
+
+	@Test
+	void aMutationNamesItsOneFieldAndAQueryNone() {
+		assertThat(violations(new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE,
+			HarnessGraphQlOperationType.MUTATION, "mutation M { a }", List.of(), List.of("a"), Map.of(), "203.0.113.7",
+			REQUEST_ID))).isEmpty();
+		assertThat(violations(new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE,
+			HarnessGraphQlOperationType.MUTATION, "mutation M { a }", List.of(), List.of(), Map.of(), "203.0.113.7",
+			REQUEST_ID))).containsExactly("mutationFieldConsistent");
+		assertThat(violations(new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE,
+			HarnessGraphQlOperationType.QUERY, QUERY, List.of(), List.of("adminScope"), Map.of(), "203.0.113.7",
+			REQUEST_ID))).containsExactly("mutationFieldConsistent");
+		assertThat(violations(new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE,
+			HarnessGraphQlOperationType.MUTATION, "mutation M { a }", List.of(), List.of("a", "b"), Map.of(),
+			"203.0.113.7", REQUEST_ID))).containsExactlyInAnyOrder("mutationField", "mutationFieldConsistent");
+		assertThat(violations(new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE,
+			HarnessGraphQlOperationType.MUTATION, "mutation M { a }", List.of(), List.of("not a name"), Map.of(),
+			"203.0.113.7", REQUEST_ID))).containsExactly("mutationField[0].<list element>");
+	}
+
+	@Test
+	void aPropertyThisVersionDoesNotKnowFailsTheBinding() {
+		final tools.jackson.databind.node.ObjectNode request = (tools.jackson.databind.node.ObjectNode) tree(
+			HarnessWireSamples.TENANT_GRAPHQL_REQUEST_QUERY.json());
+		request.put("stepUp", "SPEND");
+		assertThatThrownBy(() -> MAPPER.readValue(request.toString(), HarnessTenantGraphQlRequest.class))
+			.isInstanceOf(JacksonException.class);
+		// Absent, not only null: origin, operationType and mutationField are each required.
+		for (final String member : List.of("origin", "operationType", "mutationField")) {
+			final tools.jackson.databind.node.ObjectNode without = (tools.jackson.databind.node.ObjectNode) tree(
+				HarnessWireSamples.TENANT_GRAPHQL_REQUEST_QUERY.json());
+			without.remove(member);
+			assertThatThrownBy(() -> MAPPER.readValue(without.toString(), HarnessTenantGraphQlRequest.class)).as(member)
+				.isInstanceOf(JacksonException.class);
+		}
+		// An answer, which a newer web may extend, still ignores what it does not know.
+		final tools.jackson.databind.node.ObjectNode answer = (tools.jackson.databind.node.ObjectNode) tree(
+			HarnessWireSamples.TENANT_GRAPHQL_DOCUMENT_INVALID.json());
+		answer.put("somethingNewer", 1);
+		assertThat(MAPPER.readValue(answer.toString(), HarnessTenantRelayAnswer.class).outcome())
+			.isEqualTo(HarnessRelayOutcome.DOCUMENT_INVALID);
 	}
 
 	@Test
@@ -179,11 +223,11 @@ class HarnessTenantGraphQlWireTest {
 	void theClientAddressIsAnIpLiteral() {
 		for (String address : List.of("203.0.113.7", "2001:db8::7", "::1")) {
 			assertThat(violations(new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE,
-				HarnessGraphQlOperationType.QUERY, QUERY, List.of(), Map.of(), address, REQUEST_ID))).as(address).isEmpty();
+				HarnessGraphQlOperationType.QUERY, QUERY, List.of(), List.of(), Map.of(), address, REQUEST_ID))).as(address).isEmpty();
 		}
 		for (String address : List.of("example.com", "203.0.113.256", "fe80::1%eth0", "")) {
 			assertThat(violations(new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE,
-				HarnessGraphQlOperationType.QUERY, QUERY, List.of(), Map.of(), address, REQUEST_ID))).as(address)
+				HarnessGraphQlOperationType.QUERY, QUERY, List.of(), List.of(), Map.of(), address, REQUEST_ID))).as(address)
 				.containsExactly("clientAddress");
 		}
 	}
@@ -193,10 +237,17 @@ class HarnessTenantGraphQlWireTest {
 		HarnessTenantGraphQlRequest request = MAPPER.readValue(
 			HarnessWireSamples.TENANT_GRAPHQL_REQUEST_MUTATION.json(), HarnessTenantGraphQlRequest.class);
 		assertThat(request.toString())
-			.isEqualTo("HarnessTenantGraphQlRequest[origin=CONSOLE, MUTATION (unnamed), variables=2, "
-				+ "requestId=0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b]")
-			.doesNotContain("updateScriptFormula", "200105___12", "2001:db8", "4242");
+			.isEqualTo("HarnessTenantGraphQlRequest[origin=CONSOLE, MUTATION (unnamed) field updateScriptFormula, "
+				+ "variables=2, requestId=0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b]")
+			.doesNotContain("expectedVersion", "200105___12", "2001:db8", "4242");
 		assertThat(request(QUERY, List.of("Capabilities"), Map.of()).toString()).contains("QUERY Capabilities");
+		// An unvalidated request cannot forge a log line through its name or id.
+		final HarnessTenantGraphQlRequest forged = new HarnessTenantGraphQlRequest(SUPER, HarnessCallOrigin.CONSOLE,
+			HarnessGraphQlOperationType.MUTATION, QUERY, List.of("A\nINFO forged"), List.of("x\r\ny"), Map.of(),
+			"203.0.113.7", "1\nINFO forged");
+		assertThat(forged.toString()).doesNotContain("\n", "\r", "forged")
+			.isEqualTo("HarnessTenantGraphQlRequest[origin=CONSOLE, MUTATION (invalid) field (invalid), variables=0, "
+				+ "requestId=(invalid)]");
 	}
 
 	@Test
