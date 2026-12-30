@@ -21,6 +21,11 @@
  *       already carries is {@code IDENTITY_LINKED}.</li>
  * </ul>
  *
+ * <p>From 6.65.0 (CU-1k5g91bw0h3) the three requests may carry {@code browserMark}, the mark the gateway gave the
+ * browser: a code then belongs to the address and that browser, so nobody else's start, wrong tries or right code
+ * reaches it. A request with no mark is an older gateway's, and its code is one any browser with no code of its own may
+ * use. Additive: a web-global before 6.65.0 ignores the member.</p>
+ *
  * <p>Every route answers {@code 503} {@code SIGN_UP_UNAVAILABLE} while web-global's switch
  * ({@code global.self-service.sign-up.enabled}) is off or the relay or the code key is not in place. Nobody is signed
  * in by web-global: the gateway does that with the key {@link SignUpCompleted} names.</p>

@@ -1,6 +1,11 @@
 package dev.bluestep.global.dto.signup;
 
 import java.util.Objects;
+import java.util.Optional;
+
+import org.jspecify.annotations.Nullable;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -28,6 +33,9 @@ import jakarta.validation.constraints.Size;
  * @param issuer    the ID token's {@code iss}, exactly as the token carries it
  * @param subject   the ID token's {@code sub}, exactly; an identity an account already carries is
  *                  {@link SignUpRefusal.Reason#IDENTITY_LINKED}
+ * @param browserMark (6.65.0, CU-1k5g91bw0h3) the mark the gateway gave the browser that asks, at most
+ *                    {@value SignUpStartRequest#MAX_BROWSER_MARK} characters: a code belongs to the address and the browser it was asked
+ *                    from. Null, and then off the wire, from a gateway before 6.65.0 or a browser with no mark
  */
 public record SignUpProviderCompletionRequest(@NotNull @Size(max = SignUpStartRequest.MAX_EMAIL) String email,
 		@NotNull @Size(max = SignUpCompletionRequest.MAX_CODE) String code,
@@ -35,7 +43,8 @@ public record SignUpProviderCompletionRequest(@NotNull @Size(max = SignUpStartRe
 		@NotNull @Size(max = SignUpCompletionRequest.MAX_FIELD) String firstName,
 		@NotNull @Size(max = SignUpCompletionRequest.MAX_FIELD) String lastName,
 		@NotBlank @Size(max = MAX_PROVIDER) String provider, @NotBlank @Size(max = MAX_IDENTITY) String issuer,
-		@NotBlank @Size(max = MAX_IDENTITY) String subject) {
+		@NotBlank @Size(max = MAX_IDENTITY) String subject,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable @Size(max = SignUpStartRequest.MAX_BROWSER_MARK) String browserMark) {
 
 	/** The longest provider id read at all. */
 	public static final int MAX_PROVIDER = 100;
@@ -54,11 +63,22 @@ public record SignUpProviderCompletionRequest(@NotNull @Size(max = SignUpStartRe
 		Objects.requireNonNull(subject, "subject");
 	}
 
-	/** Never the address, the code, the issuer or the subject, nor who the person is. */
+	/** A request with no browser mark, as before 6.65.0. */
+	public SignUpProviderCompletionRequest(String email, String code, String username, String firstName,
+			String lastName, String provider, String issuer, String subject) {
+		this(email, code, username, firstName, lastName, provider, issuer, subject, null);
+	}
+
+	/** The browser's mark, when the request carries one. */
+	public Optional<String> optBrowserMark() {
+		return Optional.ofNullable(browserMark);
+	}
+
+	/** Never the address, the code, the issuer, the subject or the mark, nor who the person is. */
 	@Override
 	public String toString() {
 		return "SignUpProviderCompletionRequest[email=<redacted>, code=<redacted>, username=<redacted>, "
 				+ "firstName=<redacted>, lastName=<redacted>, provider=" + provider
-				+ ", issuer=<redacted>, subject=<redacted>]";
+				+ ", issuer=<redacted>, subject=<redacted>, browserMark=<redacted>]";
 	}
 }
