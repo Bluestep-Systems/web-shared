@@ -1340,7 +1340,13 @@ bluestepLibrary {
 // this cycle joins this version (the arbiter's umbrella).
 // RELEASE ORDER: harness-contract 1.12.0 and this artifact (either order), then web's tenant GraphQL operation (web#2240,
 // amended) and web-global's app and gateway (V6_63_0) on them.
-version = '6.63.0'
+// 6.64.0 (provisional number; web-global's contract tag of the same number, V6_64_0): asking for a tenant
+// (CU-1k5g91byd14, self sign-up S8). New package dto.tenantrequest; TenantProvisioningRequest gains tenantRequestId, left
+// out of the JSON when absent (web-global digests the body), TenantProvisioningRefusal three reasons, and MySelfService
+// tenantRequests. Additive: the earlier constructors stay, and an older reader binds the new reasons UNKNOWN. New classes
+// declared in config/class-set/new-in-6.6.0.txt.
+// RELEASE ORDER: this artifact, then web-global's app and gateway (V6_64_0) on it, then bluestep-net.
+version = '6.64.0'
 
 repositories {
     mavenLocal()

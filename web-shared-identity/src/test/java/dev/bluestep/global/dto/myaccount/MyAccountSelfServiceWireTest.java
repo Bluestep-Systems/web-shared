@@ -185,6 +185,22 @@ class MyAccountSelfServiceWireTest {
 	}
 
 	@Test
+	@DisplayName("6.64.0: the switches answer whether a person may ask for a tenant, absent read as false")
+	void tenantRequests() {
+		MySelfService on = new MySelfService(true, true, true, true, true, true, null, true, true, true);
+		String json = JSON.writeValueAsString(on);
+		assertTrue(json.endsWith(",\"signInMethods\":true,\"tenantRequests\":true}"), json);
+		assertEquals(on, JSON.readValue(json, MySelfService.class));
+		assertTrue(on.asksForTenants());
+
+		MySelfService older = new MySelfService(true, true, true, true, true, true, null, true, true);
+		assertFalse(JSON.writeValueAsString(older).contains("tenantRequests"));
+		assertEquals(older, JSON.readValue(JSON.writeValueAsString(older), MySelfService.class));
+		assertTrue(older.optTenantRequests().isEmpty());
+		assertFalse(older.asksForTenants());
+	}
+
+	@Test
 	@DisplayName("6.60.0: the link carries the provider and the identity, and prints only the provider")
 	void link() {
 		MyLinkRequest request = new MyLinkRequest("google", "https://accounts.google.com", "109876543210987654321");

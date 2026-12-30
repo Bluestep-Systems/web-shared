@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import dev.bluestep.global.dto.domain.DomainPrefix;
 import jakarta.validation.Valid;
@@ -40,6 +41,10 @@ import jakarta.validation.constraints.Size;
  *                          lowercases it and picks the suffix
  * @param administrator     who will administer the tenant
  * @param bootstrapUsername the locked bootstrap administrator's username; absent means {@code administrator}
+ * @param tenantRequestId   from 6.64.0: the tenant request this sets up, a UUID; absent for none. With it, the first
+ *                          administrator is the account that asked, and {@link #administrator} is not used. Left out of
+ *                          the JSON when absent, and it must stay so: web-global tells a repeated submit by a digest of
+ *                          the whole body, so a null written out would make a retry read as a different request
  */
 public record TenantProvisioningRequest(
 		@NotBlank @Size(max = MAX_IDEMPOTENCY_KEY) String idempotencyKey,
@@ -51,10 +56,15 @@ public record TenantProvisioningRequest(
 		@NotNull @Size(max = MAX_DOMAIN_PREFIX)
 		@Pattern(regexp = DomainPrefix.PREFIX_PATTERN, flags = Pattern.Flag.CASE_INSENSITIVE) String domainPrefix,
 		@NotNull @Valid TenantProvisioningAdministratorInput administrator,
-		@Nullable @Size(min = 1, max = MAX_USERNAME) String bootstrapUsername) {
+		@Nullable @Size(min = 1, max = MAX_USERNAME) String bootstrapUsername,
+		@JsonInclude(JsonInclude.Include.NON_NULL)
+		@Nullable @Pattern(regexp = REQUEST_ID_PATTERN) String tenantRequestId) {
 
 	/** A tenant id: {@code U} and a positive number without leading zeros. */
 	public static final String TENANT_ID_PATTERN = "^U[1-9][0-9]{0,18}$";
+
+	/** A tenant request's id: a UUID in its canonical lower-case form. */
+	public static final String REQUEST_ID_PATTERN = "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$";
 
 	/**
 	 * The longest domain prefix a provisioned tenant may have: 20, not {@link DomainPrefix#MAX_LENGTH}, because a new
@@ -93,6 +103,14 @@ public record TenantProvisioningRequest(
 		generalRepos = generalRepos == null ? List.of() : List.copyOf(generalRepos);
 	}
 
+	/** 6.38.0's shape: a tenant nobody's request asked for. */
+	public TenantProvisioningRequest(String idempotencyKey, String namespace, @Nullable String source,
+			List<Long> unitSeqnums, List<String> generalRepos, TenantProvisioningProfile profile, String domainPrefix,
+			TenantProvisioningAdministratorInput administrator, @Nullable String bootstrapUsername) {
+		this(idempotencyKey, namespace, source, unitSeqnums, generalRepos, profile, domainPrefix, administrator,
+				bootstrapUsername, null);
+	}
+
 	/** {@link #source}, as an {@code Optional}. */
 	public Optional<String> optSource() {
 		return Optional.ofNullable(source);
@@ -101,6 +119,11 @@ public record TenantProvisioningRequest(
 	/** {@link #bootstrapUsername}, as an {@code Optional}. */
 	public Optional<String> optBootstrapUsername() {
 		return Optional.ofNullable(bootstrapUsername);
+	}
+
+	/** {@link #tenantRequestId}, as an {@code Optional}. */
+	public Optional<String> optTenantRequestId() {
+		return Optional.ofNullable(tenantRequestId);
 	}
 
 	/**

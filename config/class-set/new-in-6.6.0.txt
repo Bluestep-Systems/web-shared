@@ -246,3 +246,20 @@ dev/bluestep/global/dto/myaccount/MyLinkRequest.class
 dev/bluestep/global/dto/myaccount/MyPasswordInsteadRequest.class
 dev/bluestep/global/dto/myaccount/MySignInRemovalRequest.class
 dev/bluestep/global/dto/myaccount/MySignInsChanged.class
+# 6.64.0 (CU-1k5g91byd14): a person asks for a tenant
+dev/bluestep/global/dto/tenantrequest/package-info.class
+dev/bluestep/global/dto/tenantrequest/TenantRequestCreate.class
+dev/bluestep/global/dto/tenantrequest/TenantRequestDecline.class
+dev/bluestep/global/dto/tenantrequest/TenantRequestList.class
+dev/bluestep/global/dto/tenantrequest/TenantRequestRefusal.class
+dev/bluestep/global/dto/tenantrequest/TenantRequestRefusal$Reason.class
+dev/bluestep/global/dto/tenantrequest/TenantRequestStatus.class
+dev/bluestep/global/dto/tenantrequest/TenantRequestView.class
+dev/bluestep/global/dto/tenantrequest/TenantRequester.class
+dev/bluestep/global/dto/tenantrequest/TenantStartingPoint.class
+dev/bluestep/global/dto/tenantrequest/TenantTemplateAvailability.class
+dev/bluestep/global/dto/tenantrequest/TenantTemplateList.class
+dev/bluestep/global/dto/tenantrequest/TenantTemplateView.class
+dev/bluestep/global/dto/tenantrequest/TenantTemplateView$Action.class
+dev/bluestep/global/dto/tenantrequest/TenantTemplateView$Area.class
+dev/bluestep/global/dto/tenantrequest/TenantTemplateView$Picture.class
