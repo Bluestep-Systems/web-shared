@@ -33,9 +33,15 @@ public record LinkedAccount(
 	private static final String GOOGLE_ISSUER = "https://accounts.google.com";
 
 	/**
+	 * GitHub's issuer (6.66.0). GitHub sends no ID token, so this is BlueStep's own name for it, beside the account's
+	 * numeric id as the {@code sub}.
+	 */
+	public static final String GITHUB_ISSUER = "https://github.com";
+
+	/**
 	 * The provider an issuer names, for telling a person how their account signs in (6.33.0, ruling 40):
-	 * {@code microsoft} for Microsoft's issuers, {@code google} for Google's (6.37.0), else the issuer's host, lower
-	 * case, else {@code sso}. A label, never a check: which identity signs in is decided by the {@code (issuer, sub)}
+	 * {@code microsoft} for Microsoft's issuers, {@code google} for Google's (6.37.0), {@code github} for
+	 * {@link #GITHUB_ISSUER} (6.66.0), else the issuer's host, lower case, else {@code sso}. A label, never a check: which identity signs in is decided by the {@code (issuer, sub)}
 	 * pair.
 	 */
 	public static String provider(String issuer) {
@@ -44,6 +50,9 @@ public record LinkedAccount(
 		}
 		if (issuer.equals(GOOGLE_ISSUER) || issuer.equals("accounts.google.com")) {
 			return "google";
+		}
+		if (issuer.equals(GITHUB_ISSUER)) {
+			return "github";
 		}
 		try {
 			String host = URI.create(issuer).getHost();

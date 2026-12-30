@@ -21,7 +21,9 @@ import dev.bluestep.global.dto.globaluserrecord.LinkedAccount;
  * tenant, so the Console gets enough to tell two links apart and nothing that names the account at its provider.
  *
  * @param issuer      the issuer, as stored
- * @param provider    the provider class of {@code issuer} ({@link LinkedAccountProvider#of})
+ * @param provider    the provider class of {@code issuer} ({@link LinkedAccountProvider#of}); one given as
+ *                    {@link LinkedAccountProvider#OTHER} is worked out from the issuer again (6.66.0), because that is
+ *                    how the wire names a provider an older reader does not know
  * @param subjectHint the subject's last {@value #HINT_LENGTH} characters, or empty for a subject shorter than
  *                    {@value #SHORTEST_HINTED} characters (where four would be most of it); at most
  *                    {@value #HINT_LENGTH} characters whatever the sender
@@ -58,6 +60,9 @@ public record ConsoleLinkedAccount(String issuer, LinkedAccountProvider provider
 		Objects.requireNonNull(subjectHint, "subjectHint");
 		if (subjectHint.codePointCount(0, subjectHint.length()) > HINT_LENGTH) {
 			throw new IllegalArgumentException("A subject hint is at most " + HINT_LENGTH + " characters");
+		}
+		if (provider == LinkedAccountProvider.OTHER) {
+			provider = LinkedAccountProvider.of(issuer);
 		}
 		if (id != null && !isWellFormedId(id)) {
 			id = null;

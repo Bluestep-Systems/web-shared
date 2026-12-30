@@ -246,6 +246,13 @@ class MyAccountSelfServiceWireTest {
 		assertEquals(linked, JSON.readValue(json, MySignInsChanged.class));
 		assertTrue(linked.optCredentialVersion().isEmpty());
 
+		// 6.66.0: GitHub added, as a reader before it is told (OTHER) and as this one reads it.
+		MySignInsChanged gitHub = new MySignInsChanged(List.of(ConsoleLinkedAccount.of(
+				new LinkedAccount(LinkedAccount.GITHUB_ISSUER, "12345678"))), null, Instant.EPOCH);
+		String gitHubJson = JSON.writeValueAsString(gitHub);
+		assertTrue(gitHubJson.contains("\"provider\":\"OTHER\""));
+		assertEquals(gitHub, JSON.readValue(gitHubJson, MySignInsChanged.class));
+
 		MySignInsChanged instead = new MySignInsChanged(List.of(), 1_766_000_000_123L,
 				Instant.parse("2026-12-17T20:05:00Z"));
 		String insteadJson = JSON.writeValueAsString(instead);

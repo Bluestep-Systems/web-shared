@@ -1345,7 +1345,12 @@ bluestepLibrary {
 // SignUpProviderCompletionRequest gain a last member, browserMark, left off the wire when null. Additive: the earlier
 // constructors stay, and an older web-global ignores the member. No new class.
 // RELEASE ORDER: this artifact, then web-global's app and gateway (V6_65_0, changeset 075) on it.
-version = '6.65.0'
+// 6.66.0 (provisional number; web-global's contract tag of the same number, V6_66_0): GitHub's name (CU-1k5g91bvd88,
+// self sign-up S5). LinkedAccount.GITHUB_ISSUER; LinkedAccountProvider.GITHUB, written OTHER on the wire for the readers
+// before it and worked out from the issuer again by ConsoleLinkedAccount; an unknown provider name binds as OTHER. No
+// member added or moved.
+// RELEASE ORDER: this artifact, then web-global's app and gateway (V6_66_0) on it, GitHub off until both are out.
+version = '6.66.0'
 
 repositories {
     mavenLocal()

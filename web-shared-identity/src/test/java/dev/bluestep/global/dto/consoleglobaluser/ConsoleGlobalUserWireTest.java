@@ -154,6 +154,44 @@ class ConsoleGlobalUserWireTest {
 	}
 
 	@Test
+	@DisplayName("6.66.0: GitHub is its host's, and LinkedAccount names it for its own issuer")
+	void gitHub() {
+		assertEquals(LinkedAccountProvider.GITHUB, LinkedAccountProvider.of(LinkedAccount.GITHUB_ISSUER));
+		assertEquals(LinkedAccountProvider.OTHER, LinkedAccountProvider.of("https://gist.github.com"));
+		assertEquals(LinkedAccountProvider.OTHER, LinkedAccountProvider.of("https://github.com.evil.example"));
+		assertEquals(List.of("github.com"), LinkedAccountProvider.GITHUB.hosts());
+		assertEquals("github", LinkedAccount.provider(LinkedAccount.GITHUB_ISSUER));
+		assertEquals("gist.github.com", LinkedAccount.provider("https://gist.github.com"));
+	}
+
+	@Test
+	@DisplayName("6.66.0: GitHub is OTHER on the wire, for readers before it, and GITHUB again to a reader of the issuer")
+	void gitHubOnTheWire() {
+		ConsoleLinkedAccount linked = ConsoleLinkedAccount.of(new LinkedAccount(LinkedAccount.GITHUB_ISSUER, "12345678"));
+		assertEquals(LinkedAccountProvider.GITHUB, linked.provider());
+		String json = JSON.writeValueAsString(linked);
+		assertEquals("{\"issuer\":\"https://github.com\",\"provider\":\"OTHER\",\"subjectHint\":\"5678\",\"id\":\""
+				+ linked.optId().orElseThrow() + "\"}", json);
+		assertEquals(linked, roundTrip(json, ConsoleLinkedAccount.class));
+		// The other names are what they were, and OTHER stays OTHER for an issuer nobody claims.
+		for (LinkedAccountProvider provider : LinkedAccountProvider.values()) {
+			assertEquals(provider == LinkedAccountProvider.GITHUB ? "\"OTHER\"" : "\"" + provider.name() + "\"",
+					JSON.writeValueAsString(provider));
+		}
+		assertEquals(LinkedAccountProvider.OTHER, new ConsoleLinkedAccount("https://idp.example.test",
+				LinkedAccountProvider.OTHER, "").provider());
+	}
+
+	@Test
+	@DisplayName("6.66.0: a provider this reader does not know binds as OTHER, and never fails the answer")
+	void anUnknownProvider() {
+		assertEquals(LinkedAccountProvider.OTHER, JSON.readValue(
+				"{\"issuer\":\"https://idp.example.test\",\"provider\":\"SOMEONE_NEW\",\"subjectHint\":\"\"}",
+				ConsoleLinkedAccount.class).provider());
+		assertEquals(LinkedAccountProvider.GITHUB, JSON.readValue("\"GITHUB\"", LinkedAccountProvider.class));
+	}
+
+	@Test
 	@DisplayName("required members, a scope's reseller rule, a negative count and mutated lists are refused")
 	void refusals() {
 		assertThrows(NullPointerException.class, () -> new ConsoleActor(null, "x"));
