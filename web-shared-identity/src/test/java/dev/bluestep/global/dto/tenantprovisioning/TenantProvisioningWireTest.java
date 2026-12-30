@@ -97,6 +97,34 @@ class TenantProvisioningWireTest {
 	}
 
 	@Test
+	@DisplayName("6.64.0: a request for no tenant request writes the JSON 6.38.0 wrote, and one for a request names it")
+	void theTenantRequestIsLeftOutWhenAbsent() {
+		TenantProvisioningRequest plain = request(null, List.of(), List.of());
+		// The members and their order are web-global's digest of a repeated submit: neither may move.
+		assertEquals(List.of("idempotencyKey", "namespace", "source", "unitSeqnums", "generalRepos", "profile",
+				"domainPrefix", "administrator", "bootstrapUsername"),
+				List.copyOf(JSON.readTree(JSON.writeValueAsString(plain)).propertyNames()));
+		assertTrue(plain.optTenantRequestId().isEmpty());
+
+		String id = "7c3e9a14-2b5d-4f80-9e61-0a4d8c2f5b39";
+		TenantProvisioningRequest asked = asked(id);
+		roundTrip(asked, TenantProvisioningRequest.class);
+		assertTrue(JSON.writeValueAsString(asked).endsWith(",\"tenantRequestId\":\"" + id + "\"}"));
+		assertTrue(VALIDATOR.validate(asked).isEmpty());
+		for (String bad : List.of("", "tr-1", id.toUpperCase(Locale.ROOT), id + "0")) {
+			assertFalse(VALIDATOR.validate(asked(bad)).isEmpty(), bad);
+		}
+		assertEquals(404, TenantProvisioningRefusal.Reason.REQUEST_NOT_FOUND.status());
+		assertEquals(409, TenantProvisioningRefusal.Reason.REQUEST_NOT_OPEN.status());
+		assertEquals(422, TenantProvisioningRefusal.Reason.STARTING_POINT_UNAVAILABLE.status());
+	}
+
+	private static TenantProvisioningRequest asked(String tenantRequestId) {
+		return new TenantProvisioningRequest("idem-1", "b6p-07", null, List.of(), List.of(), PROFILE, "riverbend", ADMIN,
+				null, tenantRequestId);
+	}
+
+	@Test
 	void theJobCarriesExactlyItsMembers() {
 		Set<String> names = Set.copyOf(JSON.readTree(JSON.writeValueAsString(job())).propertyNames());
 		assertEquals(Set.of("id", "kind", "state", "tenantId", "name", "host", "namespace", "source", "unitCount",

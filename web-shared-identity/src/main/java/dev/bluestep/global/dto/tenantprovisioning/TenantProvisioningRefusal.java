@@ -81,6 +81,12 @@ public record TenantProvisioningRefusal(Reason reason, String message, @Nullable
 		INVITEE_INVITE_EXISTS(422),
 		/** 422: the first administrator's address belongs to a switched-off account. */
 		INVITEE_ACCOUNT_DISABLED(422),
+		/** 404: no tenant request has the id (6.64.0; {@link #id}). An older consumer binds it {@link #UNKNOWN}. */
+		REQUEST_NOT_FOUND(404),
+		/** 409: the tenant request is no longer waiting (6.64.0; {@link #id}). An older consumer binds it {@link #UNKNOWN}. */
+		REQUEST_NOT_OPEN(409),
+		/** 422: a tenant cannot be set up from the request's starting point yet (6.64.0). */
+		STARTING_POINT_UNAVAILABLE(422),
 		/** 409: the idempotency key was used before with a different request. */
 		IDEMPOTENCY_KEY_REUSED(409),
 		/** 404: no provisioning request has the id ({@link #id}). */

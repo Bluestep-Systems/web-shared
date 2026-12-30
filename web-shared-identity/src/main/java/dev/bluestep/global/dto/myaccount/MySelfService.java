@@ -38,12 +38,16 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  *                         mail relay in place, a kind whose sign-in is not bound, and the identities readable); absent
  *                         from an older web-global, which serves no such route ({@link #changesSignIns()} reads that as
  *                         false)
+ * @param tenantRequests   from 6.64.0 (CU-1k5g91byd14): whether a person may ask for a tenant now
+ *                         ({@code global.self-service.tenant-requests.enabled}); absent from an older web-global, which
+ *                         serves no such route ({@link #asksForTenants()} reads that as false)
  */
 public record MySelfService(boolean passwordChange, boolean profile, boolean emailChange, boolean passwordReset,
 		boolean hasPassword, boolean passwordAllowed,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String ssoProvider,
 		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean emailConfirmation,
-		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean signInMethods) {
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean signInMethods,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Boolean tenantRequests) {
 
 	/** 6.33.0's shape: no word on email confirmation. */
 	public MySelfService(boolean passwordChange, boolean profile, boolean emailChange, boolean passwordReset,
@@ -57,6 +61,14 @@ public record MySelfService(boolean passwordChange, boolean profile, boolean ema
 			@Nullable Boolean emailConfirmation) {
 		this(passwordChange, profile, emailChange, passwordReset, hasPassword, passwordAllowed, ssoProvider,
 				emailConfirmation, null);
+	}
+
+	/** 6.60.0's shape: no word on asking for a tenant. */
+	public MySelfService(boolean passwordChange, boolean profile, boolean emailChange, boolean passwordReset,
+			boolean hasPassword, boolean passwordAllowed, @Nullable String ssoProvider,
+			@Nullable Boolean emailConfirmation, @Nullable Boolean signInMethods) {
+		this(passwordChange, profile, emailChange, passwordReset, hasPassword, passwordAllowed, ssoProvider,
+				emailConfirmation, signInMethods, null);
 	}
 
 	/** {@link #emailConfirmation}, as an {@code Optional}: empty from a web-global older than 6.37.0. */
@@ -77,6 +89,16 @@ public record MySelfService(boolean passwordChange, boolean profile, boolean ema
 	/** Whether the account may change its own sign-ins now: {@link #signInMethods}, absent read as false. */
 	public boolean changesSignIns() {
 		return Boolean.TRUE.equals(signInMethods);
+	}
+
+	/** {@link #tenantRequests}, as an {@code Optional}: empty from a web-global older than 6.64.0. */
+	public Optional<Boolean> optTenantRequests() {
+		return Optional.ofNullable(tenantRequests);
+	}
+
+	/** Whether a person may ask for a tenant now: {@link #tenantRequests}, absent read as false. */
+	public boolean asksForTenants() {
+		return Boolean.TRUE.equals(tenantRequests);
 	}
 
 	/** {@link #ssoProvider}, as an {@code Optional}. */
