@@ -41,6 +41,14 @@ class SignUpWireTest {
 	}
 
 	@Test
+	@DisplayName("6.65.0: a bare string is still no request, though the record has a one-string constructor")
+	void aBareStringIsNoRequest() {
+		assertThrows(DatabindException.class,
+				() -> JSON.readValue("\"alice@example.test\"", SignUpStartRequest.class));
+		assertThrows(DatabindException.class, () -> JSON.readValue("\"\"", SignUpStartRequest.class));
+	}
+
+	@Test
 	@DisplayName("6.65.0: the browser's mark is the last member of the three requests, never printed; an old body binds with none")
 	void browserMark() {
 		String mark = "0123456789abcdef0123456789abcdef";
