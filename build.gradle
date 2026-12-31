@@ -1340,7 +1340,12 @@ bluestepLibrary {
 // this cycle joins this version (the arbiter's umbrella).
 // RELEASE ORDER: harness-contract 1.12.0 and this artifact (either order), then web's tenant GraphQL operation (web#2240,
 // amended) and web-global's app and gateway (V6_63_0) on them.
-version = '6.63.0'
+// 6.65.0 (provisional number; web-global's contract tag of the same number, V6_65_0): a sign-up code belongs to the
+// browser that asked for it (CU-1k5g91bw0h3, self sign-up S9). SignUpStartRequest, SignUpCompletionRequest and
+// SignUpProviderCompletionRequest gain a last member, browserMark, left off the wire when null. Additive: the earlier
+// constructors stay, and an older web-global ignores the member. No new class.
+// RELEASE ORDER: this artifact, then web-global's app and gateway (V6_65_0, changeset 075) on it.
+version = '6.65.0'
 
 repositories {
     mavenLocal()

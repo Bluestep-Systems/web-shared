@@ -2,6 +2,7 @@ package dev.bluestep.global.dto.signup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import dev.bluestep.global.dto.ToStringRedaction;
 import dev.bluestep.global.dto.consoleglobaluser.ConsoleGlobalUserProfileRequest;
 import dev.bluestep.global.dto.tenantaccess.GlobalUserKey;
+import jakarta.validation.constraints.Size;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -36,6 +38,44 @@ class SignUpWireTest {
 		assertEquals(request, JSON.readValue(json, SignUpStartRequest.class));
 		ToStringRedaction.assertRedacts(request, "email", "alice@example.test");
 		assertThrows(DatabindException.class, () -> JSON.readValue("{}", SignUpStartRequest.class));
+	}
+
+	@Test
+	@DisplayName("6.65.0: a bare string is still no request, though the record has a one-string constructor")
+	void aBareStringIsNoRequest() {
+		assertThrows(DatabindException.class,
+				() -> JSON.readValue("\"alice@example.test\"", SignUpStartRequest.class));
+		assertThrows(DatabindException.class, () -> JSON.readValue("\"\"", SignUpStartRequest.class));
+	}
+
+	@Test
+	@DisplayName("6.65.0: the browser's mark is the last member of the three requests, never printed; an old body binds with none")
+	void browserMark() {
+		String mark = "0123456789abcdef0123456789abcdef";
+		SignUpStartRequest start = new SignUpStartRequest("alice@example.test", mark);
+		SignUpCompletionRequest completion = new SignUpCompletionRequest("alice@example.test", "012345",
+				"alice.example", "Alice", "Example", "correct horse battery staple", mark);
+		SignUpProviderCompletionRequest provider = new SignUpProviderCompletionRequest("alice@example.test", "012345",
+				"alice.example", "Alice", "Example", "google", "https://accounts.google.com", "subject-0001", mark);
+		assertEquals("{\"email\":\"alice@example.test\",\"browserMark\":\"" + mark + "\"}",
+				JSON.writeValueAsString(start));
+		for (Record request : new Record[] {start, completion, provider}) {
+			String json = JSON.writeValueAsString(request);
+			assertTrue(json.endsWith(",\"browserMark\":\"" + mark + "\"}"), json);
+			assertEquals(request, JSON.readValue(json, request.getClass()));
+			ToStringRedaction.assertRedacts(request, "browserMark", mark);
+		}
+		assertNull(JSON.readValue("{\"email\":\"alice@example.test\"}", SignUpStartRequest.class).browserMark());
+	}
+
+	@Test
+	@DisplayName("6.65.0: at most 64 characters of a mark are read, on each of the three")
+	void browserMarkIsBounded() throws NoSuchFieldException {
+		for (Class<?> request : new Class<?>[] {SignUpStartRequest.class, SignUpCompletionRequest.class,
+				SignUpProviderCompletionRequest.class}) {
+			assertEquals(64, request.getDeclaredField("browserMark").getAnnotation(Size.class).max(),
+					request.getSimpleName());
+		}
 	}
 
 	@Test

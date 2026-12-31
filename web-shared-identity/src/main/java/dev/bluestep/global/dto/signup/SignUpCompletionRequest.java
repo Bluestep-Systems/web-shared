@@ -1,6 +1,11 @@
 package dev.bluestep.global.dto.signup;
 
 import java.util.Objects;
+import java.util.Optional;
+
+import org.jspecify.annotations.Nullable;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -18,11 +23,15 @@ import jakarta.validation.constraints.Size;
  * @param firstName 1 to {@value #MAX_NAME} characters once trimmed ({@link SignUpRefusal.Reason#NAME_INVALID})
  * @param lastName  1 to {@value #MAX_NAME} characters once trimmed ({@link SignUpRefusal.Reason#NAME_INVALID})
  * @param password  the account's password; at most {@value #MAX_PASSWORD} characters read at all
+ * @param browserMark (6.65.0, CU-1k5g91bw0h3) the mark the gateway gave the browser that asks, at most
+ *                    {@value SignUpStartRequest#MAX_BROWSER_MARK} characters: a code belongs to the address and the browser it was asked
+ *                    from. Null, and then off the wire, from a gateway before 6.65.0 or a browser with no mark
  */
 public record SignUpCompletionRequest(@NotNull @Size(max = SignUpStartRequest.MAX_EMAIL) String email,
 		@NotNull @Size(max = MAX_CODE) String code, @NotNull @Size(max = MAX_FIELD) String username,
 		@NotNull @Size(max = MAX_FIELD) String firstName, @NotNull @Size(max = MAX_FIELD) String lastName,
-		@NotNull @Size(max = MAX_PASSWORD) String password) {
+		@NotNull @Size(max = MAX_PASSWORD) String password,
+		@JsonInclude(JsonInclude.Include.NON_NULL) @Nullable @Size(max = SignUpStartRequest.MAX_BROWSER_MARK) String browserMark) {
 
 	/** The longest code read at all. */
 	public static final int MAX_CODE = 20;
@@ -48,10 +57,21 @@ public record SignUpCompletionRequest(@NotNull @Size(max = SignUpStartRequest.MA
 		Objects.requireNonNull(password, "password");
 	}
 
-	/** Never the address, the code or the password, nor who the person is. */
+	/** A request with no browser mark, as before 6.65.0. */
+	public SignUpCompletionRequest(String email, String code, String username, String firstName, String lastName,
+			String password) {
+		this(email, code, username, firstName, lastName, password, null);
+	}
+
+	/** The browser's mark, when the request carries one. */
+	public Optional<String> optBrowserMark() {
+		return Optional.ofNullable(browserMark);
+	}
+
+	/** Never the address, the code, the password or the mark, nor who the person is. */
 	@Override
 	public String toString() {
 		return "SignUpCompletionRequest[email=<redacted>, code=<redacted>, username=<redacted>, firstName=<redacted>, "
-				+ "lastName=<redacted>, password=<redacted>]";
+				+ "lastName=<redacted>, password=<redacted>, browserMark=<redacted>]";
 	}
 }
