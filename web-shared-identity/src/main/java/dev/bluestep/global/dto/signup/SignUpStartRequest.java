@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import jakarta.validation.constraints.NotNull;
@@ -34,7 +35,11 @@ public record SignUpStartRequest(@NotNull @Size(max = MAX_EMAIL) String email,
 		Objects.requireNonNull(email, "email");
 	}
 
-	/** A request with no browser mark, as before 6.65.0. */
+	/**
+	 * A request with no browser mark, as before 6.65.0. For callers only: without the annotation a one-string
+	 * constructor would also bind a bare JSON string.
+	 */
+	@JsonCreator(mode = JsonCreator.Mode.DISABLED)
 	public SignUpStartRequest(String email) {
 		this(email, null);
 	}
